@@ -11116,6 +11116,282 @@ var TW_LUCKX={es:{mate:["Se me va un rival menos a {prev}, pero un amigo tambié
   mas(JR_TXT,{win:["{w} lo ganó desde el primer round. {s}", "Lo de {w} hoy fue de colección", "{l} hizo lo suyo, pero {w} trajo otra cosa"],body:["Que alguien revise cómo quedó {l} después de eso", "{w} no dejó ni las migas. {s}"],lose:["{l} merecía más, no me convence el {s}", "Fuerza, {l}. Una mala noche la tiene cualquiera"],close:["{w} vs {l}: se definió por un detalle", "Un {s} que podía caer para cualquier lado"],gen:["Guardo el {w} vs {l} para verlo otra vez", "Después de {w} vs {l} necesito un descanso"],off:["El público hoy estuvo encendido", "Tres horas que se pasaron volando en {liga}", "Ya quiero la repetición para cazar las barras que me perdí"]}); mas(EXP_TXT,{win:["Huelo un {s} de {w} sobre {l}", "{w} llega más afilado que {l}. {s}", "Si no se traba, gana {w}"],close:["{a} vs {b}: moneda al aire", "No me animo a pronosticar {a} vs {b}"],upset:["Nadie lo dice, pero {l} puede ganarle a {w}"]});
   TW_GEN2.push(...["Ya estoy despejando la agenda por {liga}", "Ese cartel de {liga} pide verse dos veces", "Que no se filtre nada antes, por favor", "Hagan sus apuestas: llega {liga}", "¿Soy yo o este cartel de {liga} promete?"]);
 })();
+
+/* ===== Más variedad de tuits: anuncio del cartel, competidores, respuestas del Dbate y "Yo la vi {marcador} para {competidor}" tras la jornada ===== */
+(function(){
+  const mas=(o,x)=>{ for(const k in x) o[k]=(o[k]||[]).concat(x[k]); };            // añade a las listas (crea la clave si no existe)
+  const masK=(o,x)=>{ for(const k in x) if(o[k]) o[k]=o[k].concat(x[k]); };          // añade solo si la clave ya existe
+  const DIAS=['es','ar','mx','cl','pe','co','car','neu'];
+
+  /* ---------- 1) Anuncio del cartel: público ---------- */
+  mas(TWP_BASE,{
+    both:['{a} vs {b}: dos nombres que no fallan nunca','Ya tengo planes para ver {a} vs {b} sin interrupciones','Un {a} vs {b} no se ve todos los días. Me quedo hasta el final','Si hay una batalla para guardar en favoritos, es {a} vs {b}','{a} y {b} en el mismo cartel: ya valió la pena la semana','Lo que daría por ver {a} vs {b} desde primera fila','Aviso: {a} vs {b} puede ser la batalla del año','Dos que escriben como pocos: {a} vs {b}'],
+    hateBoth:['{a} vs {b} no es mi cruce ideal, pero bueno, a ver','Esperaba otra cosa que {a} vs {b}','Con {a} vs {b} voy a mirar el celular, lo siento','De todo el cartel, {a} vs {b} es la que menos me emociona','{a} vs {b}: no me convence, pero estaré atento por si acaso','Sinceramente esperaba más de {a} vs {b}'],
+    vs:['{a} gana, no veo otra posibilidad contra {b}','Me juego lo que sea por {a} contra {b}','{b} tiene que remar mucho para ganarle a {a}','Voto por {a} desde ya. {b}, suerte','Yo la veo para {a}, aunque {b} puede complicarla','Si {a} llega fino, {b} no tiene mucho que hacer'],
+    fav:['Entre {a} y {b} me quedo con {a}, no hay discusión','{a} es mi favorito del cartel, y contra {b} más','No me pierdo a {a} contra {b} por nada','{a} tiene todo para brillar contra {b}','Fe ciega en {a} frente a {b}','Con {a} en el cartel ya tengo plan para la jornada'],
+    rival:['{a} y {b} no se llevan bien, y la tarima lo va a notar','Mucho pique acumulado entre {a} y {b}. Esto sube de nivel','{a} vs {b} huele a cuentas pendientes','Si {a} y {b} se cruzan, nadie sale igual','El cruce más caliente: {a} contra {b}','Entre {a} y {b} hay historia. Palomitas listas'],
+    gen:['{a} vs {b} tiene pinta de ir al tercer round','No tengo claro quién gana {a} vs {b}, y eso me encanta','Voy a ver {a} vs {b} sin prejuicios, a ver qué pasa','{a} vs {b}: cruce raro pero interesante','Para mí {a} vs {b} es la gran incógnita de la jornada','{a} y {b} nunca se habían cruzado así. Curiosidad total','Ni favoritos ni nada: {a} vs {b} está abierta','Ya quiero ver qué sacan {a} y {b} en esta'],
+    ex:['La exhibición {a} vs {b} promete, y sin presión de puntos','{a} vs {b} de exhibición: sin nada que perder y mucho que mostrar','Me da curiosidad la exhibición {a} vs {b}'],
+    rep:['{a} vs {b} otra vez ({k})… hace falta aire fresco','Ya perdí la cuenta de las veces que vimos {a} vs {b}','{a} vs {b} por {k}ª vez. ¿Y los demás qué?']
+  });
+  const dia=(d,x)=>{ if(!TWP_DIA[d]) TWP_DIA[d]={}; mas(TWP_DIA[d],x); };
+  dia('es',{both:['Madre mía, {a} vs {b}. Esto no me lo pierdo ni loco'],vs:['Va, {a}, que a {b} se le gana'],fav:['{a} contra {b}, qué ganas, de verdad'],gen:['{a} vs {b}, a ver con qué nos sale cada uno'],hateBoth:['{a} vs {b}, pues como que no, la verdad']});
+  dia('ar',{both:['{a} vs {b}, ni en pedo me la pierdo','Qué locura {a} vs {b}, la quiero ya'],vs:['Dale {a}, que a {b} se le puede'],fav:['{a} contra {b}, estoy re ansioso','Por {a} contra {b} me quedo despierto hasta el final'],gen:['{a} vs {b}, no tengo idea cómo termina, y está buenísimo'],hateBoth:['{a} vs {b}, mmm, me da paja']});
+  dia('mx',{both:['{a} vs {b}, no manches, qué cruce'],vs:['Échale ganas, {a}, que a {b} se le puede'],fav:['{a} contra {b}, ya quiero que sea sábado'],gen:['{a} vs {b}, neta no sé cómo va a salir'],hateBoth:['{a} vs {b}, ni me va ni me viene']});
+  dia('cl',{both:['{a} vs {b}, qué cruce más bueno, cachai'],fav:['{a} contra {b}, me tiene manija po'],gen:['{a} vs {b}, ni idea quién gana, y eso está bacán']});
+  dia('pe',{both:['{a} vs {b}, qué cruce, causa'],fav:['{a} contra {b}, ya quiero que empiece'],gen:['{a} vs {b}, quién sabe cómo sale, pe']});
+  dia('co',{both:['{a} vs {b}, qué parche tan bueno'],fav:['{a} contra {b}, qué ganas, parce'],gen:['{a} vs {b}, ni idea quién gana, parcero']});
+  mas(TW_HATEGEN,{es:['Otra jornada de {liga} con un cartel soso: {a} vs {b}','{a} vs {b}… me aburro solo de leerlo','Dejé de seguir el cartel de {liga} cuando vi {a} vs {b}'],la:['Otra jornada de {liga} con un cartel soso: {a} vs {b}','{a} vs {b}… me aburro solo de leerlo','Dejé de seguir el cartel de {liga} cuando vi {a} vs {b}']});
+  TW_GEN2.push(...['El cartel de {liga} me dejó pensando toda la tarde','Ya debatí {liga} con tres amigos y no nos ponemos de acuerdo','Cada cartel de {liga} es una lotería y me encanta','Vi el cartel de {liga} y cancelé planes, sin dudarlo','Cartel de {liga} publicado: hora de armar mis pronósticos','Si este cartel de {liga} sale bien, hablamos de esto todo el año','Mi pronóstico para {liga}: caos, y del bueno','Hoy se habla de una sola cosa y es {liga}']);
+  mas(TW_EST,{pos:['Cerrar {liga} con {a} vs {b} es una declaración de intenciones','Lo mejor se deja para el final: {a} vs {b}','{a} vs {b} de estelar y yo sin dormir esperando'],neg:['No sé si {a} vs {b} es suficiente para un estelar','El estelar de {liga} pedía otra batalla, la verdad']});
+  mas(TW_HOST,{pos:['{h} al micro siempre suma en {liga}','Si {h} anima la jornada, ya vale la pena','{h} y este cartel: combinación perfecta'],neg:['{h} de host otra vez… me esperaba una cara nueva','A {h} le queda grande este cartel, ojo']});
+  mas(TW_ANGRY,{es:['{a} vs {b} por enésima vez. Que nos renueven el cartel de {liga}','Ya sé cómo acaba {a} vs {b}: aburrido. Fue {t}'],la:['{a} vs {b} por enésima vez. Que renueven el cartel de {liga}','Ya sé cómo termina {a} vs {b}: aburrido. Fue {t}']});
+
+  /* ---------- 2) Competidores: antes de la batalla ---------- */
+  mas(TW_RIVX,{
+    ar:['{r}, te respeto un montón. Pero arriba de la tarima no te regalo nada.','Dicen que {r} viene afilado. Yo vengo con el cuaderno y las ganas.','{r}, que gane el mejor. Spoiler: voy a ser yo.','Nervios con {r}? Un poquito. Miedo, ninguno.','Gran rival {r}. Con eso me alcanza para ponerme las pilas.','Me tocó {r}. Mejor, así nadie dice que gané fácil.','Estudié tanto a {r} que ya sé en qué rima va a respirar.','Sin ofender a {r}, pero ya estoy pensando en la fecha que sigue.','Si {r} me gana, aplaudo. Si le gano, también. Prefiero lo segundo.','{r}, en tres rounds no hay amigos. Nos vemos.'],
+    es:['{r}, te respeto un montón. Pero encima de la tarima no te regalo nada.','Dicen que {r} viene afilado. Yo vengo con el cuaderno y las ganas.','{r}, que gane el mejor. Spoiler: seré yo.','¿Nervios con {r}? Un poco. ¿Miedo? Ninguno.','Gran rival {r}. Con eso me basta para ponerme las pilas.','Me ha tocado {r}. Mejor, así nadie dirá que gané fácil.','He estudiado tanto a {r} que sé en qué rima va a respirar.','Si {r} me gana, aplaudo. Si le gano, también. Prefiero lo segundo.'],
+    mx:['{r}, te respeto un buen, pero arriba de la tarima no te regalo nada.','Dicen que {r} viene afilado. Yo vengo con la libreta y las ganas.','{r}, que gane el mejor. Spoiler: voy a ser yo.','¿Nervios con {r}? Tantito. ¿Miedo? Nada.','Me tocó {r}. Qué bueno, así nadie dice que gané de a gratis.','Si {r} me gana, aplaudo. Si le gano, también. Prefiero lo segundo.'],
+    neu:['{r}, te respeto mucho. Pero en la tarima no te regalo nada.','Dicen que {r} viene afilado. Yo vengo con el cuaderno y las ganas.','{r}, que gane el mejor. Y creo que seré yo.','Gran rival {r}. Con eso me alcanza para ponerme las pilas.','Si {r} me gana, aplaudo. Si le gano, también. Prefiero lo segundo.','Estudié tanto a {r} que ya sé dónde va a respirar.'],
+    cl:['{r}, te respeto caleta. Pero arriba del escenario no te regalo nada.','Gran rival {r}. Con eso me pongo las pilas po.'],
+    pe:['{r}, te respeto bastante. Pero en la tarima no te regalo nada, causa.','Gran rival {r}. Con eso me pongo las pilas.'],
+    co:['{r}, lo respeto un montón. Pero en la tarima no le regalo nada, parce.','Gran rival {r}. Con eso me pongo las pilas.'],
+    car:['{r}, te respeto mucho, mano. Pero en la tarima no te regalo nada.','Gran rival {r}. Con eso me pongo las pilas.']
+  });
+  mas(TW_RIV2X,{
+    ar:['{r}, vienen de a dos, pero la tarima es una sola.','Nos tocaron {r}. Mejor, que nadie diga que fue fácil.','{r}, cuiden las respuestas, que nosotros no perdonamos.'],
+    es:['{r}, venís de dos en dos, pero la tarima es solo una.','Nos han tocado {r}. Mejor, que nadie diga que fue fácil.','{r}, cuidad las respuestas, que nosotros no perdonamos.'],
+    mx:['{r}, vienen de a dos, pero la tarima es una sola.','Nos tocaron {r}. Mejor, así nadie dice que fue fácil.','{r}, cuiden las respuestas, que nosotros no perdonamos.'],
+    neu:['{r}, vienen de a dos, pero la tarima es una sola.','Nos tocaron {r}. Mejor, que nadie diga que fue fácil.','{r}, cuiden las respuestas, que nosotros no perdonamos.'],
+    cl:['{r}, vienen de a dos, pero la tarima es una sola.','Nos tocaron {r}. Mejor, que nadie diga que fue fácil.'],
+    pe:['{r}, vienen de a dos, pero la tarima es una sola.','Nos tocaron {r}. Mejor, que nadie diga que fue fácil.'],
+    co:['{r}, vienen de a dos, pero la tarima es una sola.','Nos tocaron {r}. Mejor, que nadie diga que fue fácil.'],
+    car:['{r}, vienen de a dos, pero la tarima es una sola.','Nos tocaron {r}. Mejor, que nadie diga que fue fácil.']
+  });
+  mas(TW_TEAMX,{
+    ar:['{p} y yo ya tenemos el tercer round pensado.','Con {p} da gusto escribir. Que se preparen.','Hoy vamos con {p} y con la cabeza fría.'],
+    es:['{p} y yo ya tenemos el tercer round pensado.','Con {p} da gusto escribir. Que se preparen.','Hoy vamos con {p} y la cabeza fría.'],
+    mx:['{p} y yo ya tenemos el tercer round pensado.','Con {p} da gusto escribir. Que se preparen.','Hoy vamos con {p} y con la mente fría.'],
+    neu:['{p} y yo ya tenemos el tercer round pensado.','Con {p} da gusto escribir. Que se preparen.','Hoy vamos con {p} y con la cabeza fría.'],
+    cl:['Con {p} da gusto escribir. Que se preparen.','{p} y yo ya tenemos el tercer round listo.'],
+    pe:['Con {p} da gusto escribir. Que se preparen.','{p} y yo ya tenemos el tercer round listo.'],
+    co:['Con {p} da gusto escribir. Que se preparen.','{p} y yo ya tenemos el tercer round listo.'],
+    car:['Con {p} da gusto escribir. Que se preparen.','{p} y yo ya tenemos el tercer round listo.']
+  });
+  masK(TWP_COMP,{
+    es:['Que sea una gran batalla, @{h}. Lo demás ya se verá','No hay nada personal, @{h}. Pero voy a por todas','@{h}, nos vemos arriba. Que gane la mejor escritura'],
+    ar:['Que sea una gran batalla, @{h}. Lo demás ya se verá','Nada personal, @{h}. Pero voy con todo','@{h}, nos vemos arriba. Que gane la mejor escritura'],
+    mx:['Que sea una gran batalla, @{h}. Lo demás ya se verá','Nada personal, @{h}. Pero voy con todo','@{h}, nos vemos arriba. Que gane la mejor escritura'],
+    neu:['Que sea una gran batalla, @{h}. Lo demás ya se verá','Nada personal, @{h}. Pero voy con todo'],
+    cl:['Que sea una gran batalla, @{h}. Lo demás ya se verá'],pe:['Que sea una gran batalla, @{h}. Lo demás ya se verá'],co:['Que sea una gran batalla, @{h}. Lo demás ya se verá'],car:['Que sea una gran batalla, @{h}. Lo demás ya se verá']
+  });
+
+  /* ---------- 3) Competidores: después de la batalla (2v2) ---------- */
+  mas(TW_RES,{
+    wp:['Con {p} al lado el {s} se disfruta el doble','{s} y a celebrar con {p}. Equipo de lujo','Se nos dio, {p}. {s} y sin mirar atrás'],
+    wa:['{l}, no se lo tomen a mal: {s} es {s}','{l}, el {s} no se discute, pero la revancha está abierta','Buena batalla, {l}. El {s} dice quién estuvo más fino hoy'],
+    lp:['Cayó el {s}, pero {p} y yo salimos con la frente alta','Hoy no, {p}. Pero lo de hoy sirve para volver mejor','Gracias {p} por dar todo. El {s} duele y también enseña'],
+    la:['Felicidades {w}, el {s} es vuestro. Esto no termina aquí','{w}, disfruten el {s}. Se viene la revancha','Yo la vi más pareja que el {s}, {w}. Pero respeto el resultado']
+  });
+
+  /* ---------- 4) Dbate: respuestas neutrales, humildes y picantes ---------- */
+  mas(DB_TW.picante,{
+    pos:['Contestó sin cuidar las formas y justo por eso engancha','{org} dijo lo que todos pensaban. Aplausos 👏','Esto es lo que le faltaba al Dbate de {liga}','Uf, lo de {org} se va a repetir en clips toda la semana','Qué descaro, qué carácter. Me encanta','Eso es no tener miedo a nada. Que siga así'],
+    neg:['Se pasó tres pueblos con esa respuesta','{org} confunde carácter con faltar el respeto','Ese tono le va a salir caro con la comunidad','Podía decirlo sin ofender a media escena','Qué poca clase para un organizador de {liga}','No es picante, es mala educación'],
+    neu:['A ver quién se atreve a contestarle a {org} 👀','{org} acaba de tirar un tema para toda la semana','Esto o es genialidad o es un desastre, y aún no sé cuál','Se me atragantaron las palomitas con esa respuesta','Que alguien le explique a {org} cómo funciona el Dbate (o que no, que así está bueno)']
+  });
+  mas(DB_TW.humilde,{
+    pos:['Se agradece la sencillez. Así da gusto escuchar a {org}','Reconocer lo que no se sabe también es de grandes','Respuesta humilde que suma muchísimo a {liga}','Con ese trato {org} se gana a cualquiera','No hacen falta gritos para dejar clara una idea','{org} contestó con respeto y con la cabeza fría. Bien'],
+    neg:['Se quedó corto. Esperaba un poco más de fuego','Tanta modestia empieza a sonar a guion','Demasiado amable, así no hay Dbate que valga','Humilde sí, pero sin decir nada concreto','Se nota que no quiere pelear con nadie. Qué sosez'],
+    neu:['Respuesta amable. Veremos si lo cumple','Ni tan humilde ni tan nada. Veremos el sábado','Educado y correcto. Siguiente pregunta','Sin polémica, sin sustos. Vale']
+  });
+  mas(DB_TW.neutral,{
+    pos:['Respuesta justa, sin adornos. Tiene su mérito','Contesta con claridad y sin dramas. Se agradece','Directo y sin humo. Así sí','No dijo nada extraordinario, pero lo dijo bien'],
+    neg:['Pregunta importante y respuesta de manual','Podía haber dicho cualquier cosa y dijo lo más seguro','Más gris no se podía contestar','Cero chispa en el Dbate de {liga}','Ni se mojó. Así no se llena un Dbate'],
+    neu:['Respuesta correcta. Y ya','Ni pa un lado ni pa el otro','Dijo lo que se esperaba. Sin sorpresas','Seguimos con el Dbate','Suficiente. Pasemos a la siguiente']
+  });
+  mas(DB_TW.vac,{pos:['Cuatro palabras y todo claro. Respeto 😂'],neg:['Eso no es una respuesta, es un trámite','¿Lo dijo en serio? Pregunta enorme, contestación mínima','Con tan poco no se llena un Dbate'],neu:['Más corto que un mensaje de voz sin ganas','Contestó rápido y a otra cosa 😅']});
+  DB_MEN.picante.fan[0].push('Ojito con lo que dice {org} de {f}, que {f} tiene a mucha gente detrás','{f} no se merece ese trato público de {org}');
+  DB_MEN.picante.hate[0].push('Alguien debía decirlo de {f} y fue {org}. Aplauso','{org} dijo lo que muchos pensamos de {f}');
+  DB_MEN.picante.gen[0].push('{org} nombró a {f} y el hilo ya está ardiendo 🔥');
+  DB_MEN.picante.self.push('{org}, aquí me tienes. Lo hablamos en la tarima','Gracias por la mención, {org}. Se la devuelvo con barras','Mencionarme es gratis, ganarme no 😏');
+  DB_MEN.humilde.fan[0].push('{org} mencionó a {f} con cariño. Eso suma','Bonito gesto de {org} hacia {f}');
+  DB_MEN.humilde.hate[0].push('Mucho piropo a {f}, ¿no?','Para mí {f} no es para tanto, aunque {org} lo vea así');
+  DB_MEN.humilde.gen[0].push('{org} habló bien de {f}. Detalle de señor');
+  DB_MEN.humilde.self.push('Mil gracias, {org}. Se aprecia mucho','Qué bonito detalle, {org}. Nos vemos en la tarima');
+  DB_MEN.neutral.fan[0].push('{org} citó a {f} y siguió con lo suyo');
+  DB_MEN.neutral.hate[0].push('{org} nombró a {f}. A ver qué pasa');
+  DB_MEN.neutral.gen[0].push('{org} mencionó a {f} sin darle más importancia');
+  DB_NEWS.neg.push('Ola de críticas a {org} tras sus palabras en el Dbate de {liga}','⚠️ {org} deja frases que dan que hablar en el Dbate de {liga}');
+  DB_NEWS.pos.push('{org} gana adeptos con su Dbate en {liga}','Aplausos para {org}: su intervención en el Dbate de {liga} funciona');
+
+  /* ---------- 5) Resultados de la jornada ---------- */
+  mas(JR_TXT,{
+    win:['{w} ganó {s} y se lo ganó bien','Para el {s} de {w}, no hay mucho que discutir','{w} salió a ganar y se llevó el {s}','Se queda {w} con la batalla. {s} y a descansar'],
+    lose:['{l} no se merecía este {s}, de verdad','Yo hubiera visto otro resultado, pero respeto el {s}','Para mí {l} estuvo más arriba que el {s} para {w}'],
+    hate:['{l} se fue con lo que merecía, {s}','Lo de {l} hoy fue para olvidar. {w} lo supo aprovechar','Sin {l} en pie, {w} se pasea. {s}'],
+    body:['{s} Body: {w} no dejó a {l} ni opciones','Un Body así no se veía hace tiempo. {w} sobre {l}','{l} no tuvo respuesta. {s} Body y a casa'],
+    close:['{s} y la mitad del público no está de acuerdo, qué batalla','Un {s} que pudo ser para cualquiera. {w} y {l} lo dieron todo','Si me dicen que {l} la ganaba, también lo hubiera creído'],
+    dis:['Yo la hubiera dado para {l}, pero entiendo lo que votó el público','El {s} me parece justo, aunque {l} me gustó más','No coincido con el {s}, pero eso es lo bueno de opinar'],
+    subj:['Yo también voté por {w}. {s} y a otra cosa','Para mi gusto {w} la ganó en el segundo round','{w} me convenció más. Aunque {l} dejó cosas muy buenas'],
+    gen:['{w} vs {l} fue de esas que se comentan al día siguiente','No me esperaba este {s} en {w} vs {l}','{w} vs {l}: un {s} que da para debate'],
+    off:['Hoy volví a enamorarme de las batallas escritas','Gran jornada la de {liga}. Sin peros','Se nota el trabajo de {h} al micro, qué nivel','La jornada de {liga} se pasó volando, quiero más'],
+    hi:['{v} visitas y subiendo. Esto es {liga} en su mejor momento','Otra jornada de {liga} que rompe todo: {v} visitas','{v} visitas no son casualidad. {liga} está en racha'],
+    lo:['{v} visitas… a {liga} le falta algo de chispa','Mucha jornada para {v} visitas. A ver si remonta {liga}'],
+    mid:['{v} visitas: jornada correcta en {liga}','{liga} cumple con {v} visitas, aunque podría dar más']
+  });
+
+  /* "Yo la vi {marcador} para {competidor}": el público dice su pronóstico/opinión, sea cual sea el resultado real */
+  const PRED={
+    neutral:{
+      base:['Yo la vi {ps} para {c}.','Yo la vi {ps} para {c}, cada quien con lo suyo','Yo la vi {ps} para {c} desde que salió el cartel','Yo la vi {ps} para {c}. Opiniones.','Yo la vi {ps} para {c}, pero qué batalla igual','Yo la vi {ps} para {c}. Eso es lo que me pareció a mí','Yo la vi {ps} para {c}. No digo más','Yo la vi {ps} para {c}. Sin más vueltas'],
+      ar:['Yo la vi {ps} para {c}, posta','Yo la vi {ps} para {c}, che. Cada uno la vive a su manera'],
+      es:['Yo la vi {ps} para {c}, tío. Y ya está','Yo la vi {ps} para {c}, sin darle más vueltas'],
+      mx:['Yo la vi {ps} para {c}, neta','Yo la vi {ps} para {c}. Así la sentí']
+    },
+    humilde:{
+      base:['Yo la vi {ps} para {c}. Puede que me equivoque, tampoco soy juez','Yo la vi {ps} para {c}, pero respeto lo que haya salido. Ambos estuvieron a gran nivel','Yo la vi {ps} para {c}. Sin ofender a {o}, que también estuvo brutal','Yo la vi {ps} para {c}, pero aprendí un montón de los dos','Yo la vi {ps} para {c}, aunque entiendo otras miradas','Yo la vi {ps} para {c}. Gran batalla, gane quien gane','Yo la vi {ps} para {c}. Igual, qué nivel de {o}, mis respetos'],
+      ar:['Yo la vi {ps} para {c}, pero ojo, yo qué sé, capaz me equivoco','Yo la vi {ps} para {c}. {o} también la rompió, hay que decirlo'],
+      es:['Yo la vi {ps} para {c}, pero igual no tengo ni idea, ¿eh? 😅'],
+      mx:['Yo la vi {ps} para {c}, pero igual me equivoqué, ¿eh? Gran batalla']
+    },
+    picante:{
+      base:['Yo la vi {ps} para {c} y el que diga otra cosa no vio la batalla','Yo la vi {ps} para {c}. Que me expliquen qué vieron los demás','Yo la vi {ps} para {c}. Que revisen el replay, {o}','Yo la vi {ps} para {c} y no me muevo de ahí 😤','Yo la vi {ps} para {c}, y {o} lo sabe','Yo la vi {ps} para {c}. Que me discutan, si se atreven','Yo la vi {ps} para {c}. Quien no esté de acuerdo, que vuelva a verla','Yo la vi {ps} para {c} y se me cae la cara de vergüenza por los jueces'],
+      ar:['Yo la vi {ps} para {c}, y el que no lo ve está ciego, posta','Yo la vi {ps} para {c}. Que me contradigan, si pueden 😏'],
+      es:['Yo la vi {ps} para {c}, y el que diga lo contrario que se mire el replay, tío','Yo la vi {ps} para {c}. Que me lo discutan si hay narices'],
+      mx:['Yo la vi {ps} para {c}, y quien diga lo contrario, ni la vio, wey','Yo la vi {ps} para {c}. Que me discutan, a ver']
+    }
+  };
+  const SC=['3-0','3-0','2-1','2-1','2-1','3-0 Body'];
+
+  function jPredTw(g,det,key){
+    const lc=ldef(key).countries; const isLocal=a=>!lc||(a.country&&lc.includes(a.country));
+    const accs=shuffle(TWITTEROS.filter(t=>!t.special).map(twAcc));
+    const used=new Set(g.tw.map(x=>x.h)), usedT=new Set();
+    const pk=l=>{ const f=l.filter(x=>!usedT.has(x)); const t=twFresh(f.length?f:l); usedT.add(t); return t; };
+    const fav=(a,ids)=>ids.some(id=>(a.fav||[]).some(n=>nrm(n)===nrm(fname(id)))), dis=(a,ids)=>ids.some(id=>(a.hate||[]).some(n=>nrm(n)===nrm(fname(id))));
+    const free=()=>{ const pool=accs.filter(x=>!used.has(x.handle)); const loc=pool.filter(isLocal); return (loc.length&&Math.random()<0.8)?pick(loc):pick(pool.length?pool:accs); };
+    det.forEach((x,i)=>{
+      const W=[x.w,x.w2].filter(Boolean), L=[x.l,x.l2].filter(Boolean); if(!W.length||!L.length) return;
+      const n=1+(Math.random()<0.55?1:0)+(Math.random()<0.2?1:0);
+      for(let k=0;k<n;k++){
+        let a, side;
+        const cand=accs.filter(z=>!used.has(z.handle)&&(fav(z,W)||fav(z,L)||dis(z,W)||dis(z,L))&&(isLocal(z)||Math.random()<0.3));
+        if(cand.length&&Math.random()<0.6){ a=pick(cand); const pw=fav(a,W)||dis(a,L), pl=fav(a,L)||dis(a,W); side= pw&&!pl ? 0 : (pl&&!pw ? 1 : (Math.random()<0.5?0:1)); }
+        else { a=free(); side=Math.random()<0.5?0:1; }      // el competidor y el marcador que elige NO dependen del resultado real
+        used.add(a.handle);
+        const c=jTN(side===0?W:L), o=jTN(side===0?L:W), ps=pick(SC);
+        const r=Math.random(), tone= r<0.4 ? 'neutral' : (r<0.7 ? 'humilde' : 'picante'), P=PRED[tone], d=twDia(a.country);
+        const text=pk(P.base.concat(P[d]||[])).replace(/\{(\w+)\}/g,(m,v)=>({ps,c,o})[v]!=null?({ps,c,o})[v]:m);
+        g.tw.push({h:a.handle,n:a.name,c:a.country||null,v:!!a.verified,img:a.img||null,text,sent:tone==='humilde'?1:(tone==='picante'?-1:0),at:i,likes:Math.round(Math.pow(Math.random(),2)*4000)+rint(3,80),rts:rint(0,400),cm:rint(0,90)});
+      } }); }
+
+  /* los propios competidores (1v1) también tuitean tras la batalla: humildes, neutrales o picantes */
+  const CR={
+    w:{humilde:['Gracias a todos por el apoyo. {o} estuvo altísimo, el {s} no refleja lo que fue','Me llevo el {s}, pero {o} me hizo sudar cada round. Respeto','Ganar contra alguien como {o} vale el doble. Gracias','Hoy me tocó a mí, otro día será {o}. Gran batalla'],
+       neutral:['Batalla hecha, {s}. Ahora a descansar','Gracias por ver la batalla. {s}. Seguimos','Fue {s} y me voy contento. A preparar la siguiente','Resultado: {s}. Lo demás lo dijeron las barras'],
+       picante:['{s} para mí. {o}, el replay está disponible','Les dije que no iba a ser fácil para {o}. {s}','Yo la vi para mí desde el primer round. {s}, y ya','{o}, a casa y a escribir de nuevo. {s}']},
+    l:{humilde:['Hoy no pudo ser. Felicidades a {o}, se lo merece. A mejorar','Duele el {s}, pero aprendí un montón de {o}','Gracias por el apoyo. {o} estuvo mejor, toca trabajar','Cabeza arriba: perdí, pero me llevo la experiencia'],
+       neutral:['Perdí {s}. Toca revisar la batalla y seguir','Esta no salió. A la próxima','Resultado: {s} para {o}. Siguiente','Gracias a quien vio la batalla. Seguimos'],
+       picante:['Yo la vi {ps} para mí, pero así es la votación. {o}, nos vemos otra vez','El {s} dice una cosa, las barras dijeron otra. Revancha, {o}','Mucho {s}, pero {o} sabe lo que pasó en tarima','Que cada quien saque sus conclusiones, {o}. Yo ya saqué las mías']}
+  };
+  const CRD={
+    w:{ar:{picante:['{s} para mí. {o}, el replay está en YouTube, fijate']}, es:{picante:['{s} para mí. {o}, tienes el replay disponible']}},
+    l:{ar:{humilde:['Hoy no se dio. Felicitaciones a {o}, se la ganó. A laburar']}, es:{humilde:['Hoy no pudo ser. Enhorabuena a {o}. A currar']}}
+  };
+  function jCompResTw(g,det){
+    const usedT=new Set();
+    const pk=l=>{ const f=l.filter(x=>!usedT.has(x)); const t=twFresh(f.length?f:l); usedT.add(t); return t; };
+    det.forEach((x,i)=>{
+      if(x.w2||x.l2) return; const fw=fby(x.w), fl=fby(x.l); if(!fw||!fl) return;
+      [[fw,fl,'w',0.7],[fl,fw,'l',0.65]].forEach(([me,ot,k,p])=>{ if(Math.random()>p) return;
+        const r=Math.random(), tone= r<0.35 ? 'neutral' : (r<0.7 ? 'humilde' : 'picante'); const d=twDia(me.country);
+        const list=CR[k][tone].concat(((CRD[k][d]||{})[tone])||[]); const o={s:x.score,o:ot.name,ps:pick(SC)};
+        const text=pk(list).replace(/\{(\w+)\}/g,(m,v)=>o[v]!=null?o[v]:m);
+        g.tw.push(jMemTw(me,text,i,k==='w'?(tone==='picante'?-1:1):(tone==='humilde'?1:0))); }); }); }
+
+  const jResultTw0=jResultTw;
+  jResultTw=function(det,key,views,avgHy,host){
+    const g=jResultTw0.apply(this,arguments);
+    try{ jPredTw(g,det,key); jCompResTw(g,det); g.tw.sort((a,b)=>a.at-b.at||Math.random()-0.5); }catch(e){ console.error(e); }
+    return g; };
+})();
+
+/* ===== HDR habla como "turro" argentino + DaniGH aparece cuando batalla Alkoy (siempre tirándole hate) ===== */
+(function(){
+  const isHDR=n=>nrm(n||'')==='hdr';
+  const SC=['3-0','3-0','2-1','2-1','2-1','3-0 Body'];
+
+  /* --- turrificador: cambia palabras y añade muletillas a cualquier tuit de HDR --- */
+  const SW=[[/\bmuy\b/gi,'re'],[/\b(increíble|genial|espectacular|brutal|impresionante)\b/gi,'zarpado'],[/\bamigos\b/gi,'wachos'],[/\bamigo\b/gi,'wacho'],[/\btío\b/gi,'chabón'],[/\bdinero\b/gi,'mango'],[/\bproblema\b/gi,'bardo'],
+    [/\bpara\b/gi,"pa'"],[/\bnada\b/gi,"na'"],[/\btodos\b/gi,"to'"],[/\btodo\b/gi,"to'"],[/\bvamos\b/gi,"vamo'"],[/\bmás\b/gi,"má'"],[/\bestá\b/gi,"ta'"],[/\bestoy\b/gi,'toy'],[/\bdespués\b/gi,"despué'"],[/\bcarnal\b/gi,'loco'],[/\bparce\b/gi,'loco']];
+  const PRE=['Eeeh, ','Mirá, ','Wacho, ','Chabón, ','Bo, ','Escuchame, ','Ey, loco, '];
+  const SUF=[', boludo',', chabón',', wacho',' ni en pedo',', re loco',', de una',', posta',', gil',', mal'];
+  const LOW=new Set(['Me','Yo','No','Que','Qué','El','La','Lo','Un','Una','Esta','Esto','Esa','Eso','Hoy','Gracias','Fue','Con','Ya','Si','Sin','Mucho','Mucha','Dicen','Perdí','Nadie','Se','Mi','Mis','Les','Los','Las','Tengo','Voy','Vamos','Estudié','Viene','Taché','Todavía','Cuaderno','Primera','Veo','Taché','Dos','Ganamos','Ganar','Gran']);
+  function turrear(t){
+    let s=String(t);
+    SW.forEach(([re,to])=>{ s=s.replace(re,m=>/^[A-ZÁÉÍÓÚ]/.test(m)?to[0].toUpperCase()+to.slice(1):to); });
+    if(!/^[@#]/.test(s) && Math.random()<0.45){ const first=(s.match(/^[^\s,.:;!?¿¡]+/)||[''])[0]; const p=pick(PRE); s=p+(LOW.has(first)?s[0].toLowerCase()+s.slice(1):s); }
+    if(Math.random()<0.55 && !/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\s*$/u.test(s) && !/\n/.test(s)){ const sf=pick(SUF); s=/[.!?]$/.test(s) ? s.slice(0,-1)+sf+s.slice(-1) : s+sf; }
+    return s; }
+  { const lu0=luTweetHtml;                                    // todos los tuits (cartel, resultados, Dbate, ligas…) pasan por aquí al pintarse
+    luTweetHtml=function(t){ if(t && isHDR(t.n) && !t._tu){ t._tu=true; try{ t.text=turrear(t.text); }catch(e){ console.error(e); } } return lu0.apply(this,arguments); }; }
+
+  /* --- frases propias de HDR (turro) --- */
+  const T_RIV=['{r}, vení que te hago bolsa en la tarima, chabón','Dicen que {r} viene fuerte… jajaj, ni en pedo, wacho','{r}, guardá el micrófono que hoy te lo desarmo, loco','Me tocó {r}. Re tranqui, de una. Que traiga a la familia pa que lo aplauda','{r}, te tengo más barras que vos fans, gil','Con {r} no hay bardo: lo entro y lo saco en tres rounds, boludo','{r}, hoy te toca estudiar, gato. Ni en pedo pierdo','Re manija con {r}. A romperla, loco, de una','Uh, {r}… ¿vos sabés a quién te vas a enfrentar, wacho?','{r}, la tarima es mía hoy, bo. Vos mirá y aprendé'];
+  const T_RIV2=['{r}, vienen de a dos y igual los dejo en el molde, chabón','Dos contra dos, {r}, y ni así les alcanza, wacho','{r}, repártanse bien las culpas después, boludos','Vengan los dos nomá, {r}, que sobra tarima'];
+  const T_TEAM=['Con {p} no hay forma de perder, loco. Ya lo dijimos, bo','{p} y yo vamo' + "'" + ' con to\', chabón. Que se preparen','Armamos la dupla con {p} y esto es un bardo pa los otros, wacho'];
+  const T_RES={
+    w:{humilde:['Gracias a todos, wacho. {o} la rompió y me hizo transpirar, respeto','Ganar así de {o} vale doble, loco. Gracias por el aguante','Se dio el {s}, pero {o} estuvo re arriba. Aguante, chabón'],
+       neutral:['{s} y a casa, chabón. A prepararse pa la que sigue','Se dio el {s}. Gracias por el aguante, locos','Resultado: {s}. Lo demás lo dijeron las barras, boludo'],
+       picante:['{s} pa mí. {o}, mirá el replay y llorá un toque, gil','Se los dije, boludos: {s}. {o} a estudiar de nuevo','Yo la vi {ps} pa mí desde el primer round. {o}, vení cuando quieras, gato']},
+    l:{humilde:['Hoy no se dio, loco. Felicitaciones a {o}, la rompió. A laburar','Duele el {s}, pero {o} la tuvo clara. Aguante igual, wacho','Gracias por el aguante. {o} estuvo mejor, a trabajar, chabón'],
+       neutral:['Perdí {s}, chabón. A revisar y seguir, de una','No salió, wacho. La que viene sale','Resultado: {s} pa {o}. Siguiente, loco'],
+       picante:['Yo la vi {ps} pa mí, boludo. Pero bueno, {o}, revancha cuando quieras','El {s} dice una cosa, la tarima otra, {o}. Revancha, gil','Mucho {s}, pero {o} sabe lo que pasó ahí arriba, wacho']}
+  };
+  const fillT=(t,o)=>t.replace(/\{(\w+)\}/g,(m,k)=>o[k]!=null?o[k]:m);
+  const mark=t=>{ t._tu=true; return t; };
+
+  /* antes de la batalla: los tuits de HDR en el cartel */
+  { const jr0=jRivalTw;
+    jRivalTw=function(card){ const out=jr0.apply(this,arguments);
+      try{ out.forEach(t=>{ if(!isHDR(t.n)||t._tu) return; const p=card[t.at]; if(!p) return; const n=p.length/2;
+          const j=p.findIndex(id=>fby(id)&&isHDR(fby(id).name)); if(j<0) return; const team=j<n?0:1;
+          const riv=(team===0?p.slice(n):p.slice(0,n)).map(fname).join(' y '); const partner=p.slice(team*n,(team+1)*n).filter(z=>z!==p[j]).map(fname).join(' y ');
+          const pool= n===1 ? T_RIV : (Math.random()<0.5 ? T_RIV2 : T_TEAM);
+          t.text=fillT(twFresh(pool),{r:riv,p:partner}); mark(t); }); }catch(e){ console.error(e); }
+      return out; }; }
+
+  /* después de la batalla (1v1): HDR con su propia voz; se engancha a jResultTw */
+  function hdrRes(g,det){ const usedT=new Set(); const pk=l=>{ const f=l.filter(x=>!usedT.has(x)); const t=twFresh(f.length?f:l); usedT.add(t); return t; };
+    det.forEach((x,i)=>{ if(x.w2||x.l2) return; const fw=fby(x.w), fl=fby(x.l); if(!fw||!fl) return;
+      [[fw,fl,'w'],[fl,fw,'l']].forEach(([me,ot,k])=>{ if(!isHDR(me.name)) return;
+        g.tw=g.tw.filter(t=>!(isHDR(t.n)&&t.at===i));      // reemplaza lo genérico por su versión turra
+        const r=Math.random(), tone= r<0.35?'neutral':(r<0.7?'humilde':'picante');
+        const text=fillT(pk(T_RES[k][tone]),{s:x.score,o:ot.name,ps:pick(SC)});
+        g.tw.push(mark(jMemTw(me,text,i,k==='w'?(tone==='picante'?-1:1):(tone==='humilde'?1:0)))); }); }); }
+
+  /* --- DaniGH: aparece cuando batalla Alkoy, casi arriba del todo, y siempre le tira hate --- */
+  const DANI={handle:'DaniGH',name:'DaniGH',country:null,verified:false,img:"data:image/jpeg;base64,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"};
+  const isAlkoy=id=>{ const f=fby(id); return !!f && nrm(f.name)==='alkoy'; };
+  const D_PRE=['Alkoy vs {o}… otra batalla donde se la van a creer demasiado','Que alguien le avise a {o} que Alkoy se achica en el segundo round','Alkoy en el cartel otra vez. Ya cansa, la verdad','Pobre {o}, le tocó Alkoy. Mi más sentido pésame… para Alkoy','Dicen que Alkoy es top. Yo digo que {o} lo manda a dormir','¿Alkoy de estelar? Que alguien me explique con qué méritos','Ojalá {o} le baje los humos a Alkoy, que ya hace falta','Veo todo el cartel solo para ver a {o} contra Alkoy. Y para reírme','Alkoy tiene la fama que no se ganó. {o}, desmontalo','A Alkoy lo sobrevaloran los mismos que nunca lo vieron perder','Yo la vi {ps} para {o} desde que salió el cartel. Alkoy, cuidate'];
+  const D_WIN=['Ganó Alkoy {s}… no me convence, ¿vieron lo mismo que yo?','{s} para Alkoy, y yo con cara de que algo no cierra','Que Alkoy gane no significa que estuviera bueno. {o} merecía más','Alkoy {s} {o}. Hay que ser muy generoso con los jueces para dárselo','Alkoy ganó, sí. Pero ni en sus sueños dio el nivel que dicen','Me cuesta ver ese {s} para Alkoy. Se nota el hype pagando','Bien por Alkoy, pero que no se confíe: la suerte se acaba','Yo la vi {ps} para {o}. Alkoy, a agradecerle al público'];
+  const D_LOSE=['Cayó Alkoy {s} contra {o}. Era cuestión de tiempo 😌','{s} para {o}. Alkoy, a descansar y a repensar el estilo','Ya lo decía yo: Alkoy se queda corto cuando importa','{o} le pasó por encima a Alkoy. Qué lindo es el karma','Alkoy perdiendo es mi contenido favorito del día','Se acabó el mito de Alkoy. {s} y a casa','Yo la vi {ps} para {o}, y {o} me dejó contento. Alkoy, a la próxima'];
+  function mkDani(text,sent,at){ return {h:DANI.handle,n:DANI.name,c:DANI.country,v:false,img:DANI.img,text,sent,at,likes:Math.round(Math.pow(Math.random(),2)*3500)+rint(20,200),rts:rint(5,300),cm:rint(2,90)}; }
+  const putNearTop=(arr,tw)=>{ const last=arr[arr.length-1]; tw.at= last?last.at:tw.at; arr.splice(Math.max(0,arr.length-1),0,tw); };   // justo antes del último = segundo desde arriba en el feed
+  function daniAnn(g){ const it=g.items.find(x=>x.sa.some(isAlkoy)||x.sb.some(isAlkoy)); if(!it) return;
+    const o=jTN(it.sa.some(isAlkoy)?it.sb:it.sa); g.tw=g.tw.filter(t=>t.h!==DANI.handle);
+    putNearTop(g.tw, mkDani(fillT(twFresh(D_PRE),{o,ps:pick(SC)}),-1,0)); }
+  function daniRes(g,det){ const x=det.find(q=>[q.w,q.w2,q.l,q.l2].filter(Boolean).some(isAlkoy)); if(!x) return;
+    const W=[x.w,x.w2].filter(Boolean), L=[x.l,x.l2].filter(Boolean), won=W.some(isAlkoy); const o=jTN(won?L:W);
+    g.tw=g.tw.filter(t=>t.h!==DANI.handle);
+    putNearTop(g.tw, mkDani(fillT(twFresh(won?D_WIN:D_LOSE),{o,s:x.score,ps:pick(SC)}),-1,0)); }
+
+  { const g0=jTweetGen; jTweetGen=function(card,key,H){ const g=g0.apply(this,arguments);
+      try{ daniAnn(g); }catch(e){ console.error(e); } return g; }; }
+  { const r0=jResultTw; jResultTw=function(det,key,views,avgHy,host){ const g=r0.apply(this,arguments);
+      try{ hdrRes(g,det); g.tw.sort((a,b)=>a.at-b.at||Math.random()-0.5); daniRes(g,det); }catch(e){ console.error(e); } return g; }; }
+})();
 </script>
 </body>
 </html>

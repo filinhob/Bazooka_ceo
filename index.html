@@ -11448,5 +11448,16 @@ renderMVPs=function(){
     ${card('🆚 Cruces más repetidos',parH?`<div class="rec-top">${parH}</div>`:none)}
   </div>`; };
 </script>
+<script>
+/* === botón flotante de nueva temporada, bien visible === */
+function tmpFlota(){ let el=document.getElementById('tmpFlota'); let ver=false;
+  if(state.company && cur()){ const E=jData(), v=state.view.name, libres=tmpLibres().length, total=LEAGUES.filter(l=>!l.mx||mxOpen()).length;
+    ver=!E.act && (!libres || (v==='dashboard' && libres<total) || (v==='league' && tmpSinFechas((state.view.params||{}).key))); }
+  if(!ver){ if(el) el.remove(); return; }
+  if(!el){ el=document.createElement('div'); el.id='tmpFlota'; el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;width:min(92vw,460px)'; document.body.appendChild(el); }
+  el.innerHTML=`<button class="btn primary" onclick="tmpPasar()" style="width:100%;font-size:20px;padding:16px;border:3px solid #ffe08a;box-shadow:0 8px 30px #000c">📅 NUEVA TEMPORADA ${jData().year+1} ➡️</button>`; }
+{ const r=render; render=function(){ const o=r.apply(this,arguments); try{ tmpFlota(); }catch(e){ console.error(e); } return o; }; }
+if(state.company) render();
+</script>
 </body>
 </html>

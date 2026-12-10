@@ -2035,6 +2035,7 @@ const MESES_C = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','no
 const DOW = ['L','M','X','J','V','S','D'];
 
 // Reglas de la empresa
+const REP_DIV = 40000;   // visitas por punto de reputación (antes 100000): ~5 estrellas en unas 3 temporadas
 const STAR_THRESHOLDS = [0, 70, 220, 450, 780, 1200];   // reputación necesaria para 0..5 estrellas
 const START_MONEY = 20000;
 // Crisis (modo difícil): patrocinadores ×1,2 (antes ×1,5), producción +10%, y las estrellas hay que ganárselas (calibrado con bots: ~1 de cada 3 partidas llega a 5★)
@@ -9925,6 +9926,7 @@ const ESC_HOSTS=[
   ['Serko Fu',2000,'Liga Bazooka MX',0.06],
   ['Núcleo',1500,'Liga Bazooka MX',0.05]
 ];   // cada host sube las visitas de la jornada según su caché (3.er valor: escena donde ha hosteado)
+function ESC_HOST_FOR(key){ const n=(typeof ldef==='function' && ldef(key) && ldef(key).mx)?'Serko Fu':'Dtoke'; return Math.max(0, ESC_HOSTS.findIndex(h=>h[0]===n)); }   // Bazooka MX: Serko Fu; el resto: Dtoke
 function ESC_HOST_DEF(){ return Math.max(0, ESC_HOSTS.findIndex(h=>h[0]==='Dtoke')); }   // host por defecto: Dtoke
 function jData(){ const c=state.company; if(!c.esc) c.esc={year:cur().year, list:[]}; c.esc.list=c.esc.list.filter(j=>LEAGUES.some(l=>l.key===j.key));
   if(!c.nerf1 && state.freestylers && state.freestylers.length){ c.nerf1=true; state.freestylers.forEach(f=>{ const n=NERF_NIVEL[hostKey(f.name)]; if(n) f.nivel=Math.max(40,f.nivel-n); }); save(); }   // Replik, Papo, Acru y Kodigo: −6 de nivel
@@ -9996,7 +9998,7 @@ function jPlay(){ const E=jData(), d=jDraft(), H=ESC_HOSTS[d.host]||ESC_HOSTS[0]
     det.push({w:w.id, l:l.id, w2:w.m[1]&&w.m[1].id, l2:l.m[1]&&l.m[1].id, score, v, hy:Math.round(hy), hf, dw}); achChiliBody(score, w.m);
     l.m.forEach(f=>jBaja(f,score==='3-0 Body')); w.m.forEach(f=>{ jSube(f,1); f.fama=Math.min(99,f.fama+1); }); return [w.name,l.name,v]; });
   const c=state.company; if(!c.infinite) c.money+=income-cost;
-  const before=c.stars||0; c.reputation+=Math.round(views/100000);
+  const before=c.stars||0; c.reputation+=Math.round(views/REP_DIV);
   while(c.stars<5 && c.reputation>=STAR_THRESHOLDS[c.stars+1]) c.stars++;
   if(c.stars>before) sponsorOffers(c.stars,3);
   E.list.push({key:d.key, year:E.year, date:d.date, host:H[0], res, views, net:income-cost});
@@ -10237,7 +10239,7 @@ function tctPlay(){ const E=jData(), c=state.company, d=tctDraft(), H=ESC_HOSTS[
   const income=sponsorIncome(d.key)+Math.round((cost-H[1])*(0.9+Math.random()*0.7));
   const w=T[0].f; w.nivel=Math.min(99,w.nivel+3); w.fama=Math.min(99,w.fama+3);
   if(!c.infinite) c.money+=income-cost;
-  c.reputation+=Math.round(views/100000);
+  c.reputation+=Math.round(views/REP_DIV);
   (E.tct=E.tct||[]).push({key:d.key, year:E.year, date:d.date, host:H[0], views, net:income-cost, rounds:true, tabla:T.map(t=>[t.f.name, +Math.max(1,Math.min(10,t.p/10)).toFixed(1)])});
   state.ui.tct=null; save(); render(); toast(`🏆 ${w.name} ganó el Todos contra todos.`); }
 function tctResultado(t){ return `<div class="step" style="margin-bottom:10px"><h3>⚔️ Todos contra todos · ${t.date.split('-').reverse().join('/')}</h3>
@@ -10278,6 +10280,7 @@ function dpHtml(t,d,E){
   const m=ui[t], evs={};
   E.list.filter(j=>j.year===Y).forEach(j=>{ (evs[j.date]=evs[j.date]||[]).push(ldef(j.key).name); });
   (E.tct||[]).filter(j=>j.year===Y).forEach(j=>{ (evs[j.date]=evs[j.date]||[]).push('Todos contra todos'); });
+  if(typeof plKeys==='function') plKeys().forEach(k=>plPend(k).forEach(iso=>{ (evs[iso]=evs[iso]||[]).push(ldef(k).name+' (planeada)'); }));
   const fmt=(ms,o)=>new Date(ms).toLocaleDateString('es-ES',Object.assign({timeZone:'UTC'},o));
   const mes=fmt(Date.UTC(Y,m,1),{month:'long'}), first=(new Date(Date.UTC(Y,m,1)).getUTCDay()+6)%7, n=new Date(Date.UTC(Y,m+1,0)).getUTCDate();
   let cells=''; for(let i=0;i<first;i++) cells+='<span class="dp-void"></span>';
@@ -10541,7 +10544,7 @@ jPlay=function(){ const d=jDraft(), E=jData(), c=state.company, H=ESC_HOSTS[d.ho
   if(d.card.flat().some(id=>nrm(fname(id))===nrm(H[0].replace(/ \(.*\)$/,'')))){ toast(`${H[0]} está en el cartel: no puede ser host y escritor a la vez.`); return; }
   if(!d.date || +d.date.slice(0,4)!==E.year){ toast(`Elige una fecha de inicio de ${E.year}.`); return; }
   if(dpUTC(d.date)>wkMaxStartMs(E.year)){ toast('El evento dura 4 semanas y tiene que terminar este año: elige una fecha anterior.'); return; }
-  const last=prev[prev.length-1]; if(last && (dpUTC(d.date)-dpUTC(last.date))/864e5<60){ toast('Deben pasar al menos 60 días desde la jornada anterior de esa liga.'); return; }
+  const last=prev[prev.length-1]; if(last && !(typeof plLocked==='function' && plLocked(d)) && (dpUTC(d.date)-dpUTC(last.date))/864e5<60){ toast('Deben pasar al menos 60 días desde la jornada anterior de esa liga.'); return; }
   const ref=jRefusals(d); if(ref.length){ jRefusalPop(ref[0]); return; }
   const cost=jCost(d); if(!c.infinite && c.money<cost){ toast('No te alcanza el dinero.'); return; }
   if(d.card.length>1 && d.ordOk!==JSON.stringify(jOrdFinal(d))){ jOrdModal(); return; }
@@ -10717,7 +10720,7 @@ function jBattleRun(){ const E=jData(), a=E.act; if(!a||a.w!==2) return;
     if(isReq){ w.m.forEach(f=>addHype(f.id,2)); l.m.forEach(f=>addHype(f.id,1)); } if(isEst) w.m.forEach(f=>addHype(f.id,1)); det.push({w:w.id, l:l.id, w2:w.m[1]&&w.m[1].id, l2:l.m[1]&&l.m[1].id, score, v, hy:Math.round(hy), hf, dw, req:isReq, est:isEst}); achChiliBody(score, w.m);
     l.m.forEach(f=>jBaja(f,score==='3-0 Body')); w.m.forEach(f=>{ jSube(f,1); f.fama=Math.min(99,f.fama+1); }); return [w.name,l.name,v]; });
   if(!c.infinite) c.money+=income;
-  const before=c.stars||0; c.reputation+=Math.round(views/100000);
+  const before=c.stars||0; c.reputation+=Math.round(views/REP_DIV);
   while(c.stars<5 && c.reputation>=STAR_THRESHOLDS[c.stars+1]) c.stars++;
   if(c.stars>before) sponsorOffers(c.stars,3);
   const dbTxt=[a.ans.length ? `💬 Efecto del Dbate: ×${mult.toFixed(2)} en visitas y ganancias` : '', sv ? `🎟️ ${sv.rd.n}: ${sv.sold.toLocaleString('es-ES')}/${sv.cap.toLocaleString('es-ES')} entradas a ${usd(sv.p)} · taquilla ${usd(sv.rev)}` : '', det.some(x=>x.req) ? `🔥 Batalla pedida por la gente (${jTN(a.req)}): +${Math.round((REQ_MULT-1)*100)}% visitas y ganancias y más hype` : '', det.some(x=>x.est) ? `⭐ Estelar: +${Math.round((EST_MULT-1)*100)}% visitas y ganancias` : ''].filter(Boolean).join(' · ');
@@ -11465,6 +11468,170 @@ if(state.company) render();
     if(E.act || !tmpSinFechas(key)) return h;
     const btn=`<button type="button" class="btn primary" onclick="event.stopPropagation(); tmpPasar()" style="display:block;width:100%;margin-top:10px;font-size:18px;padding:14px;white-space:normal">📅 PASAR A LA TEMPORADA ${E.year+1} ➡️</button>`;
     return h.replace('Hay que esperar 2 meses entre jornadas.','Se terminaron las fechas de esta temporada.').replace(/<\/div>$/, ()=>btn+'</div>'); }; }
+if(state.company) render();
+</script>
+<style>
+/* === calendario de temporada === */
+.pl-wrap .dp-d{overflow:hidden}
+.pl-wrap .dp-d.pl{font-weight:800;border-color:rgba(255,255,255,.28)}
+.pl-wrap .dp-d.pl-done{opacity:.5}
+.pl-wrap .dp-d .pl-t{position:absolute;left:0;right:0;bottom:2px;font-size:9px;line-height:1;font-weight:700}
+.pl-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.pl-row .nd{font-family:var(--font-cond);min-width:64px;color:var(--gold);font-weight:700}
+.pl-row small{margin-left:auto;color:var(--gray)}
+.pl-next{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:2px solid var(--gold);border-radius:12px;padding:10px 12px;margin:10px 0}
+.pl-next .pl-nt{flex:1;min-width:180px}
+.pl-fixed{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.pl-amber{border:2px solid #e8b830;border-radius:10px;background:#2b220a;color:#ffe08a;padding:10px 12px;margin:10px 0;font-size:14px}
+</style>
+<script>
+/* ======================================================================
+   CALENDARIO DE TEMPORADA
+   Al empezar cada temporada eliges las 6 fechas de cada liga (Bazooka ARG y Bazooka MX) de una vez.
+   · Misma liga: mínimo 60 días entre jornadas.
+   · Ligas distintas: sin espera entre ellas, pero no pueden empezar el mismo día.
+   · Las jornadas se juegan en el orden del calendario (la siguiente fecha, sea de la liga que sea).
+====================================================================== */
+const PL_GAP=60, PL_N=6, PL_DAY=864e5;
+function plKeys(){ return LEAGUES.filter(l=>!l.mx||mxOpen()).map(l=>l.key); }
+function plData(){ const E=jData(); if(!E.plan||E.plan.year!==E.year) E.plan={year:E.year, d:{}}; return E.plan; }
+function plPend(key){ const p=plData(); return p.d[key]||[]; }
+function plUsed(key){ const E=jData(); return E.list.filter(j=>j.key===key&&j.year===E.year).length+((E.act&&E.act.key===key)?1:0); }
+function plNeed(key){ return Math.max(0,PL_N-plUsed(key)); }
+function plFloor(){ const E=jData(); let m=-Infinity;
+  E.list.forEach(j=>{ if(j.year===E.year && j.date) m=Math.max(m,dpUTC(j.date)); });
+  if(E.act && E.act.battleDate) m=Math.max(m,dpUTC(E.act.battleDate));
+  return m; }
+function plFmt(iso){ return new Date(dpUTC(iso)).toLocaleDateString('es-ES',{day:'numeric',month:'short',timeZone:'UTC'}); }
+function plFmtLong(iso){ return new Date(dpUTC(iso)).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}); }
+function plIso(Y,m,d){ return `${Y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+function plUI(){ const keys=plKeys(); if(!state.ui.pl) state.ui.pl={key:keys[0], m:null, open:false};
+  const u=state.ui.pl; if(!keys.includes(u.key)) u.key=keys[0]; return u; }
+
+// ¿otra liga ya tiene algo ese día de inicio?
+function plOtherDay(key, iso){ const E=jData(), Y=E.year;
+  for(const k of plKeys()){ if(k===key) continue; const i=plPend(k).indexOf(iso); if(i>=0) return {key:k, j:plUsed(k)+i+1}; }
+  for(const j of E.list){ if(j.year!==Y||j.key===key||!j.date) continue; if(j.date===iso||wkAdd(j.date,-14)===iso) return {key:j.key, j:null}; }
+  if(E.act && E.act.key!==key && E.act.date===iso) return {key:E.act.key, j:null};
+  if((E.tct||[]).some(t=>t.year===Y && t.date===iso)) return {key:null, j:null, tct:true};
+  return null; }
+// null = fecha válida para esa liga; si no, el motivo
+function plOk(key, iso){ const E=jData(), Y=E.year;
+  if(+iso.slice(0,4)!==Y) return `Elige una fecha de ${Y}.`;
+  const ms=dpUTC(iso);
+  if(ms>wkMaxStartMs(Y)) return 'El evento dura 4 semanas y tiene que terminar este año: elige una fecha anterior.';
+  if(ms<=plFloor()) return 'Esa fecha ya pasó: tiene que ser posterior a tu último evento.';
+  const bat=ms+14*PL_DAY;
+  const mine=[...plPend(key).map(x=>dpUTC(x)+14*PL_DAY), ...E.list.filter(j=>j.key===key&&j.year===Y&&j.date).map(j=>dpUTC(j.date)), ...((E.act&&E.act.key===key&&E.act.battleDate)?[dpUTC(E.act.battleDate)]:[])];
+  if(mine.some(x=>Math.abs(x-bat)<PL_GAP*PL_DAY)) return `Entre dos jornadas de ${ldef(key).name} tiene que haber mínimo 2 meses (60 días).`;
+  const o=plOtherDay(key,iso);
+  if(o) return o.tct ? 'Ese día ya hay un Todos contra todos.' : `Ese día ya empieza ${ldef(o.key).name}${o.j?' (J'+o.j+')':''}: dos ligas no pueden empezar el mismo día.`;
+  return null; }
+function plCanAdd(key){ const Y=jData().year; for(let d=0; d<366; d++){ const t=new Date(Date.UTC(Y,0,1+d)); if(t.getUTCFullYear()!==Y) break; if(!plOk(key,plIso(Y,t.getUTCMonth(),t.getUTCDate()))) return true; } return false; }
+function plDone(key){ const need=plNeed(key); return need===0 || plPend(key).length>=need || !plCanAdd(key); }
+function plAllFull(){ return plKeys().every(plDone); }
+function plComplete(){ return !!plData().ok || plAllFull(); }   // con todas las fechas puestas, o confirmado por ti con menos de 6
+function plConfirm(){ const p=plData(); if(!plKeys().some(k=>plPend(k).length)){ toast('Pon al menos una fecha en el calendario.'); return; } p.ok=true; save(); plRender(); }
+function plNext(){ const c=plKeys().filter(k=>plPend(k).length).map(k=>({key:k, iso:plPend(k)[0], j:plUsed(k)+1}));
+  c.sort((a,b)=>a.iso<b.iso?-1:(a.iso>b.iso?1:0)); return c[0]||null; }
+function plLocked(d){ return typeof plPend==='function' && !!d && plPend(d.key).includes(d.date); }
+
+/* ---- acciones del planificador ---- */
+function plRender(){ const y=window.scrollY; render(); window.scrollTo(0,y); }
+function plTab(k){ plUI().key=k; plRender(); }
+function plMonth(n){ const u=plUI(); u.m=Math.max(0,Math.min(11,(u.m==null?0:u.m)+n)); plRender(); }
+function plToggleOpen(){ const u=plUI(); u.open=!u.open; plRender(); }
+function plClick(iso){ const u=plUI(), key=u.key, p=plData(), arr=p.d[key]||(p.d[key]=[]);
+  if(arr.includes(iso)){ arr.splice(arr.indexOf(iso),1); save(); plRender(); return; }
+  const need=plNeed(key);
+  if(arr.length>=need){ toast(need? `${ldef(key).name} ya tiene sus ${need} fechas. Quita una (tócala) o elige otra liga.` : `${ldef(key).name} ya hizo sus ${PL_N} jornadas este año.`); return; }
+  const err=plOk(key,iso); if(err){ toast(err); return; }
+  arr.push(iso); arr.sort(); save();
+  if(arr.length>=need){ const nx=plKeys().find(k=>!plDone(k)); if(nx) u.key=nx; }
+  plRender(); }
+function plClear(){ const p=plData(); plKeys().forEach(k=>p.d[k]=[]); p.ok=false; save(); plRender(); }
+function plAuto(){ const E=jData(), Y=E.year, p=plData(), keys=plKeys(); keys.forEach(k=>p.d[k]=[]);
+  const fresh=plFloor()===-Infinity, lo=Math.max(Date.UTC(Y,0,1), plFloor()+PL_DAY), hi=wkMaxStartMs(Y); let miss=[];
+  keys.forEach((k,i)=>{ const n=plNeed(k); if(!n) return; const arr=p.d[k]=[];
+    let first=lo+((fresh?3:0)+i*7)*PL_DAY;   // cada liga arranca en su primer día válido (respetando los 60 días de lo ya jugado)
+    while(first<=hi){ const dt=new Date(first); if(!plOk(k,plIso(Y,dt.getUTCMonth(),dt.getUTCDate()))) break; first+=PL_DAY; }
+    const span=Math.max(0,Math.floor((hi-first)/PL_DAY)-4);
+    const g=n>1?Math.max(PL_GAP,Math.min(Math.floor(span/(n-1)),72)):0, sh=Math.max(0,Math.min(6,g-PL_GAP));   // objetivos repartidos; se mueve a viernes-domingo solo hacia delante y sin romper los 60 días
+    for(let j=0;j<n;j++){ const t=first+j*g*PL_DAY; let best=null;
+      for(let o=0;o<=sh+(j?0:6);o++){ const ms=t+o*PL_DAY; if(ms>hi) break; const dt=new Date(ms), iso=plIso(Y,dt.getUTCMonth(),dt.getUTCDate()); if(plOk(k,iso)) continue; const wd=dt.getUTCDay(); if(best==null) best={iso}; if(wd===5||wd===6||wd===0){ best={iso}; break; } }
+      if(best) arr.push(best.iso); }
+    arr.sort(); if(arr.length<n && plCanAdd(k)) miss.push(ldef(k).short||ldef(k).name); });
+  save(); toast(miss.length?`No cupieron todas las fechas de ${miss.join(', ')}: complétalas a mano.`:'📅 Calendario completo.'); plRender(); }
+
+/* ---- pantallas ---- */
+function plPanel(){ const E=jData(), Y=E.year, u=plUI(), keys=plKeys(), done=plComplete(), nx=plNext(), p=plData();
+  const nextBox = (done&&nx) ? `<div class="pl-next">${leagueDot(nx.key)}<div class="pl-nt"><b>Siguiente: ${esc(ldef(nx.key).name)} · Jornada ${nx.j}</b><br><small class="step-note">Empieza el ${esc(plFmtLong(nx.iso))}</small></div><button class="btn primary" onclick="goto('league',{key:'${nx.key}'})">Armar cartel</button></div>` : '';
+  const open = !done || u.open;
+  if(!open) return `<div class="step pl-wrap" style="margin:12px 0"><div class="step-head"><span class="step-num">📅</span><h3>Calendario de la temporada ${Y}</h3><span class="top-spacer"></span><button class="btn small" onclick="plToggleOpen()">Ver / editar fechas</button></div>${nextBox||'<p class="step-note">No quedan jornadas por planificar este año.</p>'}</div>`;
+  if(u.m==null){ const f=plNext(); u.m = f ? +f.iso.slice(5,7)-1 : (plFloor()>-Infinity ? new Date(plFloor()).getUTCMonth() : 0); }
+  const key=u.key, m=u.m;
+  const tabs=keys.map(k=>{ const n=plPend(k).length, need=plNeed(k); return `<button class="cal-tool ${k===key?'sel':''}" onclick="plTab('${k}')" aria-pressed="${k===key}">${leagueDot(k)}${esc(ldef(k).short)}<span class="cnt ${plDone(k)?'full':''}">${PL_N-need+n}/${PL_N}</span></button>`; }).join('');
+  const holder={}; keys.forEach(k=>plPend(k).forEach(iso=>holder[iso]=k));
+  const played={}; E.list.filter(j=>j.year===Y&&j.date).forEach(j=>{ played[wkAdd(j.date,-14)]=j.key; });
+  const first=(new Date(Date.UTC(Y,m,1)).getUTCDay()+6)%7, n=new Date(Date.UTC(Y,m+1,0)).getUTCDate(), floor=plFloor(), max=wkMaxStartMs(Y);
+  let cells=''; for(let i=0;i<first;i++) cells+='<span class="dp-void"></span>';
+  for(let k=1;k<=n;k++){ const iso=plIso(Y,m,k), ms=Date.UTC(Y,m,k), wd=new Date(ms).getUTCDay(), hk=holder[iso], pk=played[iso], off=ms>max||ms<=floor, kk=hk||pk, def=kk?ldef(kk):null;
+    const tip = hk ? `${ldef(hk).name} · J${plUsed(hk)+plPend(hk).indexOf(iso)+1}` : (pk?`${ldef(pk).name} (ya jugada)`:(ms>max?'El evento dura 4 semanas y debe terminar este año':(off?'Ya pasó':'')));
+    cells+=`<button type="button" class="dp-d${wd===0||wd===6?' we':''}${hk?' pl':''}${pk&&!hk?' pl pl-done':''}" ${off&&!hk?'disabled':''} title="${esc(tip)}" ${def?`style="background:${def.badge};color:${def.fg}"`:''} onclick="plClick('${iso}')">${k}${def?`<span class="pl-t">${esc(def.short)}</span>`:''}</button>`; }
+  const mes=new Date(Date.UTC(Y,m,1)).toLocaleDateString('es-ES',{month:'long',timeZone:'UTC'});
+  const all=[]; keys.forEach(k=>plPend(k).forEach((iso,i)=>all.push({key:k,iso,j:plUsed(k)+i+1}))); all.sort((a,b)=>a.iso<b.iso?-1:(a.iso>b.iso?1:0));
+  const rows=all.map((e,i)=>{ const gap=i?Math.round((dpUTC(e.iso)-dpUTC(all[i-1].iso))/PL_DAY):null; return `<div class="pl-row"><span class="nd">${esc(plFmt(e.iso))}</span>${leagueDot(e.key)}<span>${esc(ldef(e.key).name)} · J${e.j}</span><small>${gap==null?'':'+'+gap+' d'}</small></div>`; }).join('');
+  const short=keys.filter(k=>plPend(k).length<plNeed(k)); const msg = done ? '✅ Calendario completo.'+(short.length?` ${short.map(k=>esc(ldef(k).short)).join(', ')} tiene menos de ${PL_N} jornadas este año.`:'')+' Puedes cambiar las fechas que aún no se jugaron.' : `Elige las fechas de cada liga: hasta ${PL_N} por año, pero no es obligatorio llegar a ${PL_N}. Toca un día para ponerla y vuelve a tocarla para quitarla.`;
+  return `<div class="step pl-wrap" style="margin:12px 0;${done?'':'border:2px solid var(--gold)'}"><div class="step-head"><span class="step-num">📅</span><h3>Calendario de la temporada ${Y}</h3>${done?`<span class="top-spacer"></span><button class="btn small" onclick="plToggleOpen()">Cerrar</button>`:''}</div>
+    <p class="step-note" style="margin-bottom:8px">${msg}<br>Misma liga: mínimo 2 meses (60 días) entre jornadas. Entre ligas distintas no hay espera, solo no pueden empezar el mismo día. Las jornadas se juegan en orden de calendario.</p>
+    <div class="cal-tools">${tabs}<span class="top-spacer"></span><button class="btn small primary" onclick="plAuto()" title="Reparte todas las fechas automáticamente">⚡ Automático</button><button class="btn small danger" onclick="plClear()">Vaciar</button></div>
+    <div class="dp"><div class="dp-top"><button type="button" class="dp-nav" ${m<=0?'disabled':''} onclick="plMonth(-1)" aria-label="Mes anterior">‹</button><div class="dp-mes">${esc(mes.charAt(0).toUpperCase()+mes.slice(1))}<small>${Y}</small></div><button type="button" class="dp-nav" ${m>=11?'disabled':''} onclick="plMonth(1)" aria-label="Mes siguiente">›</button></div>
+    <div class="dp-wk">${['L','M','X','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="dp-grid">${cells}</div></div>
+    <h3 style="margin:14px 0 4px">Orden de las jornadas</h3>${rows||'<p class="step-note">Todavía no pusiste ninguna fecha.</p>'}${done?'':'<div style="margin-top:12px"><button class="btn primary" onclick="plConfirm()">✅ Usar este calendario</button> <span class="step-note">No hace falta completar las 6 fechas de cada liga.</span></div>'}${nextBox}</div>`; }
+function plBanner(){ return `<div class="pl-amber">📅 <b>Primero elige las fechas de la temporada.</b> Se planifican juntas todas las ligas desde Inicio.<br><button class="btn small primary" style="margin-top:8px" onclick="goto('dashboard')">Ir al calendario</button></div>`; }
+
+/* ---- integración con las pantallas existentes ---- */
+// Inicio: panel del calendario antes de las ligas
+{ const ri=renderInicio; renderInicio=function(){ let h=ri.apply(this,arguments); const E=jData();
+    if(E.act) return h;
+    return h.replace('<h3 style="margin:16px 0 8px">¿Dónde es el próximo evento?</h3>', m=>plPanel()+m); }; }
+// Armar cartel: la fecha ya viene fijada por el calendario
+{ const rj=renderJornadas; renderJornadas=function(){ const E=jData();
+    if(!E.act){ const d=jDraft(), key=(state.view.params&&state.view.params.key)||d.key;
+      if(key!==d.key){ d.key=key; d.card=[]; d.date=''; d.sel=null; d.req=undefined; d.ord=[]; d.host=ESC_HOST_FOR(key); }
+      const arr=plPend(key); if(arr.length) d.date=arr[0]; }
+    let h=rj.apply(this,arguments);
+    if(!E.act && !plComplete()) h=plBanner()+h;
+    return h; }; }
+{ const dp0=dpHtml; dpHtml=function(t,d,E){ if(t!=='jd') return dp0.apply(this,arguments);
+    const arr=plPend(d.key); if(!arr.length) return dp0.apply(this,arguments);
+    const nx=plNext(), mine=arr[0], wait=nx&&nx.key!==d.key;
+    return `<div class="pl-fixed"><div>📅 <b>${esc(plFmtLong(mine))}</b></div><small class="step-note">Jornada ${plUsed(d.key)+1}/${PL_N} · fecha fijada en el calendario de la temporada.</small>${wait?`<div class="pl-amber" style="margin:4px 0">⏳ Aún no toca: antes va <b>${esc(ldef(nx.key).name)}</b> (J${nx.j}, ${esc(plFmt(nx.iso))}).</div>`:''}<div><button type="button" class="btn small" onclick="goto('dashboard')">Cambiar fechas</button></div></div>`; }; }
+// aviso amarillo de cada liga
+{ const je=jEspera; jEspera=function(key){ const E=jData();
+    if(!plKeys().includes(key)) return je.apply(this,arguments);
+    const arr=plPend(key), nx=plNext();
+    if(!arr.length) return (plData().ok || plDone(key)) ? je.apply(this,arguments) : `<div class="pl-amber">📅 <b>Elige las fechas de ${esc(ldef(key).name)}</b> en el calendario de la temporada (Inicio).</div>`;
+    const turno = nx && nx.key===key;
+    return `<div class="pl-amber">${turno?'▶':'⏳'} <b>Próxima: J${plUsed(key)+1} · ${esc(plFmt(arr[0]))}</b>${turno?'':`<br>Antes va ${esc(ldef(nx.key).name)} (J${nx.j}, ${esc(plFmt(nx.iso))}).`}</div>`; }; }
+// una liga se queda sin fechas cuando ya no le quedan jornadas planeadas
+{ const ts=tmpSinFechas; tmpSinFechas=function(key){ if(!plKeys().includes(key)) return ts.apply(this,arguments); return (plData().ok || plDone(key)) && !plPend(key).length; }; }
+// jugar: en orden de calendario, y la fecha planeada se consume al empezar el evento
+{ const jp=jPlay; jPlay=function(){ const E=jData(), d=jDraft();
+    if(!E.act){
+      if(!plComplete()){ toast('Primero elige las fechas de la temporada (Inicio → Calendario de la temporada).'); return; }
+      if(!plPend(d.key).length && plKeys().includes(d.key)){ toast(plNeed(d.key)? `${ldef(d.key).name} no tiene más fechas en el calendario. Añade una en Inicio → Calendario de la temporada.` : `${ldef(d.key).name} ya hizo sus ${PL_N} jornadas este año.`); return; }
+      const nx=plNext();
+      if(nx){
+        if(nx.key!==d.key){ toast(`Ahora toca ${ldef(nx.key).name} · J${nx.j} (${plFmt(nx.iso)}). Las jornadas se juegan en orden de calendario.`); return; }
+        d.date=nx.iso; } }
+    const had=!!E.act, r=jp.apply(this,arguments), A=jData().act;
+    if(!had && A){ const arr=plPend(A.key), i=arr.indexOf(A.date); if(i>=0){ arr.splice(i,1); save(); } }
+    return r; }; }
+// nueva temporada: te lleva al Inicio para planificar el año
+{ const tp=tmpPasar; tmpPasar=function(){ const y=jData().year, r=tp.apply(this,arguments); if(jData().year!==y){ state.ui.pl=null; goto('dashboard'); } return r; }; }
+// al desbloquear Bazooka MX, abre el planificador en su pestaña
+{ const mb=mxBuy; mxBuy=function(){ const was=mxOpen(), r=mb.apply(this,arguments); if(!was && mxOpen()){ plData().ok=false; state.ui.pl={key:LEAGUES.find(l=>l.mx).key, m:null, open:true}; render(); } return r; }; }
 if(state.company) render();
 </script>
 </body>

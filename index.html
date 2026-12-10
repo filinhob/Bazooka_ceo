@@ -11393,5 +11393,60 @@ var TW_LUCKX={es:{mate:["Se me va un rival menos a {prev}, pero un amigo tambié
       try{ hdrRes(g,det); g.tw.sort((a,b)=>a.at-b.at||Math.random()-0.5); daniRes(g,det); }catch(e){ console.error(e); } return g; }; }
 })();
 </script>
+<script>
+/* === pasar de temporada cuando no quedan fechas (evita el soft lock) === */
+function tmpSinFechas(key){ const E=jData(), prev=E.list.filter(j=>j.key===key && j.year===E.year), last=prev[prev.length-1];
+  return prev.length>=6 || (!!last && dpUTC(last.date)+60*864e5 > wkMaxStartMs(E.year)); }
+function tmpLibres(){ return LEAGUES.filter(l=>(!l.mx||mxOpen()) && !tmpSinFechas(l.key)); }
+function tmpPasar(){ const E=jData(), libres=tmpLibres();
+  if(!E.act && libres.length && !confirm(`Todavía quedan fechas en: ${libres.map(l=>l.name).join(', ')}. ¿Pasar igual a ${E.year+1}?`)) return;
+  const y=E.year; jNewYear(); if(jData().year===y) return;   // hay un evento en curso
+  const d=jDraft(); d.date=''; state.ui.dp={}; save(); render(); window.scrollTo(0,0); toast(`📅 Arranca la temporada ${y+1}.`); }
+function tmpCaja(txt){ const Y=jData().year; return `<div class="step" style="margin:10px 0;border:2px solid var(--gold);text-align:center"><h3>🏁 ${txt}</h3><button class="btn primary" onclick="tmpPasar()">Pasar a la temporada ${Y+1} ➡️</button></div>`; }
+{ const rj=renderJornadas; renderJornadas=function(){ const h=rj.apply(this,arguments), E=jData(), key=jDraft().key;
+    if(E.act || !tmpSinFechas(key)) return h;
+    return h.replace('<div class="detail-head">', m=>tmpCaja(`No quedan fechas en ${E.year} para ${esc(ldef(key).name)}`)+m); }; }
+{ const ri=renderInicio; renderInicio=function(){ const h=ri.apply(this,arguments), E=jData();
+    if(E.act || tmpLibres().length) return h;
+    return h.replace('<h3 style="margin:16px 0 8px">', m=>tmpCaja(`Terminó la temporada ${E.year}`)+m); }; }
+if(state.company) render();
+</script>
+<script>
+/* === RECORDS rehechos: leen tus eventos (state.company.esc), no el viejo sistema de ligas === */
+renderMVPs=function(){
+  const E=jData(), nf=n=>Number(n).toLocaleString('es-ES'), tab=state.ui.recTab==='mvp'?'mvp':'rec';
+  const key=LEAGUES.some(l=>l.key===state.ui.recKey)?state.ui.recKey:'all', ok=j=>key==='all'||j.key===key;
+  const evs=E.list.filter(ok), tct=(E.tct||[]).filter(ok), P={}, pares={}, top=[];
+  const get=n=>P[n]||(P[n]={n, bat:0, w:0, l:0, v:0, mvp:0, tct:0});
+  evs.forEach(j=>{ (j.res||[]).forEach(([w,l,v])=>{ v=v||0; top.push({j,w,l,v});
+      [[w,'w'],[l,'l']].forEach(([team,r])=>String(team).split(' & ').forEach(n=>{ const p=get(n); p.bat++; p[r]++; p.v+=v; }));
+      const [a,b]=[w,l].sort(), c=pares[a+'|'+b]||(pares[a+'|'+b]={a,b,wa:0,wb:0}); if(w===a) c.wa++; else c.wb++; });
+    if(j.mvp) String(j.mvp).split(' & ').forEach(n=>get(n).mvp++); });
+  tct.forEach(t=>{ if(t.tabla && t.tabla[0]) get(t.tabla[0][0]).tct++; });
+  const all=Object.values(P), none='<p class="step-note">Todavía no hay datos.</p>';
+  const who=n=>{ const f=state.freestylers.find(x=>x.name===n); return f?`<span style="display:inline-flex;align-items:center;gap:8px;cursor:pointer" onclick="showFreestyler('${f.id}')">${miniAvatar(f.id,26)} ${esc(n)}</span>`:esc(n); };
+  const tabla=(val,txt,filtro)=>{ const L=all.filter(filtro||(p=>val(p)>0)).sort((a,b)=>val(b)-val(a)||b.bat-a.bat||a.n.localeCompare(b.n,'es')).slice(0,10);
+    return L.length?`<table class="standings rec-tab"><tbody>${L.map((p,i)=>`<tr class="${i?'':'q'}"><td class="pos">${i+1}</td><td>${who(p.n)}</td><td class="num pts">${txt?txt(p):nf(val(p))}</td></tr>`).join('')}</tbody></table>`:none; };
+  const card=(t,body,sub,ancho)=>`<div class="rec-card"${ancho?' style="grid-column:1/-1"':''}><h3>${t}</h3>${sub?`<p class="step-note">${sub}</p>`:''}${body}</div>`;
+  const fila=(i,ico,tit,txt,val)=>`<div class="rec-bt"><b style="width:22px;text-align:center;opacity:.6">${i+1}</b>${ico}<div class="rec-bt-m">${tit?`<b>${tit}</b>`:''}<span>${txt}</span></div><span class="rec-bt-v">${val}</span></div>`;
+  const topH=top.sort((a,b)=>b.v-a.v).slice(0,10).map((x,i)=>fila(i,leagueDot(x.j.key,22),`${esc(ldef(x.j.key).name)} · ${x.j.date.split('-').reverse().join('/')}`,`<span class="w">${esc(x.w)}</span> vs ${esc(x.l)}`,'▶ '+nf(x.v))).join('');
+  const parH=Object.values(pares).filter(c=>c.wa+c.wb>1).sort((a,b)=>(b.wa+b.wb)-(a.wa+a.wb)).slice(0,10).map((c,i)=>fila(i,'','',`${esc(c.a)} vs ${esc(c.b)} <small class="step-note">${c.wa}–${c.wb}</small>`,(c.wa+c.wb)+'×')).join('');
+  const btn=(on,js,t)=>`<button class="hs-tab ${on?'on':''}" onclick="${js}; render()"><span>${t}</span></button>`;
+  const cab=`<div class="detail-head"><h1>Records</h1></div>
+    <div class="hs-tabs rec-tabs">${btn(tab==='rec',"state.ui.recTab='rec'",'🏅 Récords')}${btn(tab==='mvp',"state.ui.recTab='mvp'",'⭐ Ranking de MVPs')}</div>
+    <div class="hs-tabs">${btn(key==='all',"state.ui.recKey='all'",'Todas')}${LEAGUES.filter(l=>!l.mx||mxOpen()).map(l=>btn(key===l.key,`state.ui.recKey='${l.key}'`,esc(l.name))).join('')}</div>
+    <p class="step-note">${nf(evs.length)} eventos · ${nf(top.length)} batallas</p>`;
+  if(tab==='mvp') return cab+`<div class="rec-grid">${card('⭐ Más MVPs',tabla(p=>p.mvp),'',true)}</div>`;
+  return cab+`<div class="rec-grid">
+    ${card('🔥 Las 10 batallas más vistas',topH?`<div class="rec-top">${topH}</div>`:none,'',true)}
+    ${card('✅ Más victorias',tabla(p=>p.w))}
+    ${card('❌ Más derrotas',tabla(p=>p.l))}
+    ${card('🎤 Más batallas',tabla(p=>p.bat))}
+    ${card('📈 Mejor % de victorias',tabla(p=>p.w/p.bat||0,p=>`${Math.round(100*p.w/p.bat)}% <small class="step-note">(${p.w}/${p.bat})</small>`,p=>p.bat>=3),'Mínimo 3 batallas')}
+    ${card('👁️ Más visitas acumuladas',tabla(p=>p.v))}
+    ${card('⚔️ Campeones de Todos contra todos',tabla(p=>p.tct))}
+    ${card('🆚 Cruces más repetidos',parH?`<div class="rec-top">${parH}</div>`:none)}
+  </div>`; };
+</script>
 </body>
 </html>

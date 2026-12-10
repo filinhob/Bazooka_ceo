@@ -11459,5 +11459,13 @@ function tmpFlota(){ let el=document.getElementById('tmpFlota'); let ver=false;
 { const r=render; render=function(){ const o=r.apply(this,arguments); try{ tmpFlota(); }catch(e){ console.error(e); } return o; }; }
 if(state.company) render();
 </script>
+<script>
+/* === botón de nueva temporada dentro del aviso amarillo === */
+{ const je=jEspera; jEspera=function(key){ const h=je.apply(this,arguments), E=jData();
+    if(E.act || !tmpSinFechas(key)) return h;
+    const btn=`<button type="button" class="btn primary" onclick="event.stopPropagation(); tmpPasar()" style="display:block;width:100%;margin-top:10px;font-size:18px;padding:14px;white-space:normal">📅 PASAR A LA TEMPORADA ${E.year+1} ➡️</button>`;
+    return h.replace('Hay que esperar 2 meses entre jornadas.','Se terminaron las fechas de esta temporada.').replace(/<\/div>$/, ()=>btn+'</div>'); }; }
+if(state.company) render();
+</script>
 </body>
 </html>

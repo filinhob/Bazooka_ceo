@@ -10312,11 +10312,13 @@ function jTarjeta(f,key,st){ const hy=f.hype==null?50:f.hype;
     <div class="j-csty">${sty}<small>${esc(f.country)}</small></div>
     <div class="j-cbot"><span class="j-fee">${st.poor?'🔒 ':''}Caché ${money(jFee(f.id,key))}</span><button class="btn small" onclick="event.stopPropagation(); jFoto('${f.id}')" title="Cambiar foto">📷</button></div></div>`; }
 function jView(d,key){
+  if(d.paisKey!==key){ d.paisKey=key; d.pais=undefined; }   // al cambiar de liga, el filtro vuelve a su país por defecto
+  const paisEf = d.pais===undefined ? (lgHomeName(key)||'') : d.pais;   // Liga Bazooka -> Argentina · Liga Bazooka MX -> México
   const used=d.card.flat(), q=(d.q||'').toLowerCase(), H=ESC_HOSTS[d.host]||ESC_HOSTS[0], hk=nrm(H[0].replace(/ \(.*\)$/,'')), inf=state.company.infinite;
   const caja=jCaja(), cost=jCost(d), pend=d.sel?jFee(d.sel,key):0, resta=caja-cost-pend, lleno=d.card.length>=jMax(), sel=d.sel?fby(d.sel):null;
   const sorters={fama:(a,b)=>b.fama-a.fama, nivel:(a,b)=>b.nivel-a.nivel, fee:(a,b)=>jFee(a.id,key)-jFee(b.id,key), name:(a,b)=>a.name.localeCompare(b.name),
     parejo:(a,b)=> sel ? Math.abs(a.nivel-sel.nivel)-Math.abs(b.nivel-sel.nivel) : b.fama-a.fama};
-  let rows=state.freestylers.filter(f=>!d.pais||f.country===d.pais).map(f=>{ const u=used.includes(f.id);
+  let rows=state.freestylers.filter(f=>!paisEf||f.country===paisEf).map(f=>{ const u=used.includes(f.id);
     const st={used:u, ref:jRefused(d,f.id), sel:d.sel===f.id, host:nrm(f.name)===hk, full:!u&&!d.sel&&lleno, poor:!u&&d.sel!==f.id&&!lleno&&!jRefused(d,f.id)&&!jPuede(d,f.id)};
     if(sel && !u && !st.sel && !st.host){ const df=f.nivel-sel.nivel; st.delta= Math.abs(df)<=3 ? ['Parejo','green'] : [(df>0?'+':'−')+Math.round(Math.abs(df))+' niv','']; }
     return {f,st}; });
@@ -10331,7 +10333,7 @@ function jView(d,key){
     budget:`<div class="j-budget"><span>Caja <b>${inf?'∞':money(caja)}</b></span><span>Costo <b>${money(cost+pend)}</b></span><span class="${!inf&&resta<0?'neg':'pos'}">Te quedan <b>${inf?'∞':money(resta)}</b></span></div>`,
     battles:jReqHtml(d)+(d.card.length>1?'<p class="step-note">Elige el orden con un click en cada batalla: el 1.er click es la batalla 1, el 2.º la batalla 2, y así. Vuelve a tocar una para quitarla. Si no eliges nada, se ordenan solas de menor a mayor nivel. La última es la estelar (+20% visitas y ganancias).</p>'+((d.ord&&d.ord.length)?'<button class="btn small" style="margin-bottom:8px" onclick="jOrdReset()">↺ Orden automático</button>':''):'')+jOrdIdx(d).map((i,k,arr)=>{ const p=d.card[i]; return (k===arr.length-1&&arr.length>1?'<div class="est-lbl">⭐ Batalla estelar</div>':'')+(p.length===4?jBatalla2(p,i,key):jBatalla(p[0],p[1],i,key,H,d.flash===i)); }).join('')+(d.card.some(p=>p.length===4)||lleno?'':'<button class="btn j2v2" onclick="j2Abrir()">👥 Armar 2v2 (+10%)</button>'),
     slots:`<div class="j-slots">${slotA}<span class="j-vsx">VS</span>${slotB}</div>`,
-    tools:`<select onchange="jFiltro('pais',this.value)"><option value="">Todos los países</option>${paises.map(c=>`<option ${c===d.pais?'selected':''}>${esc(c)}</option>`).join('')}</select>
+    tools:`<select onchange="jFiltro('pais',this.value)"><option value="" ${!paisEf?'selected':''}>Todos los países</option>${paises.map(c=>`<option ${c===paisEf?'selected':''}>${esc(c)}</option>`).join('')}</select>
       <select onchange="jFiltro('sort',this.value)">${[['fama','Más fama'],['nivel','Más nivel'],['fee','Más baratos'],['name','A-Z'],['parejo','Más parejos con el elegido']].map(([v,t])=>`<option value="${v}" ${(d.sort||'fama')===v?'selected':''}>${t}</option>`).join('')}</select>
       <label><input type="checkbox" ${d.libres?'checked':''} onchange="jFiltro('libres',this.checked)"> Solo disponibles</label>
       <button class="btn small" onclick="cargarFotos()">📷 Fotos</button>${sel&&d.sort!=='parejo'?`<button class="btn small" onclick="jFiltro('sort','parejo')">⚖️ Ver rivales parejos</button>`:''}`,

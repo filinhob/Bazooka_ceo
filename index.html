@@ -2023,10 +2023,14 @@ const LEAGUES = [
 ];
 const MX_PRICE = 100000;
 function mxOpen(){ return !!(state && state.company && (state.company.mxUnlocked || state.company.infinite)); }
+/* confirmación dentro del juego (el confirm() del navegador puede estar bloqueado y no hacer nada) */
+function appConfirm(title,msg,yes,fn){ window.__cfm=fn;
+  openModal(`<h3>${title}</h3><p class="step-note">${msg}</p><div class="modal-actions"><button class="btn" onclick="window.__cfm=null; closeModal()">Cancelar</button><button class="btn primary" onclick="const f=window.__cfm; window.__cfm=null; closeModal(); if(f) f()">${yes}</button></div>`); }
 function mxBuy(){ const c=state.company; if(mxOpen()){ toast('Liga Bazooka MX ya está desbloqueada.'); return; }
   if(c.money<MX_PRICE){ toast('Necesitas '+money(MX_PRICE)+' para desbloquear Liga Bazooka MX.'); return; }
-  if(!confirm('¿Desbloquear Liga Bazooka MX por '+money(MX_PRICE)+'? (pago único)')) return;
-  c.money-=MX_PRICE; c.mxUnlocked=true; save(); toast('🇲🇽 ¡Liga Bazooka MX desbloqueada!'); render(); }
+  appConfirm('🇲🇽 Liga Bazooka MX', '¿Desbloquear Liga Bazooka MX por '+money(MX_PRICE)+'? Es un pago único.', 'Desbloquear', ()=>{
+    if(mxOpen()) return; if(c.money<MX_PRICE){ toast('Necesitas '+money(MX_PRICE)+' para desbloquear Liga Bazooka MX.'); return; }
+    c.money-=MX_PRICE; c.mxUnlocked=true; save(); toast('🇲🇽 ¡Liga Bazooka MX desbloqueada!'); render(); }); }
 const INTL = {key:'fms_internacional', name:'LBE Internacional', short:'INTL', badge:'#D4AF37', fg:'#1a1a1a'};
 const LEAGUE_THEME = {
   fms_espana:{red:'#C8102E', bright:'#E8314F', dark:'#6B0A19'},
@@ -8250,12 +8254,29 @@ function openSettings(){
       ${fsAvailable()?`<button class="set-item" onclick="toggleFullscreen(); setTimeout(openSettings,250)"><span class="set-ic">🖥️</span><span><b>Pantalla completa: ${fsOn()?'activada':'desactivada'}</b><small>${fsOn()?'Pulsa para salir':'Pulsa para activarla'} · también con la tecla F11</small></span></button>`:''}
       <button class="set-item" onclick="openAchievements(true)"><span class="set-ic">${achImg(28)}</span><span><b>Logros</b><small>${achDone().length} de ${ACHIEVEMENTS.length} desbloqueados</small></span></button>
       <button class="set-item" onclick="openAddFS()"><span class="set-ic">➕</span><span><b>Añadir competidor</b><small>Crea un escritor nuevo con su nacionalidad, foto y estilo</small></span></button>
+      ${state.company?`<button class="set-item" onclick="openCheats()"><span class="set-ic">🎮</span><span><b>Cheats</b><small>Introduce un código</small></span></button>`:''}
       ${state.company?`<button class="set-item" onclick="exportGame()"><span class="set-ic">💾</span><span><b>Exportar partida</b><small>Descarga un archivo .json con toda la partida. Puedes importarlo desde "Cargar partida" (también en otro dispositivo)<br>${state.ui.saveFailed?'⚠️ El guardado automático está fallando: exporta ya':(state.ui.lastSave?`✅ Guardado automático: ${new Date(state.ui.lastSave).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}`:'')}</small></span></button>`:''}
       ${state.company?`<button class="set-item" onclick="toMenu()"><span class="set-ic">🏠</span><span><b>Menú principal</b><small>Guarda y vuelve al inicio (slot ${state.ui.slot||1})</small></span></button>
       <button class="set-item danger" onclick="confirmRestart()"><span class="set-ic">🔄</span><span><b>Reiniciar partida</b><small>Borra la partida del slot ${state.ui.slot||1} y empieza de cero</small></span></button>`:''}
     </div>
     <div class="modal-actions"><button class="btn" onclick="closeModal()">Cerrar</button></div>`);
 }
+/* ---------- menú de cheats ---------- */
+const CHEATS={
+  tironinja:{desc:'5 estrellas de prestigio', run(c){ const antes=c.stars||0; c.stars=5; c.reputation=Math.max(c.reputation||0, STAR_THRESHOLDS[5]); if(antes<5) sponsorOffers(5, 8); return '⭐ Prestigio al máximo: 5 estrellas'; }},
+  hesoyam:{desc:'+500.000 € de dinero', run(c){ c.money=(c.money||0)+500000; return `💰 +${money(500000)} (tienes ${money(c.money)})`; }}
+};
+function openCheats(msg){ if(!state.company){ return; }
+  openModal(`<h3>🎮 Cheats</h3>
+    <p class="step-note" style="margin-bottom:10px">Introduce un código.</p>
+    <div class="formrow"><input id="cheat_code" type="text" placeholder="Código" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter') cheatApply(this.value)"><button class="btn primary" onclick="cheatApply(document.getElementById('cheat_code').value)">Activar</button></div>
+    ${msg?`<p class="step-note" id="cheat_msg" style="margin:8px 0 0"><b>${msg}</b></p>`:''}
+    <div class="modal-actions"><button class="btn" onclick="openSettings()">‹ Ajustes</button><button class="btn primary" onclick="closeModal(); render()">Cerrar</button></div>`);
+  setTimeout(()=>{ const i=document.getElementById('cheat_code'); if(i) i.focus(); },50); }
+function cheatApply(code){ const c=state.company; if(!c) return; const k=String(code||'').trim().toLowerCase(), ch=CHEATS[k];
+  if(!ch){ openCheats('❌ Código no válido'); return; }
+  let msg; try{ msg=ch.run(c); }catch(e){ console.error(e); msg='❌ No se pudo aplicar'; }
+  save(); render(); openCheats('✅ '+msg); }
 function confirmRestart(){
   openModal(`<h3>Reiniciar partida</h3><p class="step-note">Se borrará la partida del slot ${state.ui.slot||1}. Los competidores que hayas creado se mantienen. Si quieres conservar la partida, expórtala antes.</p>
     <div class="modal-actions"><button class="btn" onclick="openSettings()">Cancelar</button><button class="btn danger" onclick="doReset()">Reiniciar</button></div>`);
@@ -10269,15 +10290,17 @@ function tctPlay(){ const E=jData(), c=state.company, d=tctDraft(), H=ESC_HOSTS[
   const fama=T.reduce((t,x)=>t+x.f.fama,0)/TCT_N;
   const views=Math.round((fama*2)**2*12*6*(0.8+Math.random()*0.6)*(1+H[3]));
   const R=T.slice().sort((a,b)=>b.p-a.p);   // clasificación final
+  const wts=T.map(x=>({id:x.id, w:(x.f.fama+10)*(0.5+Math.max(1,Math.min(10,x.p/10))/10)*(0.85+Math.random()*0.3)})), swt=wts.reduce((t,x)=>t+x.w,0), vw={};   // visitas de cada round: más fama y mejor round, más visitas
+  wts.forEach(x=>{ vw[x.id]=Math.round(views*x.w/swt); });
   const income=sponsorIncome(d.key)+Math.round((cost-H[1])*(0.9+Math.random()*0.7));
   const w=R[0].f, sorp=byNivel.indexOf(w.id)>=5;
   w.nivel=Math.min(99,w.nivel+3); w.fama=Math.min(99,w.fama+3); addHype(w.id,6);   // el ganador es el MVP
   R.forEach((x,i)=>{ if(i===1||i===2) addHype(x.id,2); else if(i>=TCT_N-3) addHype(x.id,-1); });
   if(!c.infinite) c.money+=income-cost;
   c.reputation+=Math.round(views/REP_DIV);
-  (E.tct=E.tct||[]).push({key:d.key, year:E.year, date:d.date, host:H[0], views, net:income-cost, income, cost, rounds:true, mvp:w.name, mvpId:w.id, sorp, hy:Math.round(hy), ord, rank:R.map(x=>x.id), tabla:R.map(t=>[t.f.name, +Math.max(1,Math.min(10,t.p/10)).toFixed(1)])});
+  (E.tct=E.tct||[]).push({key:d.key, year:E.year, date:d.date, host:H[0], views, net:income-cost, income, cost, rounds:true, mvp:w.name, mvpId:w.id, sorp, hy:Math.round(hy), ord, vw, rank:R.map(x=>x.id), tabla:R.map(t=>[t.f.name, +Math.max(1,Math.min(10,t.p/10)).toFixed(1)])});
   const idx=E.tct.length-1; state.ui.tct=null; save(); render();
-  try{ tctShow(idx,0); }catch(err){ console.error(err); toast(`🏆 ${w.name} (MVP) ganó el Todos contra todos de ${E.year}.`); } }
+  setTimeout(()=>{ tctShow(idx,0); setTimeout(()=>{ if(TCT_ANIM && !document.getElementById('tctList')) tctShow(idx,0); },900); },50); }   // si otra ventana tapa el cartel, se vuelve a abrir
 
 /* ---------- tuits de la simulación ---------- */
 var TCT_TXT={
@@ -10360,6 +10383,7 @@ function tctFinalTw(e){ const C=tctCtx(e.key), ids=e.rank.filter(id=>fby(id)), n
   let nf=0, nh=0; C.accs.forEach(a=>{ if(C.used.has(a.handle)) return; const lk=C.like(a,w), ds=C.dis(a,w); if(lk && nf<3 && Math.random()<(C.isLocal(a)?0.95:0.5)){ C.add(a, C.fill(C.txt('champFan',a),{w:W}), 1, n-1); nf++; } else if(ds && nh<2 && Math.random()<0.8){ C.add(a, C.fill(C.txt('champHate',a),{w:W}), -1, n-1); nh++; } });
   for(let k=0;k<2;k++){ const a=C.free(); C.add(a, C.fill(C.txt('champ',a),{w:W,s:sw,y}), 1, n-1); }
   if(e.sorp){ const a=C.free(); C.add(a, C.fill(C.txt('sorp',a),{w:W}), 0, n-1); }
+  { const vw=tctVw(e), top=ids.slice().sort((a,b)=>(vw[b]||0)-(vw[a]||0))[0]; const a=C.free(); C.add(a, `El round de ${fname(top)} ya suma ${(vw[top]||0).toLocaleString('es-ES')} visitas: el más visto del Todos contra todos 👁️`, 1, n-1); }
   const l0=jLigaAcc(e.key), medal=['🥇','🥈','🥉'];
   C.out.push({h:l0.handle, n:l0.name, c:l0.country||null, v:true, img:l0.img||null, text:`🏆 ${liga.toUpperCase()} · TODOS CONTRA TODOS ${y}\n\n${ids.slice(0,3).map((id,i)=>`${medal[i]} ${fname(id)} · ${tctSc(tctScore(e,id))}`).join('\n')}\n\n👑 MVP: ${W}\n\n¡Gracias por vivir el especial!`, sent:0, at:n, likes:rint(1500,9000), rts:rint(300,2500), cm:rint(60,600)});
   const hy=e.hy==null?50:e.hy, set= hy>=60 ? JR_TXT.hi : (hy<40 ? JR_TXT.lo : JR_TXT.mid), vs=(e.views||0).toLocaleString('es-ES');
@@ -10369,6 +10393,12 @@ function tctFinalTw(e){ const C=tctCtx(e.key), ids=e.rank.filter(id=>fby(id)), n
 
 /* ---------- popup en 3 fases: cartel · rounds · clasificación + MVP ---------- */
 var TCT_ANIM=null;
+function tctVw(e){ if(e.vw) return e.vw; const w=(e.ord||[]).map(([id,sc])=>({id, w:((fby(id)?fby(id).fama:50)+10)*(0.5+sc/10)})), t=w.reduce((a,x)=>a+x.w,0)||1, vw={}; w.forEach(x=>{ vw[x.id]=Math.round((e.views||0)*x.w/t); }); e.vw=vw; return vw; }   // ediciones antiguas: se reparten las visitas según fama y puntaje
+function tctSafe(fn,e){ try{ return fn(e); }catch(err){ console.error(err); return []; } }
+function tctFallback(idx,err){ const e=(jData().tct||[])[idx]; if(!e) return; let vw={}; try{ vw=tctVw(e); }catch(x){}
+  const rows=(e.rank||[]).map((id,i)=>`<tr><td>${i===0?'👑':i+1}</td><td>${fnameH(id)}</td><td class="num">${tctSc(tctScore(e,id))}</td><td class="num">👁️ ${(vw[id]||0).toLocaleString('es-ES')}</td></tr>`).join('');
+  openModal(`<h3 class="lu-title">⚔️ Todos contra todos ${e.year}</h3><p class="step-note">👑 MVP: <b>${esc(e.mvp)}</b> · ${(e.views||0).toLocaleString('es-ES')} visitas · Balance ${money(e.net)}</p><table class="standings"><thead><tr><th>#</th><th>Escritor</th><th class="num">Round</th><th class="num">Visitas</th></tr></thead><tbody>${rows}</tbody></table>${err?`<p class="step-note">No se pudo mostrar la simulación completa (${esc(err.message||err)}). Pásame ese mensaje para arreglarlo.</p>`:''}<div class="modal-actions"><button class="btn primary" onclick="TCT_ANIM=null; closeModal(); render()">Cerrar</button></div>`,'lineup'); }
+function tctShow(idx,ph){ try{ tctShow0(idx,ph); }catch(err){ console.error(err); TCT_ANIM=null; try{ tctFallback(idx,err); }catch(e2){ console.error(e2); toast('No se pudo abrir el Todos contra todos: '+(err&&err.message||err)); } } }
 function tctXBox(tag){ return `<div class="lu-x"><div class="lu-xhead"><span class="lu-xlogo">𝕏</span> Tendencias · <b>#${esc(tag)}</b><span class="lu-live" id="luLive"><i></i>EN DIRECTO</span></div><div class="lu-feed" id="luFeed"></div></div>`; }
 function tctFeed(tws){ const feed=document.getElementById('luFeed'), shown=new Set(); return i=>{ const t=tws[i]; if(t && feed && !shown.has(t)){ shown.add(t); feed.insertAdjacentHTML('afterbegin', luTweetHtml(t)); } }; }
 function tctRun(tok,n,showCard,tws,feedShow,done,cardMs,twMs){ let ti=0, ended=false; const end=()=>{ if(ended) return; ended=true; done(); };
@@ -10378,14 +10408,14 @@ function tctRun(tok,n,showCard,tws,feedShow,done,cardMs,twMs){ let ti=0, ended=f
   window.tctSkip=()=>{ TCT_ANIM=null; for(let i=0;i<n;i++) showCard(i,true); tws.forEach((t,i)=>feedShow(i)); const lv=document.getElementById('luLive'); if(lv) lv.classList.add('off'); const b=document.getElementById('luSkip'); if(b) b.disabled=true; end(); };
   setTimeout(()=>step(0),300); }
 function tctDone(){ const lv=document.getElementById('luLive'); if(lv) lv.classList.add('off'); const b=document.getElementById('luSkip'); if(b) b.disabled=true; }
-function tctShow(idx,ph){ const e=(jData().tct||[])[idx]; if(!e||!e.ord){ TCT_ANIM=null; closeModal(); render(); return; }
+function tctShow0(idx,ph){ const e=(jData().tct||[])[idx]; if(!e||!e.ord){ TCT_ANIM=null; closeModal(); render(); return; }
   ph=ph||0; document.body.classList.add('noscroll'); const tok={}; TCT_ANIM=tok;
   const ids=e.ord.map(x=>x[0]).filter(id=>fby(id)); if(ids.length<2){ TCT_ANIM=null; closeModal(); render(); return; }
-  const key=e.key, def=ldef(key), n=ids.length;
+  const key=e.key, def=ldef(key), n=ids.length, VW=tctVw(e);
   const head=(t)=>`<h3 class="lu-title">${leagueHeadLogo(key)} ⚔️ Todos contra todos ${e.year} · ${t} · ${esc(def.name)}</h3>`;
   const close=`<button class="btn" onclick="TCT_ANIM=null; closeModal(); render()">Cerrar</button>`;
   if(ph===0){   // ---------- Fase 1: cartel anunciado con TODOS los participantes juntos ----------
-    const tws=tctAnnTw(e);
+    const tws=tctSafe(tctAnnTw,e);
     const cards=ids.map((id,i)=>{ const f=fby(id); return `<div class="tct-p" id="tcp${i}">${jAv(f,60)}<b>${fnameH(id)}</b><small>${esc(f.country)}</small>${styleTag(f)}</div>`; }).join('');
     openModal(`${head('Cartel anunciado')}
       <p class="step-note" style="margin:2px 0 4px">📅 ${esc(tctFmtDate(e.date))} · 🎙️ Host ${esc(e.host)} · ${n} escritores, un round cada uno contra los otros ${n-1}</p>
@@ -10399,8 +10429,8 @@ function tctShow(idx,ph){ const e=(jData().tct||[])[idx]; if(!e||!e.ord){ TCT_AN
     tctRun(tok,n,showCard,tws.map(t=>{ t.at=n; return t; }),show,done,160,520);
     return; }
   if(ph===1){   // ---------- Fase 2: los rounds, uno por uno ----------
-    const tws=tctRoundTw(e);
-    const rows=e.ord.filter(x=>fby(x[0])).map(([id,sc],i)=>`<div class="tct-r" id="tcr${i}"><span class="tct-n">${i+1}</span>${jAv(fby(id),44)}<div class="tct-w"><b>${fnameH(id)}</b><small>${esc(fby(id).country)}</small></div><div class="tct-sc"><span class="tct-bar"><i id="tcb${i}"></i></span><em id="tcs${i}">🎤</em></div></div>`).join('');
+    const tws=tctSafe(tctRoundTw,e);
+    const rows=e.ord.filter(x=>fby(x[0])).map(([id,sc],i)=>`<div class="tct-r" id="tcr${i}"><span class="tct-n">${i+1}</span>${jAv(fby(id),44)}<div class="tct-w"><b>${fnameH(id)}</b><small>${esc(fby(id).country)} · 👁️ <span id="tcv${i}">–</span></small></div><div class="tct-sc"><span class="tct-bar"><i id="tcb${i}"></i></span><em id="tcs${i}">🎤</em></div></div>`).join('');
     openModal(`${head('Los rounds')}
       <p class="step-note" style="margin:2px 0 4px">Cada escritor sale en orden y le tira a los otros ${n-1}. Puntaje del round de 1 a 10.</p>
       <div class="lu-wrap"><div class="pv-list" id="tctList">${rows}</div>${tctXBox('TodosContraTodos'+e.year+'Rounds')}</div>
@@ -10409,13 +10439,13 @@ function tctShow(idx,ph){ const e=(jData().tct||[])[idx]; if(!e||!e.ord){ TCT_AN
     themeEl(document.getElementById('modalRoot'), key);
     const show=tctFeed(tws), list=e.ord.filter(x=>fby(x[0]));
     const showCard=(i,instant)=>{ const c=document.getElementById('tcr'+i); if(!c||c.classList.contains('on')) return; c.classList.add('on'); try{ c.scrollIntoView({block:'nearest', behavior:instant?'auto':'smooth'}); }catch(err){}
-      const paint=()=>{ const b=document.getElementById('tcb'+i), s=document.getElementById('tcs'+i); if(b) b.style.width=Math.round(list[i][1]*10)+'%'; if(s) s.textContent=tctSc(list[i][1]); }; if(instant) paint(); else setTimeout(paint,420); };
+      const paint=()=>{ const b=document.getElementById('tcb'+i), s=document.getElementById('tcs'+i); if(b) b.style.width=Math.round(list[i][1]*10)+'%'; if(s) s.textContent=tctSc(list[i][1]); const v=document.getElementById('tcv'+i), nv=VW[list[i][0]]||0; if(v){ if(instant) v.textContent=nv.toLocaleString('es-ES'); else countUp(v,0,nv,1000); } }; if(instant) paint(); else setTimeout(paint,420); };
     const done=()=>{ tctDone(); const r=document.getElementById('luRes'); if(r) r.innerHTML=emoHtml(`<span class="lu-verdict pos">🎤 Todos han hecho su round</span> Pasa a la clasificación para ver quién se lleva el MVP.`); };
     tctRun(tok,list.length,showCard,tws,show,done,950,480);
     return; }
   // ---------- Fase 3: clasificación + MVP (el ganador es el MVP) ----------
-  const rank=e.rank.filter(id=>fby(id)), tws=tctFinalTw(e), wId=rank[0], wf=fby(wId);
-  const rows=rank.map((id,i)=>`<div class="tct-r tct-rk ${i===0?'gold':''}" id="tck${i}"><span class="tct-n">${i===0?'👑':i+1}</span>${jAv(fby(id),44)}<div class="tct-w"><b>${fnameH(id)}${i===0?' <span class="mvp-tag">MVP</span>':''}</b><small>${esc(fby(id).country)}</small></div><div class="tct-sc"><span class="tct-bar"><i style="width:${Math.round(tctScore(e,id)*10)}%"></i></span><em>${tctSc(tctScore(e,id))}</em></div></div>`).join('');
+  const rank=e.rank.filter(id=>fby(id)), tws=tctSafe(tctFinalTw,e), wId=rank[0], wf=fby(wId);
+  const rows=rank.map((id,i)=>`<div class="tct-r tct-rk ${i===0?'gold':''}" id="tck${i}"><span class="tct-n">${i===0?'👑':i+1}</span>${jAv(fby(id),44)}<div class="tct-w"><b>${fnameH(id)}${i===0?' <span class="mvp-tag">MVP</span>':''}</b><small>${esc(fby(id).country)} · 👁️ ${(VW[id]||0).toLocaleString('es-ES')} visitas</small></div><div class="tct-sc"><span class="tct-bar"><i style="width:${Math.round(tctScore(e,id)*10)}%"></i></span><em>${tctSc(tctScore(e,id))}</em></div></div>`).join('');
   const mvp=`<div class="tct-mvp" id="tctMvp"><span class="tct-crown">👑</span>${jAv(wf,92)}<div><small>MVP del Todos contra todos ${e.year}</small><b>${fnameH(wId)}</b><span>${tctSc(tctScore(e,wId))} puntos · +3 nivel · +3 fama · +hype</span></div></div>`;
   openModal(`${head('Clasificación y MVP')}
     <div class="lu-wrap"><div class="pv-list" id="tctList">${mvp}${rows}</div>${tctXBox('TodosContraTodos'+e.year+'MVP')}</div>
@@ -10426,7 +10456,7 @@ function tctShow(idx,ph){ const e=(jData().tct||[])[idx]; if(!e||!e.ord){ TCT_AN
   const showCard=(k,instant)=>{ const c=document.getElementById('tck'+(N-1-k)); if(c){ c.classList.add('on'); if(!instant){ try{ c.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(err){} } } };
   const done=()=>{ tctDone(); const m=document.getElementById('tctMvp'); if(m) m.classList.add('on'); try{ const l=document.getElementById('tctList'); if(l) l.scrollTo({top:0,behavior:'smooth'}); }catch(err){}
     const r=document.getElementById('luRes'); if(!r) return; const bal=e.net, ing=e.income, gas=e.cost;
-    r.innerHTML=emoHtml(`<span class="lu-verdict pos">👑 MVP: ${esc(wf.name)}</span> ${tctSc(tctScore(e,wId))} puntos · Visitas <b id="tctV">0</b>${ing!=null?` · Ganancias <b>${money(ing)}</b> · Gastos <b>${money(gas)}</b>`:''} · Balance <b>${bal>=0?'+':''}${money(bal)}</b>`);
+    r.innerHTML=emoHtml(`<span class="lu-verdict pos">👑 MVP: ${esc(wf.name)}</span> ${tctSc(tctScore(e,wId))} puntos · Visitas <b id="tctV">0</b>${ing!=null?` · Ganancias <b>${money(ing)}</b> · Gastos <b>${money(gas)}</b>`:''} · Balance <b>${bal>=0?'+':''}${money(bal)}</b><br><small>👁️ Round más visto: <b>${fnameH(rank.slice().sort((a,b)=>(VW[b]||0)-(VW[a]||0))[0])}</b> · ${(VW[rank.slice().sort((a,b)=>(VW[b]||0)-(VW[a]||0))[0]]||0).toLocaleString('es-ES')} visitas</small>`);
     countUp(document.getElementById('tctV'), 0, e.views||0, 1500); };
   tctRun(tok,N,showCard,tws,show,done,520,460);
 }
@@ -10436,7 +10466,7 @@ function tctResultado(t){ const E=jData(), idx=(E.tct||[]).indexOf(t);
   <p class="step-note">${ldef(t.key).name} · Host ${t.host} · ${t.views.toLocaleString('es-ES')} visitas · Balance ${money(t.net)}</p>
   ${t.mvp?`<p>👑 <b>MVP: ${esc(t.mvp)}</b> <span class="step-note">(el ganador del Todos contra todos es el MVP)</span></p>`:''}
   ${t.ord?`<button class="btn small" onclick="tctShow(${idx},0)">▶ Ver simulación</button>`:''}
-  ${t.tabla.map(([n,v],i)=>`<p>${i?i+1+'.':'🏆'} <b>${esc(n)}</b> · ${t.rounds?'puntaje del round '+v:v+' V - '+(TCT_N-1-v)+' D'}</p>`).join('')}</div>`; }
+  ${t.tabla.map(([n,v],i)=>`<p>${i?i+1+'.':'🏆'} <b>${esc(n)}</b> · ${t.rounds?'puntaje del round '+v:v+' V - '+(TCT_N-1-v)+' D'}${t.rank&&t.rank[i]?` · 👁️ ${(tctVw(t)[t.rank[i]]||0).toLocaleString('es-ES')} visitas`:''}</p>`).join('')}</div>`; }
 function tctPanel(){ const E=jData(), c=state.company, d=tctDraft();
   const box=x=>`<div class="step" style="margin:14px 0"><h3>⚔️ Especial: Todos contra todos · ${E.year}</h3>${x}</div>`;
   const palm=(E.tct||[]).length ? `<div class="tct-palm"><b>Palmarés por año</b>${(E.tct||[]).slice().sort((a,b)=>b.year-a.year).map(t=>`<span>📅 ${t.year} · 👑 ${esc(t.mvp||t.tabla[0][0])}</span>`).join('')}</div>` : '';
@@ -10938,8 +10968,8 @@ function jActFinish(){ const E=jData(); if(E.act && E.act.w===3){ E.act=null; sa
 
 /* ---------- Pantalla del evento en curso ---------- */
 function actCancel(){ const E=jData(), a=E.act, c=state.company; if(!a||a.w>2) return;
-  if(!confirm('¿Cancelar el evento? Recuperas el 50% de lo invertido.')) return;
-  if(!c.infinite) c.money+=Math.round(a.cost*0.5); E.act=null; save(); toast('Evento cancelado.'); render(); }
+  appConfirm('Cancelar evento', '¿Cancelar el evento? Recuperas el 50% de lo invertido.', 'Cancelar evento', ()=>{
+    if(!E.act) return; if(!c.infinite) c.money+=Math.round(a.cost*0.5); E.act=null; save(); toast('Evento cancelado.'); render(); }); }
 function renderAct(){ const E=jData(), a=E.act, def=ldef(a.key), H=ESC_HOSTS[a.host]||ESC_HOSTS[0], hn=H[0];
   const bats=a.card.map((p,i)=>{ const A=jEq(p,0), B=jEq(p,1); if(!A||!B) return ''; return `<div class="wk-bt"><span class="j-bn">${i+1}</span>${i===a.card.length-1&&a.card.length>1?'<span class="est-tag">⭐ ESTELAR</span>':''}${A.m.map(f=>jAv(f,40)).join('')}<b>${esc(A.name)}</b><span class="j-vsx">VS</span><b>${esc(B.name)}</b>${B.m.map(f=>jAv(f,40)).join('')}</div>`; }).join('');
   const nq=a.q?a.q.length:3; let body='';
@@ -11599,8 +11629,8 @@ var TW_LUCKX={es:{mate:["Se me va un rival menos a {prev}, pero un amigo tambié
 function tmpSinFechas(key){ const E=jData(), prev=E.list.filter(j=>j.key===key && j.year===E.year), last=prev[prev.length-1];
   return prev.length>=6 || (!!last && dpUTC(last.date)+60*864e5 > wkMaxStartMs(E.year)); }
 function tmpLibres(){ return LEAGUES.filter(l=>(!l.mx||mxOpen()) && !tmpSinFechas(l.key)); }
-function tmpPasar(){ const E=jData(), libres=tmpLibres();
-  if(!E.act && libres.length && !confirm(`Todavía quedan fechas en: ${libres.map(l=>l.name).join(', ')}. ¿Pasar igual a ${E.year+1}?`)) return;
+function tmpPasar(forzar){ const E=jData(), libres=tmpLibres();
+  if(!forzar && !E.act && libres.length){ appConfirm('Pasar de temporada', `Todavía quedan fechas en: ${libres.map(l=>l.name).join(', ')}. ¿Pasar igual a ${E.year+1}?`, 'Pasar igual', ()=>tmpPasar(true)); return; }
   const y=E.year; jNewYear(); if(jData().year===y) return;   // hay un evento en curso
   const d=jDraft(); d.date=''; state.ui.dp={}; save(); render(); window.scrollTo(0,0); toast(`📅 Arranca la temporada ${y+1}.`); }
 function tmpCaja(txt){ const Y=jData().year; return `<div class="step" style="margin:10px 0;border:2px solid var(--gold);text-align:center"><h3>🏁 ${txt}</h3><button class="btn primary" onclick="tmpPasar()">Pasar a la temporada ${Y+1} ➡️</button></div>`; }

@@ -9950,25 +9950,36 @@ function renderRedBull(){ const D=escData();
 .br-m{border:1px solid #3a3a40;border-radius:10px;overflow:hidden;background:#0e0e10}.br-p{display:flex;align-items:center;gap:6px;padding:5px 8px;min-height:38px;font-size:13px}.br-p.win{background:#3a2d0a;color:#ffd35a;font-weight:700}.br-p.out{opacity:.4}</style>
 <h2>Jornadas Under</h2>`+uqSimBox()+ESC_UNDER.map(([k,n])=>{ if(k==='bars') return copaHtml(n); const J=D[k]||[];
     return `<div class="un-card">${unHead(n,`Jornada ${J.length} de 6`)}${J.map((j,i)=>`<b>Jornada ${i+1}</b><div class="un-grid">${j.map(([w,l,sc])=>`<div class="un-m">${unAv(w,32)}<b>${esc(w)}</b><em>${esc(sc||'vs')}</em><span>${esc(l)}</span>${unAv(l,32)}</div>`).join('')}</div>`).reverse().join('')}</div>`; }).join(''); }
-function copaHtml(n){ const C=escData().copa||[], names=['Cuartos','Semifinales','Final','Campeón'];
+const COPA_RN={16:['Octavos','Cuartos','Semifinales','Final'],8:['Cuartos','Semifinales','Final']};
+function copaSize(C){ return (C&&C[0]&&C[0].length)||16; }
+function copaNames(C){ return COPA_RN[copaSize(C)]||COPA_RN[16]; }
+/* Calendario de la Copa Bars: jornada de Liga Bazooka (= jornada under, una cada 2 meses) en la que se juega cada ronda.
+   Cuadro de 16 (4 rondas): J3 octavos (junio), J4 cuartos (agosto), J5 semis (octubre), J6 final (diciembre): una ronda por jornada y la final cierra la temporada.
+   Cuadro de 8 (partidas antiguas, 3 rondas): J2, J4 y J6, una ronda cada 2 jornadas. Para cambiar el reparto basta con editar esta tabla. */
+const COPA_J={16:[3,4,5,6],8:[2,4,6]};
+function copaJ(C){ return COPA_J[copaSize(C)]||COPA_J[16]; }
+function copaDue(baz,C){ return copaJ(C).filter(j=>baz>=j).length; }   // rondas que ya toca jugar según las jornadas de Liga Bazooka jugadas
+function copaMes(C,r){ return ['febrero','abril','junio','agosto','octubre','diciembre'][copaJ(C)[r]-1]||''; }
+function copaCalTxt(C){ const J=copaJ(C), p=copaNames(C).map((n,r)=>`${n==='Semifinales'?'semis':n.toLowerCase()} en la J${J[r]} (${copaMes(C,r)})`); return p.length>1 ? p.slice(0,-1).join(', ')+' y '+p[p.length-1] : p[0]; }
+function copaHtml(n){ const C=escData().copa||[], size=copaSize(C), names=copaNames(C), tot=names.length;
   const SC=escData().copaSc||[]; const slot=(r,i)=>{ const f=C[r]&&fby(C[r][i]), nx=C[r+1]&&C[r+1][i>>1]; const isW=nx&&f&&nx===f.id, sc=isW&&SC[r]?SC[r][i>>1]:''; return `<div class="br-p ${nx?(isW?'win':'out'):''}">${f?jAv(f,28)+esc(f.name):'Por definir'}${sc?`<span class="br-s">${esc(sc)}</span>`:''}</div>`; };
-  const cols=[8,4,2].map((size,r)=>`<div class="br-col"><small>${names[r]}</small>${Array.from({length:size/2},(_,m)=>`<div class="br-m">${slot(r,2*m)}${slot(r,2*m+1)}</div>`).join('')}</div>`).join('');
-  const ch=C[3]&&fby(C[3][0]);
-  return `<div class="un-card">${unHead(n,'Torneo de eliminación directa · 8 escritores')}<div class="br">${cols}<div class="br-col"><small>Campeón</small><div class="br-m"><div class="br-p ${ch?'win':''}">${ch?'🏆 '+jAv(ch,28)+esc(ch.name):'🏆 ?'}</div></div></div></div>${ch?'':`<small class="step-note">⏱️ Se juega sola: una ronda cada 2 jornadas de Liga Bazooka (cuartos, semis y final).</small>`}</div>`; }
+  const cols=names.map((nm,r)=>`<div class="br-col"><small>${nm}<br>J${copaJ(C)[r]} · ${copaMes(C,r)}</small>${Array.from({length:(size>>r)/2},(_,m)=>`<div class="br-m">${slot(r,2*m)}${slot(r,2*m+1)}</div>`).join('')}</div>`).join('');
+  const ch=C[tot]&&fby(C[tot][0]);
+  return `<div class="un-card">${unHead(n,`Torneo de eliminación directa · ${size} escritores`)}<div class="br">${cols}<div class="br-col"><small>Campeón</small><div class="br-m"><div class="br-p ${ch?'win':''}">${ch?'🏆 '+jAv(ch,28)+esc(ch.name):'🏆 ?'}</div></div></div></div>${ch?'':`<small class="step-note">⏱️ Se juega sola con tus jornadas de Liga Bazooka: ${copaCalTxt(C)}.</small>`}</div>`; }
 
 /* === simular a mano la jornada under de cada periodo de 2 meses (también se sigue simulando sola al acabar tus eventos) === */
 function uqSimBox(){ try{ const E=uqState(), q=E.uq[E.year]||0, baz=uqBaz(E);
   if(q>=6) return `<div class="un-sim"><b>✅ Temporada ${E.year}: las 6 jornadas under ya se han simulado.</b><p>La siguiente jornada será al empezar la próxima temporada.</p></div>`;
   const copa=((q+1)%2===0), ok=baz>q;
-  return `<div class="un-sim"><b>🎤 Jornada under ${q+1} de 6 · ${esc(UQ_MESES[q])} ${E.year}</b><p>Se desbloquea una jornada under por cada jornada de Liga Bazooka que juegues (esta temporada: ${baz}). Simula una jornada de Pluma en Punga y de Barras del West${'. La Copa Bars se juega sola: una ronda cada 2 jornadas de Liga Bazooka'}.</p>${ok?`<button class="btn primary" onclick="uqManual()">▶ Simular jornada under</button>`:`<button class="btn" disabled>🔒 Juega la jornada ${q+1} de Liga Bazooka para desbloquearla</button>`}</div>`; }catch(e){ console.error(e); return ''; } }
+  return `<div class="un-sim"><b>🎤 Jornada under ${q+1} de 6 · ${esc(UQ_MESES[q])} ${E.year}</b><p>Se desbloquea una jornada under por cada jornada de Liga Bazooka que juegues (esta temporada: ${baz}). Simula una jornada de Pluma en Punga y de Barras del West${'. La Copa Bars (16 escritores) se juega sola con tus jornadas de Liga Bazooka: '+copaCalTxt(escData().copa||[])}.</p>${ok?`<button class="btn primary" onclick="uqManual()">▶ Simular jornada under</button>`:`<button class="btn" disabled>🔒 Juega la jornada ${q+1} de Liga Bazooka para desbloquearla</button>`}</div>`; }catch(e){ console.error(e); return ''; } }
 function uqManual(){ const E=uqState(), q=E.uq[E.year]||0; if(q>=6){ toast('Ya se simularon las 6 jornadas under de esta temporada.'); return; }
   if(uqBaz(E)<=q){ toast(`Antes tienes que jugar la jornada ${q+1} de Liga Bazooka.`); return; }
   uqRun(E,q+1); const list=E.uPop||[]; E.uPop=[]; E.uNew=false; save(); render(); if(list.length) uqPop(list); }
 function copaPlay(){ const D=escData(), s=cur(), C=D.copa||(D.copa=[]);
   if(!C.length){ const R=UNDER_ROSTER.bars||[]; let pool=shuffle(state.freestylers.filter(f=>R.includes(f.name)&&!signedLeagueOf(s,f.id)));
-    if(pool.length<8) pool=pool.concat(shuffle(state.freestylers.filter(f=>!pool.includes(f))));
-    if(pool.length<8){ toast('No hay 8 escritores.'); return; } C.push(pool.slice(0,8).map(f=>f.id)); }
-  else if(C.length<4){ const prev=C[C.length-1], next=[]; for(let i=0;i<prev.length;i+=2){ let a=fby(prev[i]), b=fby(prev[i+1]); if(Math.random()>1/(1+Math.pow(10,(b.nivel-a.nivel)/18))) [a,b]=[b,a]; jBaja(b,jEsBody(a,b)); jSube(a,1); a.fama=Math.min(99,a.fama+1); next.push(a.id); } C.push(next); }
+    if(pool.length<16) pool=pool.concat(shuffle(state.freestylers.filter(f=>!pool.includes(f))));
+    if(pool.length<16){ toast('No hay 16 escritores.'); return; } C.push(pool.slice(0,16).map(f=>f.id)); }
+  else if(C.length<copaNames(C).length+1){ const prev=C[C.length-1], next=[]; for(let i=0;i<prev.length;i+=2){ let a=fby(prev[i]), b=fby(prev[i+1]); if(Math.random()>1/(1+Math.pow(10,(b.nivel-a.nivel)/18))) [a,b]=[b,a]; jBaja(b,jEsBody(a,b)); jSube(a,1); a.fama=Math.min(99,a.fama+1); next.push(a.id); } C.push(next); }
   save(); render(); }
 function cargarFotos(){ const i=document.createElement('input'); i.type='file'; i.multiple=true; i.accept='image/*';
   const norm=t=>t.normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase();
@@ -11048,13 +11059,13 @@ function uqJornada(k){ const D=escData(), J=D[k]||(D[k]=[]); if(J.length>=6) ret
   const pool=uqFreePool(k).slice(0,10); if(pool.length<2) return {matches:[],note:'No quedaban escritores libres'};
   const out=[]; for(let i=0;i+1<pool.length;i+=2){ const [w,l,sc]=uqPairBattle(pool[i],pool[i+1]); out.push([w.name,l.name,sc]); }
   J.push(out); return {matches:out, n:J.length}; }
-function uqCopaRound(){ const D=escData(), C=D.copa||(D.copa=[]); if(C.length>=4) return null;
+function uqCopaRound(){ const D=escData(), C=D.copa||(D.copa=[]); const RN=copaNames(C), tot=RN.length; if(C.length>=tot+1) return null;
   const prev=C[C.length-1], next=[], matches=[]; for(let i=0;i<prev.length;i+=2){ const [w,l,sc]=uqPairBattle(fby(prev[i]),fby(prev[i+1])); next.push(w.id); matches.push([w.name,l.name,sc]); }
-  C.push(next); (D.copaSc=D.copaSc||[])[C.length-2]=matches.map(m=>m[2]); return {matches, round:['Cuartos','Semifinales','Final'][C.length-2], champ: C.length===4 ? fby(next[0]).name : null}; }
+  C.push(next); (D.copaSc=D.copaSc||[])[C.length-2]=matches.map(m=>m[2]); return {matches, round:RN[C.length-2], champ: C.length===tot+1 ? fby(next[0]).name : null}; }
 function uqCopa(first){ const D=escData(), s=cur(), C=D.copa||(D.copa=[]);
   if(!C.length){ const R=UNDER_ROSTER.bars||[]; let pool=shuffle(state.freestylers.filter(f=>R.includes(f.name)&&!signedLeagueOf(s,f.id)));
-    if(pool.length<8) pool=pool.concat(shuffle(state.freestylers.filter(f=>!pool.includes(f)&&!signedLeagueOf(s,f.id))));
-    if(pool.length<8) return null; C.push(pool.slice(0,8).map(f=>f.id)); }
+    if(pool.length<16){ const rest=shuffle(state.freestylers.filter(f=>!pool.includes(f)&&!signedLeagueOf(s,f.id))); pool=pool.concat(rest.filter(f=>f.country==='Argentina'), rest.filter(f=>f.country!=='Argentina')); }
+    if(pool.length<16) return null; C.push(pool.slice(0,16).map(f=>f.id)); }
   return uqCopaRound(); }
 function uqSimQuarter(E,q){ const res={q, comps:[]};
   [['punga','Pluma en Punga'],['west','Barras del West']].forEach(([k,n])=>{ const r=uqJornada(k); if(r) res.comps.push({key:k,name:n,title:'Jornada '+(r.n||'—'),matches:r.matches,note:r.note}); });
@@ -11070,7 +11081,7 @@ function uqTweets(res){ const accs=shuffle(TWITTEROS.filter(t=>!t.special).map(t
   return tw; }
 function uqBaz(E){ return (E.list||[]).filter(j=>j.key==='fms_argentina' && j.year===E.year).length; }   // jornadas de Liga Bazooka jugadas esta temporada
 function uqCopaAuto(E){ let did=false;
-  for(let g=0; g<4; g++){ const C=escData().copa||[], played=C.length?C.length-1:0; if(played>=Math.min(3,Math.floor(uqBaz(E)/2))) break;
+  for(let g=0; g<5; g++){ const C=escData().copa||[], played=C.length?C.length-1:0; if(played>=copaDue(uqBaz(E),C)) break;
     const r=uqCopa(); if(!r) break;
     const res={q:0, copaOnly:true, year:E.year, comps:[{key:'bars',name:'Copa Bars',title:r.round,matches:r.matches,champ:r.champ}]}; res.tw=uqTweets(res);
     try{ if(r.champ){ const f=state.freestylers.find(x=>x.name===r.champ); if(f){ uqHot(f); uqHot(f); uqHot(f); } } }catch(e){ console.error(e); }
@@ -11970,6 +11981,40 @@ function c6Aplicar(){ const c=state.company; if(!c || c.c6) return;   // partida
   c.c6=true; save(); }
 { const r=render; render=function(){ try{ c6Aplicar(); }catch(e){ console.error(e); } return r.apply(this,arguments); }; }
 if(state.company) render();
+/* === fama inicial actualizada (lista competidores_fama_copa_bars): solo afecta a partidas nuevas === */
+{ const FAMA_NUEVA={"Cóndor":41,"Maldito Pérez":38,"Oldz":42,"Sony":78,"Zaina":76};
+  Object.entries(FAMA_NUEVA).forEach(([n,fm])=>{ if(STAT_FIX[n]) STAT_FIX[n][1]=fm; Object.values(REAL_PRESET).forEach(l=>{ const r=l.find(x=>x[0]===n); if(r) r[2]=fm; }); }); }
+</script>
+<script>
+/* === Under / Copa Bars: poder simular y ver las jornadas aunque no cumplas el requisito de Liga Bazooka ===
+   Antes: solo las jornadas de Liga Bazooka (Argentina) desbloqueaban el under y las rondas de la Copa Bars (J3, J4, J5, J6).
+   Con menos de 6 jornadas, o jugando solo Bazooka MX, quedaba bloqueado y al cambiar de año se perdía.
+   Ahora: botones manuales sin requisito. El comportamiento automático no cambia. */
+{ const m0=uqManual; uqManual=function(force){
+    if(force!==true) return m0.apply(this,arguments);
+    const E=uqState(), q=E.uq[E.year]||0;
+    if(q>=6){ toast('Ya se simularon las 6 jornadas under de esta temporada.'); return; }
+    uqRun(E,q+1); const list=E.uPop||[]; E.uPop=[]; E.uNew=false; save(); render(); if(list.length) uqPop(list); }; }
+function copaManual(all){ const E=uqState(), list=[];
+  for(let g=0; g<5; g++){ const r=uqCopa(); if(!r) break;
+    const res={q:0, copaOnly:true, year:E.year, comps:[{key:'bars',name:'Copa Bars',title:r.round,matches:r.matches,champ:r.champ}]}; res.tw=uqTweets(res);
+    try{ if(r.champ){ const f=state.freestylers.find(x=>x.name===r.champ); if(f){ uqHot(f); uqHot(f); uqHot(f); } } }catch(e){ console.error(e); }
+    list.push(res); if(!all) break; }
+  if(!list.length){ toast('La Copa Bars no se puede simular ahora: ya terminó o no hay 16 escritores disponibles.'); return; }
+  E.uNew=false; save(); render(); uqPop(list); }
+{ const sb0=uqSimBox; uqSimBox=function(){ let h=sb0.apply(this,arguments);
+    try{ const E=uqState(), q=E.uq[E.year]||0, baz=uqBaz(E), C=escData().copa||[], tot=copaNames(C).length, played=C.length?C.length-1:0;
+      const mx=(E.list||[]).filter(j=>j.key==='fms_mexico' && j.year===E.year).length;
+      const lockedU=(q<6 && baz<=q), copaOpen=(played<tot);
+      if(!lockedU && !copaOpen) return h;
+      let x='<div class="un-free" style="margin-top:10px;padding-top:10px;border-top:1px dashed #3a3a40">';
+      x+='<small class="step-note">Solo cuentan las jornadas de <b>Liga Bazooka</b> (Argentina): '+baz+' esta temporada'+(mx?' (las '+mx+' de Bazooka MX no cuentan)':'')+'. Si no llegas a las 6, o juegas solo con Bazooka MX, puedes simular igual:</small><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">';
+      if(lockedU) x+='<button class="btn" onclick="uqManual(true)">▶ Simular jornada under '+(q+1)+' ahora</button>';
+      if(copaOpen){ const nx=copaNames(C)[played]||''; x+='<button class="btn" onclick="copaManual(false)">▶ Copa Bars: simular '+esc(nx.toLowerCase())+'</button>';
+        if(tot-played>1) x+='<button class="btn" onclick="copaManual(true)">⏩ Copa Bars: simular todo hasta la final</button>'; }
+      x+='</div></div>';
+      const i=h.lastIndexOf('</div>'); return i>=0 ? h.slice(0,i)+x+h.slice(i) : h+x;
+    }catch(e){ console.error(e); return h; } }; }
 </script>
 </body>
 </html>

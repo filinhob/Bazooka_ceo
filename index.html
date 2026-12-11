@@ -6455,6 +6455,7 @@ function luStreak(s, k, id){   // temporadas seguidas anteriores en esta misma l
     if(L && (o.activeKeys||[]).includes(k) && (L.competitors||[]).includes(id)) n++; else break; } return n;
 }
 function luEverIn(s, id){ return state.seasons.slice(0,-1).some(o=>Object.keys(o.leagues||{}).some(k=>(o.activeKeys||[]).includes(k) && (o.leagues[k].competitors||[]).includes(id))); }
+EXTRA_IMG.tw_filinhob="data:image/png;base64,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958lef1Hs4lwxvXBthxu6P2XETK4nw0YNdY3ljs0qo3xs38ZoqVQdYC6wfjjI1tK4EXF4B3DUyQjj0ZURATmuWKzrIiXW4TApq5WanUwIuuOZm2KlvLgAoITBvf26/DnFVGzh8icfAp3gA8jGAeyx+vxl3ALYfq6NPJ2SYe+QhYEpoaqaSN0yGxp7ZAiAkU8KWCkZ7MJuXEkHjXv1hBCaAjMTkQHTDLDFOcXOOJezLWhKF3miIUTuc4aPqJuvFzkVOBgZEO0zfdF5j5HGCkExdnAvl7vtxubGqMhmiANAPK4tpJRLVKAa6eHZvEBNeirqkt0e2+8a0ml0dD1pCdI4YhEXgNfO5iSgxKBfvClpjJzJszSYYuKOpMFgIZ9ZJLHDy84S0Ix2uDRL738GCRZya1iBWBB7coKsPaBbcZbkhUL9ALs49tZVhyaxoK3QkULqzE4baoux5Bxt1s84cArEIXaB+kVYAK4orftib+dc4IIR5XfEdAfvkNRyYFXHyGM+PEusGJzZ7xQe+DYYZjeguTZ5Ub+PWa4LTJPOMNugNAxOmqIExCzYPp1cVBAHZXV7Xh3vCU9FD4RIS9CneOtKqTaMK7Ar2uWjcW57rW+bwIRUcCruGFe/VuwMq04mImtu1oS6E4cU4Dsf7zYiF8H65xEfa/vji0hqlwX5qojA3rbFxxvKFSSPHdS0wA2jFDbXeApeNM3m68UKn3cOSbLEAeX3AUbpiREu9g0ttsFCJwmINlqccgQEA+75wOCDdhv3jjRAKkW1fKTwjrDxGIFG5tfSf4ckxFFX84nHrU24QIE0RTxhWV/GiYMolpC7wXJkcUhwLCCPBh+jD8MBACHQhesTiWDwB48J3m3WgCV6/z6yI3HO6n84JrxtPah176zePCqDTDBW82acoiEuz/WH2/h/wAM2eJq/wDDHftvR+2FmmkifjApRB8YlIJXYd5CvweUuRxyIk0xYau75M7L5bB9PXmc4vyCF3g39l6YCyAWiffrGjdtK6CIW54x3sAM1iG9wIW4yrGgDDADRpAJk7KSgu3OSx+jAbkYWIDdbx8/RNusTGpnkeMMDaS53jc1KpHADTXrNow9M6wUoTfWCgpTmI/w+MqVYvndfgYAU1yMJig5TEWinxrH2NW/eJLE73xBoG+eCeD7bxIUr0rHAS9V4y+OXgUEcQcwbX5Vf1lVL5r/AKyrh01/WO+Ttrug+fwWGIVUCANJ4N8YleCITEJiQoGj4wbKHhMLnBVH3j6TkVbHWMCAmIIGK60FIFcdAV1s6HXGMaLEDSj4xqwstnn5zQCXb2xdInfSneKToAevOUiPI647MuE+FoKC64uMDRYFPZkKA8IYNsENkb96yxVL079Z/9kgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg";
 var TWITTEROS = [
   {"handle": "Mau1924U", "name": "Mau", "country": "Perú", "verified": false, "img": "tw_mau1924u", "fav": ["Papo", "Tirpa", "Skill"], "hate": ["Rapder", "Black Code", "Chang"]},
   {"handle": "GxlDeRodryGod", "name": "𝐉𝐨𝐫𝐠𝐞", "country": "España", "verified": false, "img": "tw_gxlderodrygod", "fav": ["Sweet Pain", "Bnet", "Zasko"], "hate": ["Piezas", "Acertijo", "Force"]},
@@ -6644,7 +6645,10 @@ var TWITTEROS = [
   {"handle": "hashimagari", "name": "Oguri Tripera", "country": "Argentina", "verified": false, "img": "tw_hashimagari", "fav": ["Jesse Pungaz", "Teorema", "Larrix"], "hate": ["Force", "Zaina", "Airon"]},
   {"handle": "JaviLeza98", "name": "Javier Lezaun", "country": "España", "verified": false, "img": "tw_javileza98", "fav": ["Errecé", "Sweet Pain", "Skone"], "hate": ["Navas", "Driu", "Dalia"]},
   {"handle": "CHOCOJEFF7_", "name": "CHOCOJEFF7", "country": "México", "verified": false, "img": "tw_chocojeff7_", "fav": ["Aczino", "Rapder", "RC"], "hate": ["Navas", "HDR", "Filósofo"]},
+  {"handle": "filinhob", "name": "filinhob", "country": null, "verified": false, "img": "tw_filinhob", "pro": true, "fav": ["Mecha", "Odalarte", "Giro", "Cill", "Yun", "Zala", "Rew", "Too Yugan", "Laucha"], "hate": ["HDR", "Jony Beltrán", "Klan"]}
 ];
+/* filinhob (pro): siempre aparece primero y no pasa por el azar al hablar de sus favoritos/odiados */
+{ const sh0=shuffle; shuffle=function(arr){ const r=sh0.apply(this,arguments); try{ if(Array.isArray(r) && r.some(x=>x&&x.pro)) return r.filter(x=>x&&x.pro).concat(r.filter(x=>!(x&&x.pro))); }catch(e){} return r; }; }
 /* ---- habla de cada país: los tuiteros escriben con sus palabras ---- */
 function twDia(c){ if(!c) return 'neu'; if(c==='España') return 'es'; if(c==='Argentina'||c==='Uruguay') return 'ar'; if(c==='México'||c==='EEUU') return 'mx';
   if(c==='Chile') return 'cl'; if(c==='Perú'||c==='Ecuador'||c==='Bolivia') return 'pe'; if(c==='Colombia') return 'co'; return 'car'; }
@@ -7057,7 +7061,7 @@ function luGenerate(s, k){
     ht.forEach(id=>{ const f=fby(id);
       if(local && lc && !lc.includes(f.country)){ const alt=(a.fav||[]).filter(n=>!inLU[nrm(n)] && state.freestylers.some(x=>nrm(x.name)===nrm(n))); if(alt.length){ opts.push({cat:'swap', id, alt:pick(alt), sent:-1, w:2}); return; } }
       opts.push({cat: local||neutral ? 'hate' : 'hateF', id, sent:-1, w:1.7}); });
-    const p = opts.some(o=>o.cat==='ret') ? 1 : (local ? 1 : (neutral ? 0.6 : 0.45)); if(Math.random()>p) return;
+    const p = opts.some(o=>o.cat==='ret') ? 1 : (local ? 1 : (neutral ? 0.6 : 0.45)); if(!a.pro && Math.random()>p) return;
     const ok=opts.filter(o=>(per[o.id]||0)<cap(o.id) || o.cat==='ret'); if(!ok.length) return;
     let r=Math.random()*ok.reduce((x,o)=>x+o.w,0), o=ok[0]; for(const c of ok){ r-=c.w; if(r<=0){ o=c; break; } }
     per[o.id]=(per[o.id]||0)+1; personal.push({a, o});
@@ -7881,7 +7885,7 @@ function pvGenerate(s, k, j){
     if(isVm(it)){ const o=fname(it.vmA?it.b:it.a); const g=['{o} espera rival: le toca el ganador del Vida o muerte','Al ganador del Vida o muerte le toca {o} en la J1. Vaya estreno','{o} contra el que salga vivo del Vida o muerte 👀'];
       if(Math.random()<0.7){ const a=free(); add(a, fill(pk(g),{o}), 1, i); } return; }   // el que se juega el puesto aún no se sabe: no se le nombra
     accs.forEach(a=>{ if(nb>=4) return; const la=like(a,it.a), lb=like(a,it.b), da=dis(a,it.a), db=dis(a,it.b); if(!(la||lb||da||db)) return;
-      const hate=(da||db) && !(la||lb); const p=(isLocal(a)?0.7:(a.country?0.2:0.35))*(hate?1.45:1); if(nb>=3 && !hate) return; if(Math.random()>p) return;   // es Twitter: el hate sale más
+      const hate=(da||db) && !(la||lb); const p=(isLocal(a)?0.7:(a.country?0.2:0.35))*(hate?1.45:1); if(nb>=3 && !hate && !a.pro) return; if(!a.pro && Math.random()>p) return;   // es Twitter: el hate sale más
       let cat, sent, o={a:A,b:B};
       if(la&&lb){ cat='both'; sent=1; lovers.add(a.handle); }
       else if(da&&db){ cat='hateBoth'; sent=-1; }
@@ -9946,7 +9950,7 @@ function renderRedBull(){ const D=escData();
   return `<style>.un-card{border:1px solid #2c2c31;border-radius:14px;padding:14px;margin-bottom:14px;background:linear-gradient(135deg,#1f1416,#161619 55%)}
 .un-h{display:flex;gap:12px;align-items:center;margin-bottom:10px}.un-h h3{margin:0}.un-h small{opacity:.6}.un-badge{width:48px;height:48px;border-radius:12px;background:#3f8f26;color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;transform:rotate(-5deg)}
 .un-grid{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0 16px}.un-m{display:flex;align-items:center;gap:8px;background:#0e0e10;border-radius:10px;padding:8px;font-size:13px}.un-m b{flex:1;min-width:0}.un-m span{flex:1;min-width:0;text-align:right;opacity:.5}.un-m em{font-style:normal;font-weight:800;color:#ffd35a;background:#2a220a;border-radius:8px;padding:3px 9px;white-space:nowrap}.un-sim{border:1px solid #2c2c31;border-radius:14px;padding:14px;margin-bottom:14px;background:#161619}.un-sim p{margin:4px 0 10px;opacity:.7;font-size:13px}.br-s{margin-left:auto;font-weight:800;font-size:12px;color:#ffd35a}
-.br{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px}.br-col{min-width:160px;flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:10px}.br-col>small{text-align:center;opacity:.6}
+.br{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;align-items:stretch}.br-side{display:flex;flex-direction:column;flex:3;gap:6px}.br-side>.br-sl{text-align:center;font-weight:800;font-size:12px;color:#ffd35a;opacity:.9;text-transform:uppercase;letter-spacing:.04em}.br-cols{display:flex;gap:10px;flex:1}.br-col{min-width:150px;flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:10px}.br-mid{min-width:180px;flex:1;justify-content:center}.br-col>small{text-align:center;opacity:.6}
 .br-m{border:1px solid #3a3a40;border-radius:10px;overflow:hidden;background:#0e0e10}.br-p{display:flex;align-items:center;gap:6px;padding:5px 8px;min-height:38px;font-size:13px}.br-p.win{background:#3a2d0a;color:#ffd35a;font-weight:700}.br-p.out{opacity:.4}</style>
 <h2>Jornadas Under</h2>`+uqSimBox()+ESC_UNDER.map(([k,n])=>{ if(k==='bars') return copaHtml(n); const J=D[k]||[];
     return `<div class="un-card">${unHead(n,`Jornada ${J.length} de 6`)}${J.map((j,i)=>`<b>Jornada ${i+1}</b><div class="un-grid">${j.map(([w,l,sc])=>`<div class="un-m">${unAv(w,32)}<b>${esc(w)}</b><em>${esc(sc||'vs')}</em><span>${esc(l)}</span>${unAv(l,32)}</div>`).join('')}</div>`).reverse().join('')}</div>`; }).join(''); }
@@ -9961,11 +9965,16 @@ function copaJ(C){ return COPA_J[copaSize(C)]||COPA_J[16]; }
 function copaDue(baz,C){ return copaJ(C).filter(j=>baz>=j).length; }   // rondas que ya toca jugar según las jornadas de Liga Bazooka jugadas
 function copaMes(C,r){ return ['febrero','abril','junio','agosto','octubre','diciembre'][copaJ(C)[r]-1]||''; }
 function copaCalTxt(C){ const J=copaJ(C), p=copaNames(C).map((n,r)=>`${n==='Semifinales'?'semis':n.toLowerCase()} en la J${J[r]} (${copaMes(C,r)})`); return p.length>1 ? p.slice(0,-1).join(', ')+' y '+p[p.length-1] : p[0]; }
-function copaHtml(n){ const C=escData().copa||[], size=copaSize(C), names=copaNames(C), tot=names.length;
+function copaHtml(n){ const C=escData().copa||[], size=copaSize(C), names=copaNames(C), tot=names.length, half=size>>1;
   const SC=escData().copaSc||[]; const slot=(r,i)=>{ const f=C[r]&&fby(C[r][i]), nx=C[r+1]&&C[r+1][i>>1]; const isW=nx&&f&&nx===f.id, sc=isW&&SC[r]?SC[r][i>>1]:''; return `<div class="br-p ${nx?(isW?'win':'out'):''}">${f?jAv(f,28)+esc(f.name):'Por definir'}${sc?`<span class="br-s">${esc(sc)}</span>`:''}</div>`; };
-  const cols=names.map((nm,r)=>`<div class="br-col"><small>${nm}<br>J${copaJ(C)[r]} · ${copaMes(C,r)}</small>${Array.from({length:(size>>r)/2},(_,m)=>`<div class="br-m">${slot(r,2*m)}${slot(r,2*m+1)}</div>`).join('')}</div>`).join('');
+  const lbl=r=>`<small>${names[r]}<br>J${copaJ(C)[r]} · ${copaMes(C,r)}</small>`;
+  // lado = 0 (izquierda: primera mitad de cada ronda) o 1 (derecha: segunda mitad). La final (2 escritores) va en el centro.
+  const col=(r,lado)=>{ const n=size>>r, h=n>>1, off=lado*h; return `<div class="br-col">${lbl(r)}${Array.from({length:h/2},(_,m)=>`<div class="br-m">${slot(r,off+2*m)}${slot(r,off+2*m+1)}</div>`).join('')}</div>`; };
+  const rondas=Array.from({length:tot-1},(_,r)=>r);   // todas menos la final
+  const izq=rondas.map(r=>col(r,0)).join(''), der=rondas.slice().reverse().map(r=>col(r,1)).join('');
   const ch=C[tot]&&fby(C[tot][0]);
-  return `<div class="un-card">${unHead(n,`Torneo de eliminación directa · ${size} escritores`)}<div class="br">${cols}<div class="br-col"><small>Campeón</small><div class="br-m"><div class="br-p ${ch?'win':''}">${ch?'🏆 '+jAv(ch,28)+esc(ch.name):'🏆 ?'}</div></div></div></div>${ch?'':`<small class="step-note">⏱️ Se juega sola con tus jornadas de Liga Bazooka: ${copaCalTxt(C)}.</small>`}</div>`; }
+  const mid=`<div class="br-col br-mid">${lbl(tot-1)}<div class="br-m">${slot(tot-1,0)}${slot(tot-1,1)}</div><small>Campeón</small><div class="br-m"><div class="br-p ${ch?'win':''}">${ch?'🏆 '+jAv(ch,28)+esc(ch.name):'🏆 ?'}</div></div></div>`;
+  return `<div class="un-card">${unHead(n,`Torneo de eliminación directa · ${size} escritores (${half} por lado)`)}<div class="br"><div class="br-side"><div class="br-sl">Lado A · ${half} escritores</div><div class="br-cols">${izq}</div></div>${mid}<div class="br-side"><div class="br-sl">Lado B · ${half} escritores</div><div class="br-cols">${der}</div></div></div>${ch?'':`<small class="step-note">⏱️ Se juega sola con tus jornadas de Liga Bazooka: ${copaCalTxt(C)}. Si al terminar la temporada faltan rondas, se simulan todas de una.</small>`}</div>`; }
 
 /* === simular a mano la jornada under de cada periodo de 2 meses (también se sigue simulando sola al acabar tus eventos) === */
 function uqSimBox(){ try{ const E=uqState(), q=E.uq[E.year]||0, baz=uqBaz(E);
@@ -10100,7 +10109,7 @@ function jTweetGen(card, key, H){
   const like=(a,id)=>(a.fav||[]).some(n=>nrm(n)===nrm(fname(id))), dis=(a,id)=>(a.hate||[]).some(n=>nrm(n)===nrm(fname(id)));
   items.forEach((it,i)=>{ const A=jTN(it.sa), B=jTN(it.sb); let nb=0;
     accs.forEach(a=>{ if(nb>=4) return; const la=it.sa.some(id=>like(a,id)), lb=it.sb.some(id=>like(a,id)), da=it.sa.some(id=>dis(a,id)), db=it.sb.some(id=>dis(a,id)); if(!(la||lb||da||db)) return;
-      const hate=(da||db) && !(la||lb); const p=Math.min(0.95,(isLocal(a)?0.85:(a.country?0.3:0.45))*(hate?1.45:1)); if(Math.random()>p) return;
+      const hate=(da||db) && !(la||lb); const p=Math.min(0.95,(isLocal(a)?0.85:(a.country?0.3:0.45))*(hate?1.45:1)); if(!a.pro && Math.random()>p) return;
       let cat, sent, o={a:A,b:B};
       if(la&&lb){ cat='both'; sent=1; } else if(da&&db){ cat='hateBoth'; sent=-1; }
       else if((la&&db)||(lb&&da)){ cat='vs'; sent=0; if(lb) o={a:B,b:A}; }
@@ -10168,7 +10177,7 @@ function jResultTw(det, key, views, avgHy, host){
   const like=(a,id)=>(a.fav||[]).some(n=>nrm(n)===nrm(fname(id))), dis=(a,id)=>(a.hate||[]).some(n=>nrm(n)===nrm(fname(id)));
   det.forEach((x,i)=>{ const W2=[x.w,x.w2].filter(Boolean), L2=[x.l,x.l2].filter(Boolean); const o={w:jTN(W2), l:jTN(L2), s:x.score, h:host, liga}; let n=0;
     const body=x.score==='3-0 Body', close=x.score==='2-1';
-    accs.forEach(a=>{ if(n>=4 || used.has(a.handle)) return; const fw=W2.some(id=>like(a,id)), fl=L2.some(id=>like(a,id)), hl=L2.some(id=>dis(a,id)); if(!(fw||fl||hl)) return; if(Math.random()>(isLocal(a)?0.9:0.4)) return;
+    accs.forEach(a=>{ if(n>=4 || used.has(a.handle)) return; const fw=W2.some(id=>like(a,id)), fl=L2.some(id=>like(a,id)), hl=L2.some(id=>dis(a,id)); if(!(fw||fl||hl)) return; if(!a.pro && Math.random()>(isLocal(a)?0.9:0.4)) return;
       if(fw) add(a, fill(pk(body?JR_TXT.body:JR_TXT.win),o), 1, i); else if(fl) add(a, fill(pk(Math.random()<0.5?JR_TXT.lose:JR_TXT.dis),o), -1, i); else add(a, fill(pk(JR_TXT.hate),o), -1, i); n++; });
     const W= close ? [['win',.2],['close',.1],['dis',.3],['subj',.25],['off',.15]] : (body ? [['body',.35],['win',.2],['dis',.12],['subj',.18],['off',.15]] : [['win',.3],['dis',.2],['subj',.22],['off',.15],['gen',.13]]);
     const roll=()=>{ let r=Math.random(); for(const [k,p] of W){ if((r-=p)<0) return k; } return 'gen'; };
@@ -10380,7 +10389,7 @@ function tctSc(s){ return String(s).replace('.',','); }
 function tctAnnTw(e){ const C=tctCtx(e.key), ids=e.ord.map(x=>x[0]).filter(id=>fby(id)), n=ids.length, liga=ldef(e.key).name, at=n;
   const ranked=ids.slice().sort((a,b)=>fby(b).nivel-fby(a).nivel), y=e.year;
   let cnt=0; C.accs.forEach(a=>{ if(cnt>=9||C.used.has(a.handle)) return; const fa=ids.filter(id=>C.like(a,id)), da=ids.filter(id=>C.dis(a,id)); if(!fa.length&&!da.length) return;
-    if(Math.random()>(C.isLocal(a)?0.9:0.4)) return;
+    if(!a.pro && Math.random()>(C.isLocal(a)?0.9:0.4)) return;
     if(fa.length){ const id=pick(fa); C.add(a, C.fill(C.txt('fan',a),{a:fname(id),y}), 1, at); } else { const id=pick(da); C.add(a, C.fill(C.txt('hate',a),{a:fname(id),y}), -1, at); } cnt++; });
   const pares=[]; for(let i=0;i<n;i++) for(let j=i+1;j<n;j++) if(isRival(ids[i],ids[j])) pares.push([ids[i],ids[j]]);
   shuffle(pares).slice(0,2).forEach(([x,z])=>{ const a=C.free(); C.add(a, C.fill(C.txt('rival',a),{a:fname(x),b:fname(z)}), 1, at); });
@@ -10764,7 +10773,7 @@ function jExpectTw(items,key){
     const pa=1/(1+Math.pow(10,(fb.nivel-fa.nivel)/18)), gap=Math.abs(fa.nivel-fb.nivel);
     const guess=()=>{ const favA=Math.random()<clamp(0.5+(pa-0.5)*1.3,0.1,0.9); const w=favA?SA:SB, l=favA?SB:SA, r=Math.random();
       const s= gap<4 ? '2-1' : (gap>9 ? (r<.5?'3-0':(r<.8?'3-0 Body':'2-1')) : (r<.6?'2-1':'3-0')); return {w:tn(w),l:tn(l),s}; };
-    let nf=0; accs.forEach(x=>{ if(nf>=2||used.has(x.handle)) return; const la=likeS(x,SA), lb=likeS(x,SB); if(!(la||lb)) return; if(Math.random()>(isLocal(x)?0.85:0.35)) return;
+    let nf=0; accs.forEach(x=>{ if(nf>=2||used.has(x.handle)) return; const la=likeS(x,SA), lb=likeS(x,SB); if(!(la||lb)) return; if(!x.pro && Math.random()>(isLocal(x)?0.85:0.35)) return;
       const wid=la?SA:SB, lid=la?SB:SA; used.add(x.handle); out.push(mk(x, fill(pk(EXP_TXT.fan),{w:tn(wid),l:tn(lid),s:pick(['2-1','3-0','3-0 Body'])}), 1, i)); nf++; });
     for(let k=0;k<2;k++){ const x=free(), g=guess(); const list= (gap<4&&Math.random()<.6) ? EXP_TXT.close : (g.s==='3-0 Body' ? EXP_TXT.body : (Math.random()<.2 ? EXP_TXT.upset : EXP_TXT.win));
       out.push(mk(x, fill(pk(list),{w:g.w,l:g.l,s:g.s,a:tn(SA),b:tn(SB)}), 0, i)); }
@@ -11108,7 +11117,15 @@ function uqPop(list){
   tw.forEach((t,i)=>setTimeout(()=>{ if(UQ_ANIM===tok) show(i); },600+i*700)); setTimeout(()=>{ if(UQ_ANIM===tok) fin(); },900+tw.length*700); }
 // hooks: al acabar un evento (se alcanza su fecha), al cambiar de año (se completan los trimestres que falten) y al volver a la pantalla
 { const bR=jBattleRun; jBattleRun=function(){ const E=jData(), a=E.act, d=a&&a.battleDate, was=a&&a.w; const r=bR.apply(this,arguments); try{ if(was===2 && E.act && E.act.w===3) uqCheck(d); }catch(e){ console.error(e); } return r; }; }
-{ const nY=jNewYear; jNewYear=function(){ return nY.apply(this,arguments); }; }
+/* al cerrar la temporada: si faltan jornadas under o rondas de la Copa Bars, se simulan todas de una (antes se perdían al reiniciar escU) */
+function uqCierre(){ const E=uqState(); const b=(E.uPop||[]).length;
+  try{ if((E.uq[E.year]||0)<6) uqRun(E,6); }catch(e){ console.error(e); }
+  for(let g=0; g<6; g++){ let r=null; try{ r=uqCopa(); }catch(e){ console.error(e); } if(!r) break;
+    const res={q:0, copaOnly:true, year:E.year, comps:[{key:'bars',name:'Copa Bars',title:r.round,matches:r.matches,champ:r.champ}]}; res.tw=uqTweets(res);
+    try{ if(r.champ){ const f=state.freestylers.find(x=>x.name===r.champ); if(f){ uqHot(f); uqHot(f); uqHot(f); } } }catch(e){ console.error(e); }
+    (E.uPop=E.uPop||[]).push(res); }
+  if((E.uPop||[]).length>b){ E.uNew=false; save(); } }
+{ const nY=jNewYear; jNewYear=function(){ try{ const E=jData(); if(E && !E.act) uqCierre(); }catch(e){ console.error(e); } return nY.apply(this,arguments); }; }
 { const r0=render; render=function(){ const o=r0.apply(this,arguments); try{ uqMaybePop(); }catch(e){ console.error(e); } return o; }; }
 
 /* ======================================================================
@@ -11271,10 +11288,18 @@ dbQuestions=function(a){
     {id:'m1',k:'main',t:`${hn}: ${T.x} vs ${T.y} es el plato fuerte del cartel. ¿Por qué crees que es la batalla que la gente quería ver?`},
     {id:'m2',k:'main',t:`Si tuvieras que vender ${T.x} vs ${T.y} a alguien que no conoce la escena, ¿qué le dirías?`},
     {id:'m3',k:'main',t:`Todo el mundo habla de ${T.x} vs ${T.y}. ¿Es la batalla del año o está sobrevalorada?`},
-    {id:'m4',k:'main',t:`${hn}: ${T.x} vs ${T.y} es lo más comentado del cartel. ¿Qué esperas de esa batalla?`}
+    {id:'m4',k:'main',t:`${hn}: ${T.x} vs ${T.y} es lo más comentado del cartel. ¿Qué esperas de esa batalla?`},
+    {id:'m7',k:'main',t:`${T.x} vs ${T.y} tiene a toda la escena pendiente. ¿Quién llega con más presión y por qué?`},
+    {id:'m8',k:'main',t:`${hn}: si ${T.x} vs ${T.y} sale mal, ¿se cae todo el cartel?`},
+    {id:'m9',k:'main',t:`¿Qué batalla preferirías ver tú de este cartel: ${T.x} vs ${T.y} o cualquier otra? Sé sincero.`},
+    {id:'m10',k:'main',t:`Mucha gente solo viene por ${T.x} vs ${T.y}. ¿Te preocupa que el resto del cartel pase desapercibido?`},
+    {id:'m11',k:'main',t:`Defíneme ${T.x} vs ${T.y} en una frase. Y después explícame por qué merece tanto ruido.`}
   ] : [
     {id:'m5',k:'main',t:`${hn}: has montado este cartel para ${liga}. ¿Por qué crees que es el que la gente quería ver?`},
-    {id:'m6',k:'main',t:`¿Qué te hizo decidir que este cartel de ${liga} era el indicado?`}];
+    {id:'m6',k:'main',t:`¿Qué te hizo decidir que este cartel de ${liga} era el indicado?`},
+    {id:'m12',k:'main',t:`Si tuvieras que resumir este cartel de ${liga} en una frase para venderlo, ¿cuál sería?`},
+    {id:'m13',k:'main',t:`${hn}: ¿qué batalla de este cartel crees que se va a llevar todos los titulares?`},
+    {id:'m14',k:'main',t:`¿Qué es lo que más te ilusiona de esta jornada de ${liga}?`}];
   const pool=[
     {id:'c1',k:'crit',t:`Hay gente que dice que el cartel de ${liga} es flojo y que las batallas escritas pierden fuerza. ¿Qué les respondes?`},
     {id:'c2',k:'crit',t:`Dicen que ${liga} ya no es lo que era y que todo se repite. ¿Qué respondes?`},
@@ -11290,7 +11315,36 @@ dbQuestions=function(a){
     {id:'h1',k:'host',t:`Has elegido a ${hn} como host. ¿Es la mejor opción para ${liga}?`},
     {id:'h2',k:'host',t:`¿Qué aporta ${hn} al micro que no aportaría cualquier otro?`},
     {id:'d1',k:'money',t:`Montar este cartel te ha costado ${money(a.cost||0)}. ¿Merece la pena el riesgo?`},
-    {id:'f1',k:'weak',t:'¿Qué le dirías a los escritores que no entraron en el cartel y se sienten ignorados?'}];
+    {id:'f1',k:'weak',t:'¿Qué le dirías a los escritores que no entraron en el cartel y se sienten ignorados?'},
+    {id:'c6',k:'crit',t:'Dicen que las batallas escritas son aburridas de ver y que solo gustan a los que escriben. ¿Qué respondes?'},
+    {id:'c7',k:'crit',t:`Hay quien dice que ${org} manda siempre a los mismos escritores. ¿Es verdad o es una excusa de los que se quedan fuera?`},
+    {id:'c8',k:'crit',t:'Una parte de la comunidad cree que los jurados están comprados. ¿Qué les dices?'},
+    {id:'c9',k:'crit',t:`Se rumorea que ${org} tiene favoritos. ¿Lo desmientes o lo confirmas?`},
+    {id:'c10',k:'crit',t:`Hay mucha gente cansada de los Dbates y de tanto drama alrededor de ${liga}. ¿No será que tú también alimentas todo eso?`},
+    {id:'c11',k:'crit',t:'Algunos dicen que las batallas 1 vs 1 ya no atraen como antes. ¿Qué piensas?'},
+    {id:'c12',k:'crit',t:'Un famoso de la escena dijo que organizas por ego y no por pasión. ¿Qué le contestas?'},
+    {id:'s4',k:'sorp',t:'¿Qué escritor crees que está más infravalorado ahora mismo en toda la escena?'},
+    {id:'s5',k:'sorp',t:'¿Qué batalla de este cartel crees que nadie está mirando y va a dar que hablar?'},
+    {id:'s6',k:'sorp',t:'¿Algún escritor del cartel te ha pedido algo raro para la batalla? Cuéntanos.'},
+    {id:'s7',k:'sorp',t:'¿Crees que va a haber un body en esta jornada? Arriésgate.'},
+    {id:'s8',k:'sorp',t:'Si tuvieras que adivinar quién va a ser el más visto de la jornada, ¿a quién eliges?'},
+    {id:'s9',k:'sorp',t:'¿Cuál es la batalla que más miedo te da que salga mal?'},
+    {id:'o4',k:'org',t:`¿Cuál ha sido el mayor error que ha cometido ${org} hasta ahora?`},
+    {id:'o5',k:'org',t:`Dime una cosa en la que ${org} esté por delante de las demás y una en la que vaya por detrás.`},
+    {id:'o6',k:'org',t:`¿Dónde te ves tú, y ${org}, de aquí a dos años?`},
+    {id:'o7',k:'org',t:`¿Qué es lo más difícil de organizar un evento como este para ${org}?`},
+    {id:'o8',k:'org',t:`¿Qué escritor te gustaría que formara parte de ${org} algún día?`},
+    {id:'o9',k:'org',t:'Si tuvieras que cerrar todo y quedarte con una sola cosa de lo que has montado, ¿con cuál te quedas?'},
+    {id:'h3',k:'host',t:`¿Es verdad que ${hn} tuvo alguna pelea con la organización antes de aceptar?`},
+    {id:'h4',k:'host',t:`Mucha gente dice que ${hn} se roba el protagonismo. ¿Te molesta o te conviene?`},
+    {id:'h5',k:'host',t:`¿Qué le pediste exactamente a ${hn} para este evento?`},
+    {id:'d2',k:'money',t:'¿Qué harías si este evento da pérdidas? ¿Lo volverías a hacer igual?'},
+    {id:'d3',k:'money',t:`Alguien dijo que ${org} se queda con casi todo el dinero y que los escritores cobran poco. ¿Es cierto?`},
+    {id:'d4',k:'money',t:'¿Cuánto crees que va a facturar esta jornada? Dame un número y no me hables de "depende".'},
+    {id:'d5',k:'money',t:'Si el cartel no vende lo que esperas, ¿recortas el presupuesto o apuestas más fuerte?'},
+    {id:'f2',k:'weak',t:'¿Qué criterio sigues para decidir quién se queda fuera? ¿Hay gente que se ha ido enfadada?'},
+    {id:'f3',k:'weak',t:'¿Cuál es el escritor que más te ha costado dejar fuera de este cartel?'},
+    {id:'f4',k:'weak',t:'¿Crees que hay escritores que no merecen estar donde están? ¿Qué nombres darías, si tuvieras que decir uno?'}];
   if(weak) pool.push({id:'w1',k:'weak',t:`¿Por qué merece ${nm(weak)} estar en este cartel? A mucha gente no le convence.`},{id:'w2',k:'weak',t:`Con tantos escritores disponibles, ¿qué tiene ${nm(weak)} para estar aquí?`});
   if(star) pool.push({id:'t1',k:'sorp',t:`${nm(star)} es la gran cara del cartel. ¿Y si no está a la altura?`});
   if(snub) pool.push({id:'n1',k:'snub',t:`La gente pedía a ${snub.name} en el cartel y no está. ¿Por qué lo dejaste fuera?`},{id:'n2',k:'snub',t:`${snub.name} se ha quedado fuera y ya hay hilos enteros quejándose. ¿Qué tienes que decirle?`});
@@ -11300,14 +11354,260 @@ dbQuestions=function(a){
   const rv=bt.find(o=>o.p.length===2 && isRival(o.p[0],o.p[1])); if(rv) pool.push({id:'r1',k:'bet',t:`Entre ${rv.x} y ${rv.y} hay mucha tensión. ¿Te da miedo que se desmadre el día de la batalla?`});
   const rp=bt.find(o=>jRepeatInfo(o.p,a.battleDate)); if(rp){ const i=jRepeatInfo(rp.p,a.battleDate); pool.push({id:'p1',k:'weak',t:`La gente dice que ${rp.x} vs ${rp.y} ya se vio ${jAgo(i.days)}. ¿Por qué repetirla?`},{id:'p2',k:'weak',t:`${rp.x} vs ${rp.y} otra vez… ¿se te acabaron las ideas?`}); }
   const hf=ids.map(fby).find(f=>jIsHot(f)); if(hf) pool.push({id:'u1',k:'sorp',t:`${hf.name} viene arrasando en el Under. ¿Está listo para esta liga o le queda grande?`});
+  if(star){ pool.push({id:'t2',k:'sorp',t:`${nm(star)} es el que más tira del cartel. ¿Sin él habrías vendido lo mismo?`},{id:'t3',k:'bet',t:`¿Cuál es el mayor riesgo de depender tanto de ${nm(star)}?`},{id:'t4',k:'sorp',t:`Si ${nm(star)} diera un mal día, ¿qué plan B tendrías?`}); }
+  if(weak) pool.push({id:'w3',k:'weak',t:`${nm(weak)} es el nombre menos conocido del cartel. ¿Es una apuesta o un favor?`},{id:'w4',k:'weak',t:`Dime con sinceridad: ¿esperas que ${nm(weak)} salga a cumplir o a sorprender?`});
+  if(snub) pool.push({id:'n3',k:'snub',t:`${snub.name} dijo en público que merecía estar en el cartel. ¿Qué le respondes?`},{id:'n4',k:'snub',t:`¿Hay alguna razón personal por la que ${snub.name} no está en este cartel?`});
+  if(bt.length>=2) pool.push({id:'b3',k:'bet',t:`¿Cuál es la batalla del cartel que menos te convence, y por qué la incluiste?`},{id:'b4',k:'bet',t:`¿Qué batalla del cartel crees que va a ser la más ajustada?`},{id:'b5',k:'bet',t:`Si ${bt[bt.length-1].x} vs ${bt[bt.length-1].y} no funciona, ¿te arrepentirías de haberla puesto?`});
+  if(a.card.length>=3) pool.push({id:'e2',k:'main',t:`Tienes ${a.card.length} batallas en el cartel. ¿Crees que la gente aguanta tantas o es demasiado?`});
+  if(a.card.some(p=>p.length===2)) pool.push({id:'v2',k:'bet',t:'En una batalla 1 vs 1 no hay dónde esconderse. ¿Quién crees que lo aguanta mejor?'});
   const used=E.dbUsed||(E.dbUsed=[]);
   const fresh=x=>used.includes(x.id)?1:0; const sh=shuffle(pool).sort((x,y)=>fresh(x)-fresh(y));
   const out=[]; const kinds={}; for(const q of sh){ if(out.length>=2) break; if((kinds[q.k]||0)>=1 && sh.some(z=>!out.includes(z)&&!kinds[z.k]&&fresh(z)<=fresh(q))) continue; out.push(q); kinds[q.k]=(kinds[q.k]||0)+1; }
   for(const q of sh){ if(out.length>=2) break; if(!out.includes(q)) out.push(q); }
   const mf=mains.slice().sort((x,y)=>fresh(x)-fresh(y)||Math.random()-0.5)[0];
-  [mf,...out].forEach(q=>{ used.push(q.id); }); if(used.length>16) used.splice(0,used.length-16); save();
+  [mf,...out].forEach(q=>{ used.push(q.id); }); if(used.length>40) used.splice(0,used.length-40); save();
   return [{k:mf.k,t:mf.t}, ...out.map(q=>({k:q.k,t:q.t}))]; };
 
+
+
+/* ===== Más variedad de tuits del Todos contra todos y de las respuestas del Dbate (+ más reacciones a menciones y titulares) ===== */
+(function(){
+  const mas=(o,x)=>{ for(const k in x) o[k]=(o[k]||[]).concat(x[k]); };
+
+  /* ---------- Todos contra todos: anuncio, simulación y final ---------- */
+  mas(TCT_TXT,{
+    fan:['Cuando vi a {a} en el cartel solté un grito. Que gane 🔥','{a} es el motivo por el que veo este especial. Punto','Qué bueno ver a {a} entre los 14. Merece estar y merece ganar','Con {a} dentro ya valió la pena la espera','Esta edición es de {a}, que se vayan despidiendo los demás','Voy con todo por {a}. Cualquier otro resultado es robo','{a} tiene hambre, y eso se nota. Mi apuesta del Todos contra todos'],
+    hate:['{a} en el Todos contra todos… otro que viene a hacer bulto','Con {a} en el cartel ya sé a qué hora me voy a dormir','No entiendo la presencia de {a} entre 14 escritores. Cero lógica','{a} no está para esto. Que me demuestre lo contrario','Veo a {a} en el cartel y se me quitan las ganas de ver el especial','De los 14 el que menos me convence es {a}, sin discusión','Que {a} no pase de la primera mitad de la tabla y me doy por satisfecho'],
+    rival:['{a} y {b} en el mismo Todos contra todos. Alguien va a salir lastimado 🍿','Con {a} y {b} dentro, el Todos contra todos ya no es un especial: es una guerra','Ojo al round de {a} contra {b}. Ahí se decide media tabla','Pónganle un ring aparte a {a} y {b}, que se van a comer vivos','{a} y {b} compartiendo cartel con otros 12. Yo solo voy a mirar esa cuenta pendiente','Entre {a} y {b} hay tanta tensión que el resto de rounds sobran'],
+    pred:['Mi top 3 del Todos contra todos: {a} primero. De ahí para abajo, ya veremos','Sin dudar: {a} se lleva el MVP. Guarden este tuit','Para mí {a} ya tiene el MVP en el bolsillo','Mi quiniela dice {a}. Si me equivoco me como el teléfono','Si hay justicia, {a} termina arriba de la tabla','Cada año digo lo mismo y cada año acierto: {a}. Anótenlo','El favorito claro es {a}. Los demás pelean por el segundo lugar'],
+    dark:['Ojo con {a}, que viene calladito y puede romperla 👀','El caballo negro de verdad es {a}. Acuérdense de mí','{a} no está en el radar de nadie y por eso me da miedo para los demás','Si alguien me quita el MVP de la cabeza será {a}','Apunten a {a} como sorpresa. Se los dije','Los 14 son buenos, pero {a} es el que menos se espera y el que más puede dar'],
+    gen:['Un especial con 14 en el cartel y cada uno con su tropa. Esto se va a poner feo 🍿','No sé cómo van a hacer para que todos se luzcan, pero quiero verlo','Se vienen 14 rounds seguidos. Prepárense con comida y paciencia','Siento que este Todos contra todos {y} va a ser el que recordemos','Ya me peleé con tres amigos por el MVP y ni empezó','Esto es lo más cerca que vamos a estar de un campeonato de verdad 🏆','Un round cada uno y 13 rivales. Quien salga arriba se lo ganó de verdad','¿Y si hay empate? Eso sí que sería un lío gordo 😂','El Todos contra todos {y} ya es tendencia y ni empezó. Quien lo diría'],
+    hg:['Otro año, otro Todos contra todos con los mismos de siempre','14 escritores y casi todos de la misma tropa. Qué originalidad','Esto es puro marketing disfrazado de especial','Si el jurado es el de siempre, el MVP ya está decidido','Con tantos rounds seguidos nadie se acuerda de nada, otra vez'],
+    me:['Me tocan 13 rivales y solo uno puede quedar arriba. Voy a por el MVP 💪','Tranquilos, que yo sí vengo a ganar el Todos contra todos','Round escrito y repasado. Si no me llevo el MVP, me retiro (mentira)','A los 13 que me tocan: respeto, pero no los voy a tratar con guantes','Nervios de punta, pero con la libreta llena de barras','Estoy tan listo que hasta me da pena por los demás 😅','El Todos contra todos es mi lugar. Nos vemos arriba'],
+    top:['{a} se comió el round. {s} y a otra cosa 🔥','Un round de {a} para ver mil veces: {s}','{a} con {s}. Eso es subir el listón para los demás','Qué barbaridad lo de {a}: {s} puntos y sin despeinarse','{a} sacó {s} y dejó a todos pensando en cómo superarlo','Si {a} sigue así, el MVP ya tiene dueño. {s}'],
+    mid:['Ronda correcta de {a}, {s} y listo','{a} se mantiene en la mitad de tabla con {s}','Sin brillo pero sin errores: {a}, {s}','No fue su mejor round, pero {a} se lleva {s}','{a} cumple con {s}. Hay que ver qué pasa en lo que sigue'],
+    low:['Se le fue el round a {a}: {s}. Duele','{a} se quedó corto, {s} puntos y para casa','Qué flojera de round de {a}: {s}','Esperaba mucho más de {a} y llegó {s}','{a} con {s}. Mañana lo borra de la memoria 😬','Mal día para {a}: {s} y a tomar nota para la próxima'],
+    fanTop:['¡Mi {a} con {s}! Ya pueden ir cerrando la tabla 🏆','Sabía que {a} iba a volar: {s} puntos 🔥','{a} {s}. Me emociono y todo','Nadie le gana a {a} hoy. {s}, que no se diga que no avisé','Eso es {a} en su mejor versión: {s}'],
+    fanMid:['{a} con {s}: regular, pero todavía hay partido','Ni bien ni mal para {a}, {s}. Faltan rondas y confío en él','Un round de {a} que podría haber sido mejor. {s}'],
+    fanLow:['Hoy no fue el día de {a}, pero sigo apoyándolo 💪','{a} tuvo un tropezón, nada grave. Ánimo','Se le escapó el round a {a}, pero el MVP todavía no está dicho','Mi {a} no tuvo suerte. {s} y a levantar la cabeza'],
+    hateTop:['{a} con {s}? Me parece muy generoso, la verdad','Lo de {a} fue bueno, pero {s}… no me convence','El jurado se pasó con {a}. {s} es mucho','{s} para {a} me resulta exagerado, aunque habrá que aceptarlo'],
+    hateLow:['{a} con {s}. Justicia poética 😌','Lo de {a} fue un desastre, {s}. Sin comentarios','{s} puntos para {a} y yo feliz. Qué bien se siente','Se hundió {a} y yo acá comiendo palomitas 🍿'],
+    last:['{l} cierra el Todos contra todos en último lugar. Toca reflexionar','Último puesto para {l}. Hay noches que no son','Duro final para {l}, el peor de la tabla','Tabla definida y {l} abajo del todo. Sin palabras','{l} último. A ver cómo lo digiere'],
+    champ:['{w} se lleva el MVP del Todos contra todos {y}. Nada que discutir 👑','{w} MVP con {s} puntos. Qué nivel, qué manera de cerrar','¡{w} campeón! 13 rivales y ninguno pudo con él','Ahora sí: {w} es el rey del Todos contra todos. {s} puntos','Lo de {w} no es suerte, es nivel. MVP de {y} 🏆','{w} dejó claro por qué es el MVP. {s} puntos y a la historia'],
+    champFan:['¡¡¡{w} MVP!!! ¡Lo sabía, lo sabía! 😭🏆','{w}, gracias por esta alegría. MVP y punto 👑','Hoy se celebra. {w} MVP del Todos contra todos','No me lo creo: {w} campeón. Estoy llorando','Mi {w} lo hizo. Que quede en los libros 🏆'],
+    champHate:['{w} gana el Todos contra todos. No era mi favorito, pero hay que admitirlo','Felicidades a {w}. Que nadie diga que no lo respeto','{w} MVP… bueno, algo bien habrá hecho','Ganó {w}. Me duele, pero lo acepto','{w} MVP. Me callo la boca por ahora'],
+    sorp:['Nadie lo veía venir: {w} MVP del Todos contra todos 😱','{w} MVP en el Todos contra todos. Eso sí que no estaba en mi quiniela','Se me cayó la quiniela entera por culpa de {w}. Qué locura','{w} dio la sorpresa del año. Aplausos totales','El Todos contra todos {y} lo ganó {w}. Increíble, de verdad']
+  });
+  const dia=(d,x)=>{ if(!TCT_DIA[d]) TCT_DIA[d]={}; mas(TCT_DIA[d],x); };
+  dia('es',{gen:['Madre mía, 14 escritores seguidos. Me preparo el sofá y las pipas','Esto del Todos contra todos es para verlo con los colegas, sin dudarlo'],fan:['Yo voy con {a} hasta el final, tío. Que no se me enfade nadie','{a} va a por todas y se nota'],pred:['Esto lo gana {a}, y lo digo ya para que quede por escrito'],top:['{a} con {s}, vaya nivelazo, tío'],low:['Tío, {a} se ha quedado flojo. {s}, qué pena'],champ:['{w} MVP, qué barbaridad de nivel, tío 👑']});
+  dia('ar',{gen:['14 pibes en un solo especial. Posta, no me lo pierdo ni loco','Re loco lo del Todos contra todos, ya estoy con el mate listo'],fan:['Dale {a}, que se te nota la garra. Con vos hasta el final','Mi voto es para {a}, loco. Se lo merece'],pred:['Esto lo gana {a}, che. Te lo firmo'],top:['{a} la rompió con {s}, loco. Re bien'],low:['{a} se quedó cortísimo, {s}. Qué lástima, che'],champ:['{w} MVP, qué campeón, loco 🏆']});
+  dia('mx',{gen:['Ay, no manches, 14 escritores en un especial. Qué locura, neta','Con tanto rival esto se va a poner bien intenso, raza'],fan:['Échale ganas, {a}. Contigo hasta el final','Mi voto va para {a}, neta'],pred:['Yo creo que {a} se lleva el MVP, apúntenlo'],top:['{a} se aventó con {s}, qué chingón'],low:['{a} se quedó corto, {s}. Ni modo'],champ:['{w} MVP, qué nivel, no manches 👑']});
+  dia('cl',{gen:['14 escritores en un solo especial, qué bacán, cachai'],fan:['Dale {a}, que se puede po'],pred:['Yo creo que gana {a}, po. Apuntalo'],top:['{a} la rompió con {s}, qué bacán'],champ:['{w} MVP, qué nivel, po 🏆']});
+  dia('pe',{gen:['14 escritores en un especial, qué chévere, causa'],fan:['Dale {a}, tú puedes, causa'],pred:['Para mí gana {a}, anótalo, causa'],top:['{a} la rompió con {s}, qué bestia'],champ:['{w} MVP, qué nivel, causa 🏆']});
+  dia('co',{gen:['14 escritores en un solo especial, qué parche, parce'],fan:['Dale {a}, parce, que usted puede'],pred:['Yo le voy a {a}, parce. Anótelo'],top:['{a} la rompió con {s}, qué berraquera'],champ:['{w} MVP, qué nivel, parce 🏆']});
+
+  /* ---------- Dbate: respuestas del público ---------- */
+  mas(DB_TW.picante,{
+    pos:['Sin pelos en la lengua y sin pedir perdón. Así sí 🔥','Cuando {org} contesta así, {liga} se pone interesante','Ya era hora de que alguien dijera esto en público','Esto es un Dbate de verdad, y no los de siempre 😏','Esa respuesta merece su propio hilo. Qué manera de arrancar la semana','Pocos se atreven a decir eso. {org}, respeto','{org} marcó territorio y yo aplaudo'],
+    neg:['Eso no era necesario. {org} se pasó de frenada','Cada vez que {org} abre la boca, una parte de la escena se queja','Hay formas de decir las cosas, y esa no es la mejor','Mucha polémica barata por parte de {org}','Se confunde la franqueza con la falta de respeto, {org}','Con esas palabras {org} se gana enemigos gratis','Eso no es picante, es soberbia'],
+    neu:['No sé si reír o preocuparme por lo que dijo {org}','Esta respuesta divide a la mitad de {liga}. Lo veremos el día D','Ya me imagino los comentarios de mañana 🍿','Tendrá sus motivos, pero qué manera de decirlo 😅','Esto va a dar de qué hablar hasta la batalla','Hay que ver cómo se lo toman los escritores del cartel']
+  });
+  mas(DB_TW.humilde,{
+    pos:['Da gusto ver a {org} contestar con tanta calma','Una respuesta así vale más que mil gritos','Con humildad se llega más lejos, y {org} lo sabe','Qué manera tan educada de responder. Respeto 🙏','{org} se gana a la comunidad sin levantar la voz','Bien por {org}: sin humo ni show, directo al punto','Esto es lo que necesita {liga}: cabeza y corazón'],
+    neg:['Demasiado correcto para un Dbate. Sin chispa no hay show','Humildad sí, pero ¿dónde está la opinión?','Me dormí a la mitad de la respuesta, lo siento','Si todo va a ser así de educado, mejor ni hagan Dbate','Respondió sin responder. Qué suave','Tanta sonrisa y ni una idea clara'],
+    neu:['Bonita respuesta. Ahora a ver los hechos','No tengo nada en contra, pero tampoco me voló la cabeza','Se agradece el tono, aunque falte algo de sal','Correcto y amable, sin sobresaltos','A ver si en el escenario se le nota igual de tranquilo']
+  });
+  mas(DB_TW.neutral,{
+    pos:['Contestó bien y sin vueltas. No hace falta más','Respuesta clara y sin adornos, me gusta','Un Dbate sin incendios también se agradece','Directo, profesional y sin escándalo','Hay veces que lo mejor es no complicarlo, y {org} lo entendió'],
+    neg:['Respuesta tan neutra que ya se me olvidó la pregunta','Mucho rodeo para no decir nada','Si no quiere mojarse, que no vaya al Dbate','Gris, sosa y previsible. Dbate de manual','{org} esquivó la pregunta con elegancia, pero la esquivó','Esperaba algo, lo que sea, y no hubo nada'],
+    neu:['Ni sí, ni no, ni todo lo contrario','Respuesta de cumplir. Siguiente','Está bien y ya. Sin más','Ni frío ni calor. Veremos el sábado','Pasamos a la siguiente, que aquí no hay tema']
+  });
+  mas(DB_TW.vac,{
+    pos:['Breve, pero fue directo al grano. Me gustó','Menos es más, y {org} lo sabe 😂','Dijo lo justo y se fue. Estilo propio'],
+    neg:['Respuesta de dos palabras para una pregunta enorme. Así no','¿En serio ese fue todo el argumento? 🙄','Contestó por contestar. Faltó trabajo','Mucho micrófono para tan poca respuesta','Con esa respuesta hasta yo me quedo dormido'],
+    neu:['Más corto que un tuit sin ganas','Ni una frase completa. Épico a su manera 😅','Respuesta exprés que nadie esperaba']
+  });
+  mas(DB_MEN.picante.fan[0],['Meterse con {f} es meterse con toda su gente. Cuidadito, {org}','{org} se pasó nombrando a {f} así. Tiene a muchos pendientes','Con esos comentarios sobre {f}, {org} se gana un hilo de críticas']);
+  mas(DB_MEN.picante.hate[0],['Por fin alguien dice la verdad sobre {f}','{f} se lo ha buscado, y {org} solo lo dijo en voz alta','{org} se animó a decir lo que tantos callan de {f}']);
+  mas(DB_MEN.picante.gen[0],['{org} soltó el nombre de {f} y se armó el lío','Nombrar a {f} así tiene consecuencias, {org}','Menciona a {f} sin miedo. Esto se va a poner tenso 👀']);
+  mas(DB_MEN.picante,{self:['Gracias por nombrarme, {org}. Lo arreglamos en el escenario 🎤','{org}, yo no me callo. Nos vemos arriba','Si tienes algo que decir de mí, {org}, dilo a la cara','Eso de {org} lo respondo con barras, no con tuits']});
+  mas(DB_MEN.humilde.fan[0],['Qué lindo gesto de {org} con {f}. Se agradece','{org} reconoció el trabajo de {f}. Eso habla bien de él','Un detalle bonito de {org} para {f}']);
+  mas(DB_MEN.humilde.hate[0],['No sé por qué tanto cariño a {f}. Hay otros mejores','Mucho elogio para {f}. Exagerado, creo yo','{org} suavizó todo con {f}, pero no me convence']);
+  mas(DB_MEN.humilde.gen[0],['{org} tuvo palabras amables para {f}. Se valora','Buen gesto de {org} nombrando a {f}']);
+  mas(DB_MEN.humilde,{self:['Qué amable, {org}. Gracias de corazón 🙏','Palabras que se aprecian mucho, {org}. Nos vemos en la tarima','Se valora el reconocimiento, {org}. Vamos a ofrecer un gran show']});
+  mas(DB_MEN.neutral.fan[0],['{org} nombró a {f} y pasó de largo. A ver qué pasa','Mención rápida a {f}. Nada más']);
+  mas(DB_MEN.neutral.hate[0],['{org} mencionó a {f}. No sé qué esperar','{f} apareció en el Dbate. Veremos qué hace con eso']);
+  mas(DB_MEN.neutral.gen[0],['{org} citó a {f} sin darle más vueltas','Una mención de {org} a {f} y listo']);
+  DB_NEWS.neg.push('🚨 {org} incendia el Dbate de {liga}: ¿se pasó de la raya?','Críticas a {org} por lo que dijo en el Dbate de {liga}','El Dbate de {liga} deja polémica: las palabras de {org} no cayeron bien','Las redes se dividen tras la respuesta de {org} en {liga}');
+  DB_NEWS.pos.push('🔥 {org} se lleva el Dbate de {liga}: la comunidad lo aplaude','Lo de {org} en el Dbate de {liga} ya es lo más comentado','{org} convence en el Dbate de {liga} y suma apoyos','El Dbate de {liga} tiene un claro ganador: {org}');
+})();
+
+
+/* ===== Más variedad de tuits: al anunciar una jornada y al terminar el evento ===== */
+(function(){
+  const mas=(o,x)=>{ for(const k in x) o[k]=(o[k]||[]).concat(x[k]); };
+  const dia=(d,x)=>{ if(!TWP_DIA[d]) TWP_DIA[d]={}; mas(TWP_DIA[d],x); };
+
+  /* ---------- 1) Anuncio del cartel ---------- */
+  mas(TWP_BASE,{
+    both:['{a} vs {b} y yo sin planes para esa noche, perfecto','Dos monstruos como {a} y {b} en la misma tarima. Me emociono solo de pensarlo','Pocas veces se ve un {a} vs {b} tan parejo en el papel','Que se cuelgue el cartel: {a} vs {b} es de lo mejor del año','{a} vs {b} me la guardo para verla con calma y volver a verla','A {a} y a {b} los sigo desde hace tiempo. Esta batalla es un regalo','Ya estoy dejando libre la agenda para el {a} vs {b}','Con {a} vs {b} la jornada ya valió la pena'],
+    hateBoth:['{a} vs {b} no me llama la atención, lo siento','De esta jornada, {a} vs {b} me da igual','Vi {a} vs {b} en el cartel y seguí bajando','No me entusiasma {a} vs {b}. Esperaba otro cruce','{a} vs {b}… pase lo que pase, no me quita el sueño','Ese {a} vs {b} no tenía por qué estar en el cartel'],
+    vs:['{a} le tiene que ganar a {b} y punto','Mi voto ya está dado: {a} contra {b}','Con {a} no se juega. {b}, ojo','Ojalá {b} se tome en serio a {a}, porque lo va a necesitar','{a} va a ir a por todas contra {b}, se nota','No veo cómo {b} le puede ganar a {a}'],
+    fav:['{a} tiene una cita con la gloria contra {b}','Que {a} venga inspirado contra {b} y el resto se lo come','Ya quiero ver a {a} sacar su mejor versión contra {b}','Mi favorito {a} se mide a {b}. Qué nervios','Si {a} escribe como la última vez, {b} lo tiene difícil','{a} contra {b}, mi batalla elegida de la jornada','Me apunto a lo que haga {a} contra {b}, sea lo que sea'],
+    rep:['{a} vs {b} por {k}ª vez. Pidan algo nuevo, por favor','Otra más de {a} contra {b}. ¿Cuántas van, {k}?','Después de {k} veces, el {a} vs {b} ya no sorprende','{a} y {b} otra vez. Me sé sus barras de memoria','Esa batalla, {a} vs {b}, ya parece un clásico forzado'],
+    rival:['{a} y {b} no se aguantan. El sábado se verá todo','Entre {a} y {b} hay mucho más que una batalla','{a} contra {b}: aquí no hay amistad que valga','Una tarima, dos egos y mucha historia: {a} vs {b}','Se van a decir de todo, y por eso me encanta: {a} vs {b}'],
+    ex:['Exhibición {a} vs {b}: que se luzcan sin presión','Una exhibición de {a} y {b} siempre es un lujo','{a} vs {b} de exhibición, ideal para disfrutar sin pensar en puntos','Me da mucha curiosidad ver a {a} y {b} sin nada en juego'],
+    gen:['{a} vs {b} tiene pinta de ser de las que se discuten luego','No sé quién va a ganar {a} vs {b}, y eso es buena señal','{a} vs {b} puede salir espectacular o fatal. Me apunto','Ojito con {a} vs {b}, que puede ser la sorpresa','{a} contra {b}: no me lo esperaba y me gusta','{a} y {b} tienen estilos tan distintos que va a ser interesante','El {a} vs {b} me parece el cruce más raro y por eso lo veo']
+  });
+  dia('es',{
+    both:['Pedazo de cruce {a} vs {b}, qué cosa más grande','Esto no se puede perder: {a} vs {b}, tío'],
+    fav:['A por ellos, {a}, que {b} no tiene nada que hacer','{a} contra {b}, ya estoy frotándome las manos'],
+    vs:['Que {a} le haga pasar un mal rato a {b}','Con {a} contra {b} no me la juego, ahí voy fijo'],
+    gen:['{a} vs {b}, vaya combinación, me tiene intrigado','Qué raro el {a} vs {b}, pero me mola'],
+    hateBoth:['{a} vs {b} me da bastante igual, la verdad','Ni fu ni fa con {a} vs {b}'],
+    rival:['{a} y {b} se tienen unas ganas locas. Vaya morbo','Hay mal rollo entre {a} y {b} y eso engancha, tío']
+  });
+  dia('ar',{
+    both:['{a} vs {b}, loco, qué cruce. Re contento','Una joyita {a} vs {b}, no me la pierdo'],
+    fav:['Dale {a}, que {b} no tiene con qué','Re manija con {a} contra {b}'],
+    vs:['{a} le va a pasar el trapo a {b}, anotalo','Con {a} contra {b} voy fijo, che'],
+    gen:['{a} vs {b}, qué raro, pero me copa','No tengo idea de quién gana {a} vs {b}, y eso está buenísimo'],
+    hateBoth:['{a} vs {b} no me dice nada, che','Ese {a} vs {b}, paso'],
+    rival:['{a} y {b} no se pueden ni ver. Re picante','Qué quilombo se viene con {a} y {b}']
+  });
+  dia('mx',{
+    both:['{a} vs {b}, no manches, qué batalla. Neta que sí','Qué chulada de cruce, {a} vs {b}'],
+    fav:['Échale ganas {a}, que {b} no se la va a poder','Ya quiero que llegue el {a} vs {b}'],
+    vs:['{a} le va a poner una buena a {b}, apúntenlo','Con {a} contra {b} voy con todo, raza'],
+    gen:['{a} vs {b}, neta no sé cómo va a salir, y eso está chido','Qué raro {a} vs {b}, pero me late'],
+    hateBoth:['{a} vs {b}, ni me va ni me viene','{a} vs {b} no me emociona, la neta'],
+    rival:['{a} y {b} no se aguantan, qué pique','Con {a} y {b} se va a armar el desmadre']
+  });
+  ['cl','pe','co','car','neu'].forEach(d=>dia(d,{
+    both:['{a} vs {b}, qué cruce, no me lo pierdo'],
+    fav:['Con {a} contra {b} ya tengo mi favorita de la jornada'],
+    vs:['{a} le tiene que ganar a {b}, no hay otra'],
+    gen:['{a} vs {b}, quién sabe cómo sale esto'],
+    hateBoth:['{a} vs {b} no me dice nada'],
+    rival:['{a} y {b} se tienen ganas, esto va a estar caliente']
+  }));
+  mas(TWP_COMP,{
+    es:['Esta jornada me toca contra @{h} y ya me froto las manos','@{h}, vengo a ganar, pero con respeto','Me he preparado como nunca para el {a} vs {b}','Nervios sanos antes de subir contra @{h}','Sin excusas esta vez, @{h}. Nos vemos arriba'],
+    ar:['Esta fecha me toca contra @{h} y ya estoy con ganas','@{h}, vengo a ganar, pero con respeto','Me preparé como nunca para el {a} vs {b}','Nervios sanos antes de subir contra @{h}','Sin excusas esta vez, @{h}. Nos vemos arriba'],
+    mx:['Esta jornada me toca contra @{h}, ya quiero subir','@{h}, vengo a ganar, pero con respeto','Me preparé bien para el {a} vs {b}','Nervios sanos antes de subir contra @{h}','Sin excusas, @{h}. Nos vemos arriba'],
+    cl:['Esta fecha me toca contra @{h}, ya quiero subir','Me preparé como nunca para el {a} vs {b}, po'],
+    pe:['Esta fecha me toca contra @{h}, ya quiero subir','Me preparé como nunca para el {a} vs {b}'],
+    co:['Esta fecha me toca contra @{h}, ya quiero subir','Me preparé como nunca para el {a} vs {b}, parce'],
+    car:['Esta fecha me toca contra @{h}, ya quiero subir','Me preparé como nunca para el {a} vs {b}'],
+    neu:['Esta jornada me toca contra @{h}, ya quiero subir','Me preparé como nunca para el {a} vs {b}','Sin excusas, @{h}. Nos vemos arriba']
+  });
+  mas(TW_HATEGEN,{
+    es:['{a} vs {b}: otra batalla que vamos a olvidar en cinco minutos','Nadie esperaba {a} vs {b} y se nota','Con {a} vs {b} ya sé qué serie voy a ver ese día','{liga} sigue sin arriesgar. {a} vs {b}, otra vez lo seguro','{a} vs {b} suena a relleno para completar el cartel','A ver cuándo ponen un cartel que me haga levantar de la silla, no {a} vs {b}'],
+    la:['{a} vs {b}: otra batalla que vamos a olvidar en cinco minutos','Nadie esperaba {a} vs {b} y se nota','Con {a} vs {b} ya sé qué serie voy a mirar ese día','{liga} sigue sin arriesgar. {a} vs {b}, otra vez lo seguro','{a} vs {b} suena a relleno para completar el cartel','A ver cuándo ponen un cartel que me haga levantar de la silla, no {a} vs {b}']
+  });
+  TW_GEN2.push('Los carteles de {liga} cada vez me enganchan más','Tengo cinco pestañas abiertas analizando el cartel de {liga}','Ya hice mi lista de favoritos para {liga} y ni de cerca acierto','Esta jornada de {liga} promete, ojalá no me falle el wifi','Vi el cartel de {liga} y se me fue el sueño','Los que dicen que las escritas están muertas que miren este cartel de {liga}','Cartel de {liga} listo y la comunidad ya se está matando en los comentarios','Nunca fallo con {liga}: cartel anunciado, agenda bloqueada','Hay jornadas que se anuncian y otras que se sienten. Esta de {liga} se siente','Mi voto a mejor cartel del mes: {liga}','Mucho nivel en este cartel de {liga}, y lo digo sin ser fan de nadie','Alguien que me explique cómo elegir una batalla favorita en el cartel de {liga}');
+  mas(TW_EST,{
+    pos:['{a} vs {b} cerrando {liga}. Eso es para guardar','Cuando el estelar es {a} vs {b}, uno no se levanta hasta el final','Dejar para el final a {a} y {b} es cuestión de saber lo que hace falta','El estelar {a} vs {b} me tiene los nervios de punta','Lo mejor de {liga} siempre llega al final: {a} vs {b}'],
+    neg:['No me convence {a} vs {b} como estelar de {liga}','Qué apuesta rara poner {a} vs {b} al cierre','¿Ese es el estelar de {liga}? Esperaba otra cosa','Para cerrar con {a} vs {b} mejor no cerrar nada']
+  });
+  mas(TW_HOST,{
+    pos:['{h} de host es garantía de buen ambiente','Con {h} animando {liga} hasta el aburrimiento se vuelve divertido','Me gusta que {liga} cuente con {h} para esta jornada','{h} sabe cómo manejar al público. Buena elección','{h} y este cartel, combinación que nadie esperaba y funciona'],
+    neg:['{h} se repite demasiado como host','Ya me sé de memoria los chistes de {h}','{h} de host otra vez… yo pedía una cara nueva','Con todo respeto, {h} no es el host ideal para este cartel']
+  });
+  mas(TW_ANGRY,{
+    es:['{a} vs {b} otra vez… {t} ya estuvimos aquí. Cambiad algo, {liga}','Tercer {a} vs {b} y ya me aburrí, que lo sepan en {liga}','{a} contra {b} de nuevo. Se les acaban las ideas, {liga}','Si vuelven a poner {a} vs {b} dejo de seguiros, sin bromas','Fue {t} y ahora otra vez {a} vs {b}. No tiene sentido'],
+    la:['{a} vs {b} otra vez… {t} ya estuvimos acá. Cambien algo, {liga}','Tercer {a} vs {b} y ya me aburrí, que lo sepan en {liga}','{a} contra {b} de nuevo. Se les acaban las ideas, {liga}','Si vuelven a poner {a} vs {b} dejo de seguirlos, en serio','Fue {t} y ahora otra vez {a} vs {b}. No tiene sentido']
+  });
+  /* tuits generales extra sobre el cartel anunciado (cantidad de batallas, una batalla al azar, el host) */
+  const CARD={
+    n1:['Una sola batalla en {liga} y todos hablando de ella. Eso es hype','Cartel mínimo en {liga}, pero con una batalla que lo vale','Una batalla y ya tengo la agenda llena. Así debería ser {liga}'],
+    nm:['{n} batallas en {liga}: se viene maratón','{n} batallas en {liga}. Mi sofá y yo estamos listos','Cartel de {n} batallas en {liga}. A ver si aguanto hasta el final','Con {n} batallas, {liga} va a durar toda la noche','{n} batallas en el cartel de {liga} y no sé por cuál empezar'],
+    one:['La batalla que más me intriga de {liga}: {a} vs {b}','Si me preguntan, miro {a} vs {b} primero en {liga}','{a} vs {b} es la que se comentará mañana, pasa seguido en {liga}','No sé por qué, pero {a} vs {b} me da buena espina','Mi apuesta de la jornada de {liga}: {a} vs {b} nos sorprende'],
+    host:['{h} al micro en {liga}. Se viene noche larga','Que {h} arme el ambiente y {liga} hace el resto','{h} presentando {liga}: me apunto']
+  };
+  const g0=jTweetGen;
+  jTweetGen=function(card,key,H){ const g=g0.apply(this,arguments);
+    try{ const liga=ldef(key).name, lc=ldef(key).countries, n=g.items.length, hn=(H&&H[0]?H[0]:'').replace(/\s*\(.*\)\s*$/,'');
+      const used=new Set(g.tw.map(x=>x.h)), accs=shuffle(TWITTEROS.filter(x=>!x.special).map(twAcc));
+      const free=()=>{ const pool=accs.filter(x=>!used.has(x.handle)); const loc=pool.filter(x=>!lc||(x.country&&lc.includes(x.country))); const a=(loc.length&&Math.random()<0.75)?pick(loc):pick(pool.length?pool:accs); used.add(a.handle); return a; };
+      const add=(t,o,se,at)=>g.tw.push(jTwMk(free(), jTwFill(t,o), se, at));
+      if(Math.random()<0.6) add(pick(n===1?CARD.n1:CARD.nm),{liga,n},0,rint(0,n));
+      if(n>1 && Math.random()<0.7){ const it=pick(g.items); add(pick(CARD.one),{liga,a:jTN(it.sa),b:jTN(it.sb)},0,g.items.indexOf(it)); }
+      if(hn && Math.random()<0.3) add(pick(CARD.host),{liga,h:hn},1,n);
+      if(Math.random()<0.5) add(pick(TW_GEN2),{liga},0,rint(0,n));
+      g.tw.sort((x,y)=>x.at-y.at||Math.random()-0.5);
+    }catch(e){ console.error(e); } return g; };
+
+  /* ---------- 2) Fin del evento (resultados de la jornada) ---------- */
+  mas(JR_TXT,{
+    win:['{w} {s} a {l}. Ni discusión','{w} vino a ganar y se llevó el {s}','Gran trabajo de {w} para el {s} contra {l}','{w} le ganó a {l} con todas las de la ley. {s}','No hubo dudas: {w}, {s}','{w} se hizo con la batalla: {s}. Merecido'],
+    lose:['{l} merecía más que este {s}','Perdió {l}, pero yo lo vi muy bien: {s} es duro','Mi voto era para {l}, el {s} me sorprende','{l} se va con el {s} en contra, pero sin vergüenza'],
+    hate:['{l} perdió, algo que muchos esperábamos. {s}','Tenía muchas ganas de ver perder a {l}. {s} 😌','{s}: {l} que se lo piense antes de la próxima','{l} se llevó lo que merecía. {s}'],
+    body:['{w} ganó {s}. Y {l} que lo recuerde por un tiempo','{s}: {w} no dejó que {l} respirara','Menudo {s} el de {w} a {l}. Para la historia','{l} no tuvo nada que hacer. {s}','Un {s} así se recuerda: {w} sobre {l}'],
+    close:['{s} y la gente discutiendo hasta el final: {w} vs {l}','{w} y {l} se dieron todo. {s}, qué batalla','No hay ganador claro para mí: {w} vs {l}, {s}','Un {s} tan ajustado que cualquiera lo hubiera dado vuelta'],
+    dis:['Entiendo el {s} para {w}, pero a mí me ganó {l}','Para mí fue más cerrada que el {s}: {l} estuvo muy bien','Yo la vi para {l} aunque la mayoría votó a {w}','Mi voto fue otro, pero respeto el {s}'],
+    subj:['Yo también voté por {w}, {s}','Para mí {w} la ganó en el segundo round','Me convenció más {w}. Aunque {l} tuvo momentos muy buenos','Con {s} para {w}, creo que el público acertó'],
+    gen:['{w} vs {l} va directa a mi lista de favoritas del año','{w} vs {l}: {s} y mucha tela para cortar','Se va a hablar mucho de {w} vs {l}, {s}','{w} vs {l} fue de esas batallas que dejan un buen sabor de boca'],
+    off:['{liga} nunca decepciona, qué jornada','Lo de hoy en {liga} fue de otro nivel','{h} se la sabe, qué buen host','Cada jornada de {liga} es mejor que la anterior','Qué nivel de escritura hoy en {liga}','Ya extraño la jornada y ni terminó hace una hora','Me quedé con las ganas de más batallas en {liga}'],
+    hi:['{v} visitas. {liga} está en otro nivel','{v} visitas en la jornada, la comunidad está prendida','{liga} bate récords: {v} visitas','Con {v} visitas, {liga} deja claro lo que vale'],
+    lo:['{v} visitas… no fue la mejor jornada de {liga}','{liga} se quedó en {v} visitas. Hay que hacer algo','Con {v} visitas, a {liga} le falta empuje'],
+    mid:['{v} visitas para {liga}: ni fu ni fa','{liga} suma {v} visitas, un resultado correcto','{v} visitas: buena jornada para {liga}, aunque con margen']
+  });
+  const JRX={
+    best:['Si tengo que elegir una de hoy en {liga}, me quedo con {w} vs {l}','La batalla de la jornada fue {w} vs {l}. Que nadie me discuta','{w} vs {l} se llevó la noche en {liga}','De toda la jornada de {liga}, {w} vs {l} fue la que más disfruté'],
+    host:['{h} hizo un trabajo muy limpio hoy como host','{h} al micro de {liga}, de diez. Gracias por la noche','Lo de {h} como host hoy salvó los silencios, bien ahí'],
+    next:['¿Cuándo es la próxima jornada de {liga}? Ya estoy en abstinencia','Que {liga} anuncie ya la siguiente, no aguanto','Ya quiero saber qué cartel viene en {liga}','Tras esta jornada de {liga}, la próxima tiene que ser igual de buena'],
+    cmt:['Cómo se discute en los comentarios después de la jornada de {liga} 😂','Mi timeline está dividido por la jornada de {liga}. Qué bien','Hoy hay más debate que nunca después de {liga}','Estoy leyendo los comentarios y nadie se pone de acuerdo con la jornada de {liga}']
+  };
+  const r0=jResultTw;
+  jResultTw=function(det,key,views,avgHy,host){ const g=r0.apply(this,arguments);
+    try{ const liga=ldef(key).name, lc=ldef(key).countries, at=(det||[]).length;
+      const used=new Set(g.tw.map(x=>x.h)), accs=shuffle(TWITTEROS.filter(x=>!x.special).map(twAcc));
+      const free=()=>{ const pool=accs.filter(x=>!used.has(x.handle)); const loc=pool.filter(x=>!lc||(x.country&&lc.includes(x.country))); const a=(loc.length&&Math.random()<0.8)?pick(loc):pick(pool.length?pool:accs); used.add(a.handle); return a; };
+      const add=(t,o,se,i)=>g.tw.push(jTwMk(free(), jTwFill(t,o), se, i));
+      if(det&&det.length){ const x=pick(det), o={w:jTN([x.w,x.w2].filter(Boolean)), l:jTN([x.l,x.l2].filter(Boolean)), s:x.score, liga};
+        if(det.length>1 && Math.random()<0.8) add(pick(JRX.best),o,1,det.indexOf(x)); }
+      if(host && Math.random()<0.6) add(pick(JRX.host),{h:host,liga},1,at);
+      if(Math.random()<0.7) add(pick(JRX.next),{liga},0,at);
+      if(Math.random()<0.6) add(pick(JRX.cmt),{liga},0,at);
+      g.tw.sort((x,y)=>x.at-y.at||Math.random()-0.5);
+    }catch(e){ console.error(e); } return g; };
+})();
+
+
+/* ===== Dbate: si repites la misma respuesta (o casi) en el mismo Dbate, la gente se enfada ===== */
+(function(){
+  const REP={
+    es:['{org} ya dijo exactamente eso hace un momento. ¿Se quedó sin ideas?','Copiar y pegar la respuesta anterior… qué poca vergüenza, {org}','Esto ya lo contestó antes. Al menos que lo disimule un poco 🙄','Dos preguntas distintas y la misma respuesta. Muy profesional, {org}','Nos toma el pelo: es la misma respuesta de antes','¿Eso es lo único que sabe decir {org}? Lo repite en cada pregunta','Menudo Dbate: {org} repite lo mismo y espera que nadie se dé cuenta','Si no tiene nada nuevo que decir, que no vaya al Dbate','Ya lo habíamos escuchado, {org}. Cambia el disco','Respuesta reciclada. Se nota que {org} no se preparó el Dbate','Le preguntan otra cosa y contesta lo mismo. Qué falta de respeto al público','{org} repitiendo respuesta en pleno Dbate de {liga}. Qué bajón'],
+    la:['{org} ya dijo exactamente eso hace un rato. ¿Se quedó sin ideas?','Copiar y pegar la respuesta anterior… qué poca vergüenza, {org}','Esto ya lo contestó antes. Al menos que lo disimule un poco 🙄','Dos preguntas distintas y la misma respuesta. Muy profesional, {org}','Nos está cargando: es la misma respuesta de antes','¿Eso es lo único que sabe decir {org}? Lo repite en cada pregunta','Qué Dbate: {org} repite lo mismo y espera que nadie se dé cuenta','Si no tiene nada nuevo para decir, que no vaya al Dbate','Eso ya lo escuchamos, {org}. Cambiá el disco','Respuesta reciclada. Se nota que {org} no se preparó el Dbate','Le preguntan otra cosa y contesta lo mismo. Qué falta de respeto al público','{org} repitiendo respuesta en pleno Dbate de {liga}. Qué bajón']
+  };
+  const REP2=['Y ya van {n} veces que {org} dice lo mismo en este Dbate 😡','Por tercera vez la misma respuesta. Esto ya es una tomada de pelo','{org} es un loro: {n} respuestas iguales en un solo Dbate','Se acabó la paciencia: {org} repite y repite lo mismo'];
+  const toks=t=>nrm(t).replace(/[^a-z0-9ñ\s]/g,' ').split(/\s+/).filter(Boolean);
+  const same=(x,y)=>{ if(!x.length||!y.length) return false; if(x.join(' ')===y.join(' ')) return true;
+    const A=new Set(x), B=new Set(y); let i=0; A.forEach(w=>{ if(B.has(w)) i++; });
+    const u=A.size+B.size-i, mn=Math.min(A.size,B.size);
+    if(Math.min(x.length,y.length)>=4 && i/u>=0.7) return true;
+    if(mn>=5 && i/mn>=0.9) return true;
+    return false; };
+  const r0=dbReact;
+  dbReact=function(a,q,text,tone){ const g=r0.apply(this,arguments);
+    try{ const cur=toks(text); const prev=(a.ans||[]).filter(x=>same(cur,toks(x.t))); const times=prev.length; g.rep=0;
+      if(!times) return g;
+      g.rep=times; const org=(state.company&&state.company.name)||'el organizador', liga=ldef(a.key).name;
+      const nR=Math.min(g.tw.length, 4+2*(times-1)), K={picante:.16,humilde:.08,neutral:.06}[tone]||.06;
+      const idx=[]; for(let i=0;i<Math.min(7,g.tw.length);i++) idx.push(i); shuffle(idx);
+      const used=new Set(); let dsum=0;
+      idx.slice(0,nR).forEach(i=>{ const t=g.tw[i]; const d=twDia(t.c)==='es'?'es':'la';
+        const pool=((times>=2&&Math.random()<0.4)?REP2:REP[d]).filter(x=>!used.has(x)); const tx=pick(pool.length?pool:REP[d]); used.add(tx);
+        dsum += (-1)-(t.sent||0); t.sent=-1; t.text=dbFill(tx,{org,liga,n:times+1}); });
+      g.pos=g.tw.filter(t=>t.sent>0).length; g.neg=g.tw.filter(t=>t.sent<0).length; g.neu=g.tw.length-g.pos-g.neg;
+      g.delta=clamp(g.delta + dsum/Math.max(1,g.tw.length)*K - 0.03*times, -.2, .2);
+    }catch(e){ console.error(e); } return g; };
+  const s0=dbStream;
+  dbStream=function(g,q){ s0.apply(this,arguments);
+    try{ if(g&&g.rep){ const feed=document.getElementById('dbFeed'), sep=feed&&feed.querySelector('.db-sep');
+      if(sep) sep.insertAdjacentHTML('afterend', `<div class="db-sep" style="color:#e57373">😠 Repetiste una respuesta que ya diste en este Dbate: la gente se enfada${g.rep>1?' (y no es la primera vez)':''}</div>`); } }catch(e){ console.error(e); } };
+})();
 
 /* ===== RECORDS ampliados: top 10 batallas más vistas, victorias, derrotas, batallas, % de victorias, etc. ===== */
 function recData(){
@@ -11995,23 +12295,14 @@ if(state.company) render();
     const E=uqState(), q=E.uq[E.year]||0;
     if(q>=6){ toast('Ya se simularon las 6 jornadas under de esta temporada.'); return; }
     uqRun(E,q+1); const list=E.uPop||[]; E.uPop=[]; E.uNew=false; save(); render(); if(list.length) uqPop(list); }; }
-function copaManual(all){ const E=uqState(), list=[];
-  for(let g=0; g<5; g++){ const r=uqCopa(); if(!r) break;
-    const res={q:0, copaOnly:true, year:E.year, comps:[{key:'bars',name:'Copa Bars',title:r.round,matches:r.matches,champ:r.champ}]}; res.tw=uqTweets(res);
-    try{ if(r.champ){ const f=state.freestylers.find(x=>x.name===r.champ); if(f){ uqHot(f); uqHot(f); uqHot(f); } } }catch(e){ console.error(e); }
-    list.push(res); if(!all) break; }
-  if(!list.length){ toast('La Copa Bars no se puede simular ahora: ya terminó o no hay 16 escritores disponibles.'); return; }
-  E.uNew=false; save(); render(); uqPop(list); }
 { const sb0=uqSimBox; uqSimBox=function(){ let h=sb0.apply(this,arguments);
     try{ const E=uqState(), q=E.uq[E.year]||0, baz=uqBaz(E), C=escData().copa||[], tot=copaNames(C).length, played=C.length?C.length-1:0;
       const mx=(E.list||[]).filter(j=>j.key==='fms_mexico' && j.year===E.year).length;
-      const lockedU=(q<6 && baz<=q), copaOpen=(played<tot);
-      if(!lockedU && !copaOpen) return h;
+      const lockedU=(q<6 && baz<=q);
+      if(!lockedU) return h;
       let x='<div class="un-free" style="margin-top:10px;padding-top:10px;border-top:1px dashed #3a3a40">';
       x+='<small class="step-note">Solo cuentan las jornadas de <b>Liga Bazooka</b> (Argentina): '+baz+' esta temporada'+(mx?' (las '+mx+' de Bazooka MX no cuentan)':'')+'. Si no llegas a las 6, o juegas solo con Bazooka MX, puedes simular igual:</small><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">';
       if(lockedU) x+='<button class="btn" onclick="uqManual(true)">▶ Simular jornada under '+(q+1)+' ahora</button>';
-      if(copaOpen){ const nx=copaNames(C)[played]||''; x+='<button class="btn" onclick="copaManual(false)">▶ Copa Bars: simular '+esc(nx.toLowerCase())+'</button>';
-        if(tot-played>1) x+='<button class="btn" onclick="copaManual(true)">⏩ Copa Bars: simular todo hasta la final</button>'; }
       x+='</div></div>';
       const i=h.lastIndexOf('</div>'); return i>=0 ? h.slice(0,i)+x+h.slice(i) : h+x;
     }catch(e){ console.error(e); return h; } }; }

@@ -1915,6 +1915,37 @@ html{scrollbar-gutter:stable;}
 .j-sticky-act .step-head,.j-sticky-act>.step-note:not(#jCost3){display:none !important;}
 .j-sticky-act #jCost3{flex:1; min-width:0; margin:0; font-size:13px;}
 .j-sticky-act>.btn{flex:0 0 auto; white-space:nowrap;}
+/* Todos contra todos: barra fija abajo para anunciar sin bajar hasta el final de la lista */
+.tct-bar{position:sticky; bottom:calc(10px + env(safe-area-inset-bottom,0px)); z-index:20; display:flex; align-items:center; gap:10px; flex-wrap:nowrap; padding:8px 12px; margin-top:12px; background:var(--card); border:1px solid var(--gold); border-radius:12px; box-shadow:0 -6px 22px rgba(0,0,0,.55), 0 6px 18px rgba(0,0,0,.45);}
+.tct-bar-info{flex:1; min-width:0; font-size:13px; line-height:1.25;} .tct-bar-info b{color:var(--gold);} .tct-bar-info small{opacity:.8;}
+.tct-bar>.btn{flex:0 0 auto; white-space:nowrap;}
+/* === calendario más claro y accesible === */
+.dp-help{margin:0 0 8px; font-family:var(--font-cond); font-size:16px; color:var(--white);}
+.dp-avail{display:flex; gap:8px; align-items:flex-start; padding:8px 10px; margin:0 0 10px; border-radius:10px; font-size:14px; line-height:1.35; background:color-mix(in srgb, var(--gold) 12%, transparent); border:1px solid color-mix(in srgb, var(--gold) 45%, transparent);}
+.dp-avail b{color:var(--gold); text-transform:capitalize;}
+.dp-avail.none{background:color-mix(in srgb, var(--red) 15%, transparent); border-color:var(--red);}
+.dp-chips{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px;}
+.dp-chip{display:flex; flex-direction:column; align-items:flex-start; gap:1px; padding:6px 12px; min-height:44px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--white); font-family:var(--font-cond); font-size:14px; cursor:pointer;}
+.dp-chip small{font-size:12px; color:var(--gray); text-transform:capitalize;}
+.dp-chip:hover,.dp-chip.on{border-color:var(--gold);} .dp-chip.on{background:color-mix(in srgb, var(--gold) 14%, var(--card));}
+.dp-navt{width:auto; padding:0 12px; font-family:var(--font-cond); font-size:15px; white-space:nowrap; min-height:44px;}
+.dp-msel{font-family:var(--font-display); font-size:22px; letter-spacing:.04em; background:transparent; color:var(--white); border:1px solid var(--line); border-radius:10px; padding:4px 6px; max-width:100%; min-height:44px;}
+.dp-mes{display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap;}
+.dp-wk span{letter-spacing:.03em; font-size:12px; color:var(--gray);}
+.dp-d{min-height:44px;}
+.dp-d:disabled{opacity:.6;}
+.dp-d.sel::before{content:'✓'; position:absolute; top:3px; right:5px; font-size:11px; line-height:1;}
+.dp-d:focus-visible,.dp-nav:focus-visible,.dp-chip:focus-visible,.dp-msel:focus-visible{outline:3px solid var(--gold); outline-offset:2px;}
+.dp-sel{font-size:17px;} .dp-sel b{color:var(--gold);}
+.dp-leg2{width:100%; display:flex; flex-direction:column; gap:4px; font-family:var(--font-cond); font-size:13px; color:var(--gray);}
+.dp-leg2 .sw{display:inline-block; width:14px; height:14px; border-radius:4px; margin-right:7px; vertical-align:-2px; border:1px solid var(--line); position:relative;}
+.dp-leg2 .sw.sel{background:var(--red); border-color:var(--red-bright);}
+.dp-leg2 .sw.ev{background:var(--card);} .dp-leg2 .sw.ev::after{content:''; position:absolute; left:50%; top:50%; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:var(--gold);}
+.pl-wait{border:2px solid #e8b830;border-radius:12px;background:#2b220a;color:#ffe08a;padding:12px 14px;margin:10px 0;font-size:15px;line-height:1.4;}
+.pl-wait-h{font-family:var(--font-display);font-size:22px;letter-spacing:.03em;margin-bottom:4px;color:#fff;}
+.pl-wait p{margin:6px 0;} .pl-wait b{color:#fff;}
+.pl-wait-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.dp-leg2 .sw.off{background:transparent; opacity:.6; background-image:linear-gradient(135deg, transparent 45%, #777 45%, #777 55%, transparent 55%);}
 body:has(.j-dockin) .j-sticky-act{bottom:calc(68px + env(safe-area-inset-bottom,0px));}
 .j-dockin{display:flex; align-items:center; gap:10px; padding:8px 12px; background:var(--card); border:1px solid var(--gold); border-radius:12px; box-shadow:0 6px 22px rgba(0,0,0,.55); font-family:var(--font-cond); font-size:15px;}
 .j-dockin span{flex:1; min-width:0;} .j-dockin b{color:var(--gold);}
@@ -10076,6 +10107,7 @@ function jDel(i){ jDraft().card.splice(i,1); render(); }
 function jPlay(){ const E=jData(), d=jDraft(), H=ESC_HOSTS[d.host]||ESC_HOSTS[0], prev=E.list.filter(j=>j.key===d.key && j.year===E.year);
   if(ldef(d.key).mx && !mxOpen()){ toast('Liga Bazooka MX está bloqueada: desbloquéala en Inicio.'); return; }
   if(prev.length>=6){ toast('Esa liga ya hizo sus 6 jornadas este año.'); return; }
+  if(E.list.filter(j=>j.year===E.year).length>=8){ toast('Ya hiciste el máximo de 8 eventos este año entre todas las ligas.'); return; }
   if(!d.card.length){ toast('Agrega al menos una batalla.'); return; }
   if(d.card.length>jMax()){ toast(jLleno()); return; }
   if(d.card.flat().some(id=>nrm(fname(id))===nrm(H[0].replace(/ \(.*\)$/,'')))){ toast(`${H[0]} está en el cartel: no puede ser host y escritor a la vez.`); return; }
@@ -10248,7 +10280,7 @@ function renderInicio(){ const E=jData(), c=state.company, last=E.list.slice(-3)
   <h3 style="margin:16px 0 8px">¿Dónde es el próximo evento?</h3>
   <div class="j-grid" style="display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${LEAGUES.map(l=>{ const n=E.list.filter(j=>j.key===l.key&&j.year===E.year).length;
     if(l.mx && !mxOpen()) return `<div class="step" style="text-align:center">${leagueHeadLogo(l.key).replace('class="logo-slot"','class="logo-slot" style="opacity:.55;filter:grayscale(.5)"')}<h3>${l.name}</h3><p class="step-note">🔒 Bloqueada</p><button class="btn primary" onclick="mxBuy()">Desbloquear · 100K</button></div>`;
-    return `<div class="step" style="cursor:pointer;text-align:center" onclick="goto('league',{key:'${l.key}'})">${leagueHeadLogo(l.key)}<h3>${l.name}</h3><p class="step-note">Quedan ${6-n} fechas este año</p>${jEspera(l.key)}<span class="btn primary">Armar cartel</span></div>`; }).join('')}</div>
+    return `<div class="step" style="cursor:pointer;text-align:center" onclick="goto('league',{key:'${l.key}'})">${leagueHeadLogo(l.key)}<h3>${l.name}</h3><p class="step-note">Quedan ${Math.max(0,Math.min(6-n,PL_YEAR-plUsedAll()))} fechas este año</p>${jEspera(l.key)}<span class="btn primary">Armar cartel</span></div>`; }).join('')}</div>
   <h3 style="margin:18px 0 8px">Últimos eventos</h3>${last.length?last.map(jEvento).join(''):'<p class="step-note">Todavía no organizaste ninguno.</p>'}`; }
 function renderEventos(){ const E=jData(); return `<div class="detail-head"><h1>Eventos</h1></div>${E.list.length?E.list.slice().reverse().map(jEvento).join(''):'<div class="empty-state"><span class="big">Sin eventos</span>Arma tu primer cartel desde Inicio.</div>'}`; }
 function renderJornadas(){ const d=jDraft(), key=(state.view.params&&state.view.params.key)||d.key; if(key!==d.key){ d.key=key; d.card=[]; d.date=''; }
@@ -10311,7 +10343,7 @@ function jMax(){ const s=(state.company&&state.company.stars)||0; return s>=4?7:
 function jLleno(){ return `Máximo ${jMax()} batallas por jornada${jMax()<7?': sube tu reputación para tener más':''}.`; }
 
 /* === especial Todos contra todos (14 escritores, máxima reputación): UNO POR AÑO · cartel conjunto · simulación en X · MVP === */
-const TCT_N=14;
+const TCT_N=14, TCT_MIN=6;   // máximo 14 · mínimo 6 participantes
 function tctDraft(){ return state.ui.tct || (state.ui.tct={key:LEAGUES[0].key, date:'', host:ESC_HOST_DEF(), ids:[]}); }
 function tctFee(id,key){ return jFee(id,key)*2; }   // un round contra 13: cobra el doble
 function tctCost(d){ return d.ids.reduce((t,id)=>t+tctFee(id,d.key), ESC_HOSTS[d.host][1]); }
@@ -10323,17 +10355,17 @@ function tctPick(id){ const d=tctDraft(), i=d.ids.indexOf(id);
 function tctPlay(){ const E=jData(), c=state.company, d=tctDraft(), H=ESC_HOSTS[d.host];
   if((c.stars||0)<5){ toast('Necesitas la máxima reputación (5★).'); return; }
   if((E.tct||[]).some(t=>t.year===E.year)){ toast(`Ya hiciste el Todos contra todos de ${E.year}: solo hay uno por año.`); return; }
-  if(d.ids.length!==TCT_N){ toast(`Elige ${TCT_N} escritores.`); return; }
+  if(d.ids.length<TCT_MIN||d.ids.length>TCT_N){ toast(`Elige entre ${TCT_MIN} y ${TCT_N} escritores (mínimo ${TCT_MIN}).`); return; }
   if(d.ids.some(id=>hostKey(fname(id))===hostKey(H[0]))){ toast(`${H[0]} no puede ser host y competidor a la vez.`); return; }
   if(!d.date || +d.date.slice(0,4)!==E.year){ toast(`Elige una fecha de ${E.year}.`); return; }
   { const mn=tctMinMs(); if(mn!=null && dpUTC(d.date)<mn){ toast(`El Todos contra todos solo puede ser a partir del ${new Date(mn).toLocaleDateString('es-ES',{day:'numeric',month:'long',timeZone:'UTC'})}, el día de la jornada que toca organizar.`); return; } }
   const cost=tctCost(d); if(!c.infinite && c.money<cost){ toast('No te alcanza el dinero.'); return; }
   // una sola batalla: cada uno tiene UN round para tirarle a los otros 13 (salen en orden aleatorio)
   const byNivel=d.ids.slice().sort((a,b)=>fby(b).nivel-fby(a).nivel);
-  const hy=d.ids.reduce((t,id)=>t+(fby(id).hype==null?50:fby(id).hype),0)/TCT_N;
+  const hy=d.ids.reduce((t,id)=>t+(fby(id).hype==null?50:fby(id).hype),0)/d.ids.length;
   const T=shuffle(d.ids).map(id=>{ const f=fby(id), azar=(Math.random()+Math.random()-1)*14*STYLES[styleOf(f)].v; return {id, f, p:f.nivel+azar}; });
   const ord=T.map(x=>[x.id, +Math.max(1,Math.min(10,x.p/10)).toFixed(1)]);   // orden de actuación y puntaje de cada round
-  const fama=T.reduce((t,x)=>t+x.f.fama,0)/TCT_N;
+  const fama=T.reduce((t,x)=>t+x.f.fama,0)/T.length;
   const views=Math.round((fama*2)**2*12*6*(0.8+Math.random()*0.6)*(1+H[3]));
   const R=T.slice().sort((a,b)=>b.p-a.p);   // clasificación final
   const wts=T.map(x=>({id:x.id, w:(x.f.fama+10)*(0.5+Math.max(1,Math.min(10,x.p/10))/10)*(0.85+Math.random()*0.3)})), swt=wts.reduce((t,x)=>t+x.w,0), vw={};   // visitas de cada round: más fama y mejor round, más visitas
@@ -10341,7 +10373,7 @@ function tctPlay(){ const E=jData(), c=state.company, d=tctDraft(), H=ESC_HOSTS[
   const income=sponsorIncome(d.key)+Math.round((cost-H[1])*(0.9+Math.random()*0.7));
   const w=R[0].f, sorp=byNivel.indexOf(w.id)>=5;
   w.nivel=Math.min(99,w.nivel+3); w.fama=Math.min(99,w.fama+3); addHype(w.id,6);   // el ganador es el MVP
-  R.forEach((x,i)=>{ if(i===1||i===2) addHype(x.id,2); else if(i>=TCT_N-3) addHype(x.id,-1); });
+  R.forEach((x,i)=>{ if(i===1||i===2) addHype(x.id,2); else if(i>=d.ids.length-3) addHype(x.id,-1); });
   if(!c.infinite) c.money+=income-cost;
   c.reputation+=Math.round(views/REP_DIV);
   (E.tct=E.tct||[]).push({key:d.key, year:E.year, date:d.date, host:H[0], views, net:income-cost, income, cost, rounds:true, mvp:w.name, mvpId:w.id, sorp, hy:Math.round(hy), ord, vw, rank:R.map(x=>x.id), tabla:R.map(t=>[t.f.name, +Math.max(1,Math.min(10,t.p/10)).toFixed(1)])});
@@ -10377,9 +10409,10 @@ var TCT_DIA={
   ar:{gen:['14 pibes en un Todos contra todos, loco. Re manija','Qué especial, posta. Ya preparé el mate'],fan:['Con {a} en el cartel, re manija. Que lo gane él','Dale {a}, que vos podés con los 13'],pred:['Para mí lo gana {a}, loco. Anotalo']},
   mx:{gen:['14 escritores en un Todos contra todos, no manches. Qué chido','Qué especial tan chingón, neta'],fan:['Con {a} en el cartel ya me la rifé, raza','Échale ganas {a}, tú puedes con los 13'],pred:['Yo le voy a {a}, neta. Apúntenlo']}
 };
-function tctCtx(key){ const lc=ldef(key).countries, accs=shuffle(TWITTEROS.filter(t=>!t.special).map(twAcc)), used=new Set(), usedT=new Set(), out=[];
+function tctNum(t,n){ return (n===TCT_N||typeof t!=='string')?t:t.replace(/\b(14|13)\b/g,m=>m==='14'?n:n-1); }   // los tuits dicen "14" y "13 rivales": se ajustan al número real de participantes
+function tctCtx(key,e){ const NN=(e&&e.ord&&e.ord.length)||TCT_N, lc=ldef(key).countries, accs=shuffle(TWITTEROS.filter(t=>!t.special).map(twAcc)), used=new Set(), usedT=new Set(), out=[];
   const isLocal=a=>!lc||(a.country&&lc.includes(a.country));
-  const fill=(t,o)=>t.replace(/\{(\w+)\}/g,(m,x)=>o[x]!=null?o[x]:m);
+  const fill=(t,o)=>tctNum(t,NN).replace(/\{(\w+)\}/g,(m,x)=>o[x]!=null?o[x]:m);
   const txt=(cat,a)=>{ const dia=twDia(a&&a.country), list=(TCT_TXT[cat]||[]).concat((TCT_DIA[dia]||{})[cat]||[]); const f=list.filter(x=>!usedT.has(x)); const t=twFresh(f.length?f:list); usedT.add(t); return t; };
   const free=()=>{ const pool=accs.filter(x=>!used.has(x.handle)), loc=pool.filter(isLocal); const a=(loc.length&&Math.random()<0.8?pick(loc):pick(pool.length?pool:accs)); used.add(a.handle); return a; };
   const like=(a,id)=>(a.fav||[]).some(n=>nrm(n)===nrm(fname(id))), dis=(a,id)=>(a.hate||[]).some(n=>nrm(n)===nrm(fname(id)));
@@ -10390,7 +10423,7 @@ function tctScore(e,id){ const x=(e.ord||[]).find(z=>z[0]===id); return x?x[1]:0
 function tctSc(s){ return String(s).replace('.',','); }
 
 // cartel anunciado: salen todos los participantes a la vez y X empieza a hablar
-function tctAnnTw(e){ const C=tctCtx(e.key), ids=e.ord.map(x=>x[0]).filter(id=>fby(id)), n=ids.length, liga=ldef(e.key).name, at=n;
+function tctAnnTw(e){ const C=tctCtx(e.key,e), ids=e.ord.map(x=>x[0]).filter(id=>fby(id)), n=ids.length, liga=ldef(e.key).name, at=n;
   const ranked=ids.slice().sort((a,b)=>fby(b).nivel-fby(a).nivel), y=e.year;
   let cnt=0; C.accs.forEach(a=>{ if(cnt>=9||C.used.has(a.handle)) return; const fa=ids.filter(id=>C.like(a,id)), da=ids.filter(id=>C.dis(a,id)); if(!fa.length&&!da.length) return;
     if(!a.pro && Math.random()>(C.isLocal(a)?0.9:0.4)) return;
@@ -10401,7 +10434,7 @@ function tctAnnTw(e){ const C=tctCtx(e.key), ids=e.ord.map(x=>x[0]).filter(id=>f
   { const a=C.free(), w=pick(ranked.slice(5)); C.add(a, C.fill(C.txt('dark',a),{a:fname(w)}), 0, at); }
   for(let k=0;k<3;k++){ const a=C.free(); C.add(a, C.fill(C.txt('gen',a),{y}), 0, at); }
   if(Math.random()<0.55){ const a=C.free(); C.add(a, C.fill(C.txt('hg',a),{y}), -1, at); }
-  shuffle(ids).slice(0,4).forEach(id=>{ const me=fby(id); C.out.push(jMemTw(me, pick(TCT_TXT.me), at, 0)); });
+  shuffle(ids).slice(0,4).forEach(id=>{ const me=fby(id); C.out.push(jMemTw(me, tctNum(pick(TCT_TXT.me),n), at, 0)); });
   C.out.sort(()=>Math.random()-0.5);
   const liga0=jLigaAcc(e.key);
   const head={h:liga0.handle, n:liga0.name, c:liga0.country||null, v:true, img:liga0.img||null, text:`${liga.toUpperCase()} · TODOS CONTRA TODOS ${y} 🎤\n\nParticipantes:\n${ids.map(id=>`- ${fname(id)}`).join('\n')}\n\n📅 ${tctFmtDate(e.date)}\nHost: ${e.host}`, sent:0, at, likes:rint(900,6000), rts:rint(200,1500), cm:rint(40,400)};
@@ -10411,7 +10444,7 @@ function tctAnnTw(e){ const C=tctCtx(e.key), ids=e.ord.map(x=>x[0]).filter(id=>f
   return [head, ...C.out, poll]; }
 
 // los 14 rounds, uno por uno
-function tctRoundTw(e){ const C=tctCtx(e.key), n=e.ord.length, rankOf={}; e.rank.forEach((id,i)=>{ rankOf[id]=i; });
+function tctRoundTw(e){ const C=tctCtx(e.key,e), n=e.ord.length, rankOf={}; e.rank.forEach((id,i)=>{ rankOf[id]=i; });
   e.ord.forEach(([id,sc],i)=>{ if(!fby(id)) return; if(Math.random()<0.2) return;
     const r=rankOf[id]; const tier=r<3?'Top':(r>=n-3?'Low':'Mid'); const o={a:fname(id),s:tctSc(sc)};
     let a=null, cat=null;
@@ -10421,7 +10454,7 @@ function tctRoundTw(e){ const C=tctCtx(e.key), n=e.ord.length, rankOf={}; e.rank
   return C.out; }
 
 // clasificación final (at = paso de la revelación, de último a primero) y MVP
-function tctFinalTw(e){ const C=tctCtx(e.key), ids=e.rank.filter(id=>fby(id)), n=ids.length, liga=ldef(e.key).name, y=e.year;
+function tctFinalTw(e){ const C=tctCtx(e.key,e), ids=e.rank.filter(id=>fby(id)), n=ids.length, liga=ldef(e.key).name, y=e.year;
   const w=ids[0], last=ids[n-1], W=fname(w), sw=tctSc(tctScore(e,w));
   { const a=C.free(); C.add(a, C.fill(C.txt('last',a),{l:fname(last)}), -1, 0); }
   { const a=C.free(); C.add(a, C.fill(C.txt('top',a),{a:fname(ids[2]),s:tctSc(tctScore(e,ids[2]))}), 1, n-3); }
@@ -10512,20 +10545,21 @@ function tctResultado(t){ const E=jData(), idx=(E.tct||[]).indexOf(t);
   <p class="step-note">${ldef(t.key).name} · Host ${t.host} · ${t.views.toLocaleString('es-ES')} visitas · Balance ${money(t.net)}</p>
   ${t.mvp?`<p>👑 <b>MVP: ${esc(t.mvp)}</b> <span class="step-note">(el ganador del Todos contra todos es el MVP)</span></p>`:''}
   ${t.ord?`<button class="btn small" onclick="tctShow(${idx},0)">▶ Ver simulación</button>`:''}
-  ${t.tabla.map(([n,v],i)=>`<p>${i?i+1+'.':'🏆'} <b>${esc(n)}</b> · ${t.rounds?'puntaje del round '+v:v+' V - '+(TCT_N-1-v)+' D'}${t.rank&&t.rank[i]?` · 👁️ ${(tctVw(t)[t.rank[i]]||0).toLocaleString('es-ES')} visitas`:''}</p>`).join('')}</div>`; }
+  ${t.tabla.map(([n,v],i)=>`<p>${i?i+1+'.':'🏆'} <b>${esc(n)}</b> · ${t.rounds?'puntaje del round '+v:v+' V - '+((t.tabla||[]).length-1-v)+' D'}${t.rank&&t.rank[i]?` · 👁️ ${(tctVw(t)[t.rank[i]]||0).toLocaleString('es-ES')} visitas`:''}</p>`).join('')}</div>`; }
 function tctPanel(){ const E=jData(), c=state.company, d=tctDraft();
   const box=x=>`<div class="step" style="margin:14px 0"><h3>⚔️ Especial: Todos contra todos · ${E.year}</h3>${x}</div>`;
   const palm=(E.tct||[]).length ? `<div class="tct-palm"><b>Palmarés por año</b>${(E.tct||[]).slice().sort((a,b)=>b.year-a.year).map(t=>`<span>📅 ${t.year} · 👑 ${esc(t.mvp||t.tabla[0][0])}</span>`).join('')}</div>` : '';
   if((c.stars||0)<5) return box('<p class="step-note">🔒 Se desbloquea con la máxima reputación (5★). Se hace uno por año.</p>');
   const hecho=(E.tct||[]).find(t=>t.year===E.year);
   if(hecho) return box(`<p class="step-note">Ya se hizo la edición de ${E.year}. Campeón y MVP: <b>${esc(hecho.mvp||hecho.tabla[0][0])}</b>. La próxima edición estará disponible en ${E.year+1}.</p>${hecho.ord?`<button class="btn small" onclick="tctShow(${E.tct.indexOf(hecho)},0)">▶ Ver simulación</button>`:''}${palm}`);
-  if(!d.open) return box(`<p class="step-note">${TCT_N} escritores, un round cada uno para tirarle a los otros ${TCT_N-1}. Hay <b>un Todos contra todos por año</b> y el ganador es el MVP.</p><button class="btn primary" onclick="tctSet('open',true)">Organizar edición ${E.year}</button>${palm}`);
+  if(!d.open) return box(`<p class="step-note">De ${TCT_MIN} a ${TCT_N} escritores, un round cada uno para tirarle a todos los demás. Hay <b>un Todos contra todos por año</b> y el ganador es el MVP.</p><button class="btn primary" onclick="tctSet('open',true)">Organizar edición ${E.year}</button>${palm}`);
   return box(`<p><select onchange="tctSet('key',this.value)">${LEAGUES.filter(l=>!l.mx||mxOpen()).map(l=>`<option value="${l.key}" ${l.key===d.key?'selected':''}>${l.name}</option>`).join('')}</select>
     </p>${dpHtml('tct',d,E)}<p><span class="dp-hostlbl" style="display:inline-block;margin:0 8px 0 0">Host</span><select onchange="tctSet('host',+this.value)">${ESC_HOSTS.map(([n,p],i)=>`<option value="${i}" ${i===d.host?'selected':''}>${n} · ${money(p)}</option>`).join('')}</select></p>
-    <p class="step-note">Elegidos ${d.ids.length}/${TCT_N} · Costo ${money(tctCost(d))}</p>
+    <p class="step-note">Elegidos ${d.ids.length}/${TCT_N} (mínimo ${TCT_MIN}) · Costo ${money(tctCost(d))}</p>
     ${d.ids.length?`<div class="tct-sel">${d.ids.map(id=>`<span class="tct-chip" onclick="tctPick('${id}')">${jAv(fby(id),28)}${fnameH(id)} ✕</span>`).join('')}</div>`:''}
     <div class="j-mcs">${state.freestylers.slice().sort((a,b)=>b.fama-a.fama).map(f=>`<div class="j-mc ${d.ids.includes(f.id)?'sel':''}" onclick="tctPick('${f.id}')">${jFicha(f,80)}<span class="step-note">Caché ${money(tctFee(f.id,d.key))}</span></div>`).join('')}</div>
-    <button class="btn primary" onclick="tctPlay()">Anunciar y hacer especial</button> <button class="btn" onclick="tctSet('open',false)">Cerrar</button>${palm}`); }
+    <div class="tct-bar"><span class="tct-bar-info" style="${d.ids.length<TCT_MIN?'color:#ff7b7b':''}">Elegidos <b>${d.ids.length}</b>/${TCT_N} · mínimo ${TCT_MIN}<br><small>Costo ${money(tctCost(d))}</small></span><button class="btn primary" onclick="tctPlay()">📣 Anunciar y hacer especial</button></div>
+    <p><button class="btn" onclick="tctSet('open',false)">Cerrar</button></p>${palm}`); }
 { const inicio=renderInicio, eventos=renderEventos;
   renderInicio=function(){ return inicio().replace('<h3 style="margin:18px 0 8px">Últimos eventos', ()=>tctPanel()+'<h3 style="margin:18px 0 8px">Últimos eventos'); };
   renderEventos=function(){ return eventos()+(jData().tct||[]).slice().reverse().map(tctResultado).join(''); }; }
@@ -10545,6 +10579,9 @@ function dpClear(t){ dpDraft(t).date=''; dpRender(); }
 function dpFirst(t){ const E=jData(), d=dpDraft(t), mn=dpMinMs(t,d,E); if(mn==null) return;
   const x=new Date(mn); if(x.getUTCFullYear()!==E.year){ toast(`Ya no queda ninguna fecha libre en ${E.year} para esta liga.`); return; }
   d.date=x.toISOString().slice(0,10); state.ui.dp[t]=x.getUTCMonth(); dpRender(); }
+function dpMonth(t,m){ const ui=state.ui.dp; ui[t]=Math.max(0,Math.min(11,m)); dpRender(); }
+function dpGo(t,iso){ const d=dpDraft(t); d.date=iso; state.ui.dp[t]=+iso.slice(5,7)-1; dpRender(); }
+function dpMaxMs(t,Y){ return t==='jd' ? wkMaxStartMs(Y) : Date.UTC(Y,11,31); }
 function dpHtml(t,d,E){
   const Y=E.year, ui=state.ui.dp||(state.ui.dp={}), mn=dpMinMs(t,d,E);
   if(ui[t+'K']!==d.key || ui[t+'Y']!==Y || ui[t]==null){ ui[t+'K']=d.key; ui[t+'Y']=Y;
@@ -10554,18 +10591,35 @@ function dpHtml(t,d,E){
   (E.tct||[]).filter(j=>j.year===Y).forEach(j=>{ (evs[j.date]=evs[j.date]||[]).push('Todos contra todos'); });
   if(typeof plKeys==='function') plKeys().forEach(k=>plPend(k).forEach(iso=>{ (evs[iso]=evs[iso]||[]).push(ldef(k).name+' (planeada)'); }));
   const fmt=(ms,o)=>new Date(ms).toLocaleDateString('es-ES',Object.assign({timeZone:'UTC'},o));
-  const mes=fmt(Date.UTC(Y,m,1),{month:'long'}), first=(new Date(Date.UTC(Y,m,1)).getUTCDay()+6)%7, n=new Date(Date.UTC(Y,m+1,0)).getUTCDate();
-  let cells=''; for(let i=0;i<first;i++) cells+='<span class="dp-void"></span>';
+  const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  const maxMs=dpMaxMs(t,Y), minOk=Math.max(mn!=null?mn:-Infinity, Date.UTC(Y,0,1)), first=minOk<=maxMs?minOk:null;
+  const motivo=(ms)=> (t==='jd' && ms>maxMs) ? 'el evento dura 4 semanas y tiene que terminar este año' : (t==='tct' ? 'el Todos contra todos solo puede hacerse desde el día de la jornada que toca organizar' : 'deben pasar 60 días desde la jornada anterior de esta liga');
+  const mes=fmt(Date.UTC(Y,m,1),{month:'long'}), firstDow=(new Date(Date.UTC(Y,m,1)).getUTCDay()+6)%7, n=new Date(Date.UTC(Y,m+1,0)).getUTCDate();
+  let cells=''; for(let i=0;i<firstDow;i++) cells+='<span class="dp-void"></span>';
   for(let k=1;k<=n;k++){ const iso=`${Y}-${String(m+1).padStart(2,'0')}-${String(k).padStart(2,'0')}`, ms=Date.UTC(Y,m,k), wd=new Date(ms).getUTCDay();
-    const off=(mn!=null && ms<mn) || (t==='jd' && ms>wkMaxStartMs(Y)), ev=evs[iso];
-    cells+=`<button type="button" class="dp-d${wd===0||wd===6?' we':''}${d.date===iso?' sel':''}${ev?' ev':''}" ${off?'disabled':''} title="${esc(off?((t==='jd' && ms>wkMaxStartMs(Y))?'El evento dura 4 semanas y debe terminar este año':(t==='tct'?'Solo a partir del día de la jornada que toca organizar':'Deben pasar 60 días desde la jornada anterior')):(ev?ev.join(' · '):''))}" onclick="dpPick('${t}','${iso}')">${k}</button>`; }
-  const elegido = d.date && +d.date.slice(0,4)===Y ? `<b>${fmt(dpUTC(d.date),{weekday:'long',day:'numeric',month:'long'})}</b>` : 'Elige un día';
-  return `<div class="dp"><div class="dp-top"><button type="button" class="dp-nav" ${m<=0?'disabled':''} onclick="dpNav('${t}',-1)" aria-label="Mes anterior">‹</button>
-    <div class="dp-mes">${mes.charAt(0).toUpperCase()+mes.slice(1)}<small>${Y}</small></div>
-    <button type="button" class="dp-nav" ${m>=11?'disabled':''} onclick="dpNav('${t}',1)" aria-label="Mes siguiente">›</button></div>
-    <div class="dp-wk">${['L','M','X','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="dp-grid">${cells}</div>
-    <div class="dp-foot"><span class="dp-sel">${elegido}</span>${mn!=null?`<button type="button" class="btn small" onclick="dpFirst('${t}')">${t==='tct'?'Día de la próxima jornada':'Primer día libre'}</button>`:''}${d.date?`<button type="button" class="btn small" onclick="dpClear('${t}')">Borrar</button>`:''}
-    <div class="dp-leg"><span><i></i>Ya hay evento</span>${mn!=null?(t==='tct'?'<span>Tachado: el Todos contra todos va desde el día de la próxima jornada</span>':'<span>Tachado: faltan 60 días desde la jornada anterior</span>'):''}</div></div></div>`; }
+    const off=(mn!=null && ms<mn) || ms>maxMs, ev=evs[iso], sel=d.date===iso;
+    const lbl=fmt(ms,{weekday:'long',day:'numeric',month:'long'})+(sel?'. Elegido':'')+(off?'. No disponible: '+motivo(ms):'')+(ev?'. Ya hay evento: '+ev.join(', '):'');
+    cells+=`<button type="button" class="dp-d${wd===0||wd===6?' we':''}${sel?' sel':''}${ev?' ev':''}" ${off?'disabled':''} aria-pressed="${sel?'true':'false'}" aria-label="${esc(lbl)}" title="${esc(off?cap(motivo(ms)):(ev?ev.join(' · '):''))}" onclick="dpPick('${t}','${iso}')">${k}</button>`; }
+  const meses=[...Array(12).keys()].map(mi=>{ const s=Date.UTC(Y,mi,1), e=Date.UTC(Y,mi+1,0), ok=first!=null && e>=first && s<=maxMs;
+    return `<option value="${mi}" ${mi===m?'selected':''}>${cap(fmt(s,{month:'long'}))}${ok?'':' · sin días libres'}</option>`; }).join('');
+  // aviso siempre visible (antes solo salía al pasar el ratón por un día tachado)
+  const aviso = first==null
+    ? `<div class="dp-avail none" role="status">⛔ <span>No queda ninguna fecha disponible en ${Y} para esta liga.</span></div>`
+    : `<div class="dp-avail" role="status">📅 <span>${mn!=null?`Primer día disponible: <b>${fmt(first,{weekday:'long',day:'numeric',month:'long'})}</b>. Antes no se puede porque ${motivo(0)}.`:`Puedes elegir cualquier día hasta el <b>${fmt(maxMs,{day:'numeric',month:'long'})}</b>${t==='jd'?' (el evento dura 4 semanas y tiene que terminar este año)':''}.`}</span></div>`;
+  // atajos: fecha concreta en un toque
+  let chips=''; if(first!=null){ [0,7,14,28].forEach(off=>{ const ms=first+off*864e5; if(ms>maxMs) return; const iso=new Date(ms).toISOString().slice(0,10);
+    const nombre= off===0 ? (t==='tct'?'Día de la próxima jornada':'Primer día libre') : '+'+(off/7)+(off===7?' semana':' semanas');
+    chips+=`<button type="button" class="dp-chip${d.date===iso?' on':''}" aria-pressed="${d.date===iso?'true':'false'}" onclick="dpGo('${t}','${iso}')">${nombre}<small>${fmt(ms,{weekday:'short',day:'numeric',month:'short'})}</small></button>`; }); }
+  const elegido = d.date && +d.date.slice(0,4)===Y ? `✓ Fecha elegida: <b>${fmt(dpUTC(d.date),{weekday:'long',day:'numeric',month:'long'})}</b>` : 'Todavía no elegiste fecha';
+  return `<div class="dp" role="group" aria-label="Calendario para elegir la fecha">
+    <p class="dp-help">${t==='tct'?'Toca el día en que quieres hacer el especial.':'Toca el día en que empieza el evento.'}</p>${aviso}
+    ${chips?`<div class="dp-chips" aria-label="Atajos de fecha">${chips}</div>`:''}
+    <div class="dp-top"><button type="button" class="dp-nav dp-navt" ${m<=0?'disabled':''} onclick="dpNav('${t}',-1)" aria-label="Mes anterior">‹ Anterior</button>
+      <div class="dp-mes"><select class="dp-msel" aria-label="Elegir mes" onchange="dpMonth('${t}',+this.value)">${meses}</select><small>${Y}</small></div>
+      <button type="button" class="dp-nav dp-navt" ${m>=11?'disabled':''} onclick="dpNav('${t}',1)" aria-label="Mes siguiente">Siguiente ›</button></div>
+    <div class="dp-wk" aria-hidden="true">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(x=>`<span>${x}</span>`).join('')}</div><div class="dp-grid">${cells}</div>
+    <div class="dp-foot"><span class="dp-sel" aria-live="polite">${elegido}</span>${d.date?`<button type="button" class="btn small" onclick="dpClear('${t}')">Borrar fecha</button>`:''}
+    <div class="dp-leg2"><span><i class="sw sel"></i>Elegido</span><span><i class="sw ev"></i>Ya hay evento ese día (se puede elegir igual)</span><span><i class="sw off"></i>No disponible (el motivo está en el aviso de arriba)</span></div></div></div>`; }
 
 
 /* === selector de batallas (v2): todo se actualiza en el sitio, sin recargar la pantalla === */
@@ -10813,6 +10867,7 @@ jPlay=function(){ const d=jDraft(), E=jData(), c=state.company, H=ESC_HOSTS[d.ho
   if(E.act){ toast('Ya hay un evento en curso. Termínalo antes de organizar otro.'); return; }
   const prev=E.list.filter(j=>j.key===d.key && j.year===E.year);
   if(prev.length>=6){ toast('Esa liga ya hizo sus 6 jornadas este año.'); return; }
+  if(E.list.filter(j=>j.year===E.year).length>=8){ toast('Ya hiciste el máximo de 8 eventos este año entre todas las ligas.'); return; }
   if(!d.card.length){ toast('Agrega al menos una batalla.'); return; }
   if(d.card.length>jMax()){ toast(jLleno()); return; }
   if(d.card.flat().some(id=>nrm(fname(id))===nrm(H[0].replace(/ \(.*\)$/,'')))){ toast(`${H[0]} está en el cartel: no puede ser host y escritor a la vez.`); return; }
@@ -11971,7 +12026,7 @@ var TW_LUCKX={es:{mate:["Se me va un rival menos a {prev}, pero un amigo tambié
 <script>
 /* === pasar de temporada cuando no quedan fechas (evita el soft lock) === */
 function tmpSinFechas(key){ const E=jData(), prev=E.list.filter(j=>j.key===key && j.year===E.year), last=prev[prev.length-1];
-  return prev.length>=6 || (!!last && dpUTC(last.date)+60*864e5 > wkMaxStartMs(E.year)); }
+  return prev.length>=6 || E.list.filter(j=>j.year===E.year).length>=8 || (!!last && dpUTC(last.date)+60*864e5 > wkMaxStartMs(E.year)); }
 function tmpLibres(){ return LEAGUES.filter(l=>(!l.mx||mxOpen()) && !tmpSinFechas(l.key)); }
 function tmpPasar(forzar){ const E=jData(), libres=tmpLibres();
   if(!forzar && !E.act && libres.length){ appConfirm('Pasar de temporada', `Todavía quedan fechas en: ${libres.map(l=>l.name).join(', ')}. ¿Pasar igual a ${E.year+1}?`, 'Pasar igual', ()=>tmpPasar(true)); return; }
@@ -12064,12 +12119,15 @@ if(state.company) render();
    · Ligas distintas: sin espera entre ellas, pero no pueden empezar el mismo día.
    · Las jornadas se juegan en el orden del calendario (la siguiente fecha, sea de la liga que sea).
 ====================================================================== */
-const PL_GAP=60, PL_N=6, PL_DAY=864e5;
+const PL_GAP=60, PL_N=6, PL_DAY=864e5, PL_YEAR=8;   // 6 por liga · 8 eventos al año entre todas las ligas
 function plKeys(){ return LEAGUES.filter(l=>!l.mx||mxOpen()).map(l=>l.key); }
 function plData(){ const E=jData(); if(!E.plan||E.plan.year!==E.year) E.plan={year:E.year, d:{}}; return E.plan; }
 function plPend(key){ const p=plData(); return p.d[key]||[]; }
-function plUsed(key){ const E=jData(); return E.list.filter(j=>j.key===key&&j.year===E.year).length+((E.act&&E.act.key===key)?1:0); }
-function plNeed(key){ return Math.max(0,PL_N-plUsed(key)); }
+function plUsed(key){ const E=jData(); return E.list.filter(j=>j.key===key&&j.year===E.year).length+((E.act&&E.act.key===key&&E.act.w<3)?1:0); }   // el evento en curso cuenta hasta que se juega la batalla (después ya está en la lista)
+function plUsedAll(){ const E=jData(); return E.list.filter(j=>j.year===E.year).length+((E.act&&E.act.w<3)?1:0); }
+function plOthers(key){ return plKeys().reduce((t,k)=>t+(k===key?0:plPend(k).length),0); }
+function plNeed(key){ return Math.max(0,Math.min(PL_N-plUsed(key), PL_YEAR-plUsedAll()-plOthers(key))); }   // límite por liga y límite del año entre todas
+function plAutoShare(keys){ let budget=Math.max(0,PL_YEAR-plUsedAll()), left=keys.length; const r={}; keys.forEach(k=>{ const x=Math.max(0,Math.min(PL_N-plUsed(k),Math.ceil(budget/Math.max(1,left)))); r[k]=x; budget-=x; left--; }); return r; }   // reparte los eventos que quedan entre las ligas
 function plFloor(){ const E=jData(); let m=-Infinity;
   E.list.forEach(j=>{ if(j.year===E.year && j.date) m=Math.max(m,dpUTC(j.date)); });
   if(E.act && E.act.battleDate) m=Math.max(m,dpUTC(E.act.battleDate));
@@ -12116,15 +12174,16 @@ function plToggleOpen(){ const u=plUI(); u.open=!u.open; plRender(); }
 function plClick(iso){ const u=plUI(), key=u.key, p=plData(), arr=p.d[key]||(p.d[key]=[]);
   if(arr.includes(iso)){ arr.splice(arr.indexOf(iso),1); save(); plRender(); return; }
   const need=plNeed(key);
-  if(arr.length>=need){ toast(need? `${ldef(key).name} ya tiene sus ${need} fechas. Quita una (tócala) o elige otra liga.` : `${ldef(key).name} ya hizo sus ${PL_N} jornadas este año.`); return; }
+  if(arr.length>=need){ const lim=PL_N-plUsed(key); toast(lim<=0 ? `${ldef(key).name} ya hizo sus ${PL_N} jornadas este año.` : (need<lim ? `Ya tienes el máximo de ${PL_YEAR} eventos este año entre todas las ligas. Quita una fecha de otra liga (tócala) para poner esta.` : `${ldef(key).name} ya tiene sus ${need} fechas. Quita una (tócala) o elige otra liga.`)); return; }
   const err=plOk(key,iso); if(err){ toast(err); return; }
   arr.push(iso); arr.sort(); save();
   if(arr.length>=need){ const nx=plKeys().find(k=>!plDone(k)); if(nx) u.key=nx; }
   plRender(); }
 function plClear(){ const p=plData(); plKeys().forEach(k=>p.d[k]=[]); p.ok=false; save(); plRender(); }
 function plAuto(){ const E=jData(), Y=E.year, p=plData(), keys=plKeys(); keys.forEach(k=>p.d[k]=[]);
+  const share=plAutoShare(keys);
   const fresh=plFloor()===-Infinity, lo=Math.max(Date.UTC(Y,0,1), plFloor()+PL_DAY), hi=wkMaxStartMs(Y); let miss=[];
-  keys.forEach((k,i)=>{ const n=plNeed(k); if(!n) return; const arr=p.d[k]=[];
+  keys.forEach((k,i)=>{ const n=share[k]||0; if(!n) return; const arr=p.d[k]=[];
     let first=lo+((fresh?3:0)+i*7)*PL_DAY;   // cada liga arranca en su primer día válido (respetando los 60 días de lo ya jugado)
     while(first<=hi){ const dt=new Date(first); if(!plOk(k,plIso(Y,dt.getUTCMonth(),dt.getUTCDate()))) break; first+=PL_DAY; }
     const span=Math.max(0,Math.floor((hi-first)/PL_DAY)-4);
@@ -12142,7 +12201,7 @@ function plPanel(){ const E=jData(), Y=E.year, u=plUI(), keys=plKeys(), done=plC
   if(!open) return `<div class="step pl-wrap" style="margin:12px 0"><div class="step-head"><span class="step-num">📅</span><h3>Calendario de la temporada ${Y}</h3><span class="top-spacer"></span><button class="btn small" onclick="plToggleOpen()">Ver / editar fechas</button></div>${nextBox||'<p class="step-note">No quedan jornadas por planificar este año.</p>'}</div>`;
   if(u.m==null){ const f=plNext(); u.m = f ? +f.iso.slice(5,7)-1 : (plFloor()>-Infinity ? new Date(plFloor()).getUTCMonth() : 0); }
   const key=u.key, m=u.m;
-  const tabs=keys.map(k=>{ const n=plPend(k).length, need=plNeed(k); return `<button class="cal-tool ${k===key?'sel':''}" onclick="plTab('${k}')" aria-pressed="${k===key}">${leagueDot(k)}${esc(ldef(k).short)}<span class="cnt ${plDone(k)?'full':''}">${PL_N-need+n}/${PL_N}</span></button>`; }).join('');
+  const tabs=keys.map(k=>{ const n=plPend(k).length, need=plNeed(k); return `<button class="cal-tool ${k===key?'sel':''}" onclick="plTab('${k}')" aria-pressed="${k===key}">${leagueDot(k)}${esc(ldef(k).short)}<span class="cnt ${plDone(k)?'full':''}">${plUsed(k)+n}/${PL_N}</span></button>`; }).join('');
   const holder={}; keys.forEach(k=>plPend(k).forEach(iso=>holder[iso]=k));
   const played={}; E.list.filter(j=>j.year===Y&&j.date).forEach(j=>{ played[wkAdd(j.date,-14)]=j.key; });
   const first=(new Date(Date.UTC(Y,m,1)).getUTCDay()+6)%7, n=new Date(Date.UTC(Y,m+1,0)).getUTCDate(), floor=plFloor(), max=wkMaxStartMs(Y);
@@ -12153,9 +12212,9 @@ function plPanel(){ const E=jData(), Y=E.year, u=plUI(), keys=plKeys(), done=plC
   const mes=new Date(Date.UTC(Y,m,1)).toLocaleDateString('es-ES',{month:'long',timeZone:'UTC'});
   const all=[]; keys.forEach(k=>plPend(k).forEach((iso,i)=>all.push({key:k,iso,j:plUsed(k)+i+1}))); all.sort((a,b)=>a.iso<b.iso?-1:(a.iso>b.iso?1:0));
   const rows=all.map((e,i)=>{ const gap=i?Math.round((dpUTC(e.iso)-dpUTC(all[i-1].iso))/PL_DAY):null; return `<div class="pl-row"><span class="nd">${esc(plFmt(e.iso))}</span>${leagueDot(e.key)}<span>${esc(ldef(e.key).name)} · J${e.j}</span><small>${gap==null?'':'+'+gap+' d'}</small></div>`; }).join('');
-  const short=keys.filter(k=>plPend(k).length<plNeed(k)); const msg = done ? '✅ Calendario completo.'+(short.length?` ${short.map(k=>esc(ldef(k).short)).join(', ')} tiene menos de ${PL_N} jornadas este año.`:'')+' Puedes cambiar las fechas que aún no se jugaron.' : `Elige las fechas de cada liga: hasta ${PL_N} por año, pero no es obligatorio llegar a ${PL_N}. Toca un día para ponerla y vuelve a tocarla para quitarla.`;
+  const short=keys.filter(k=>plPend(k).length<plNeed(k)); const msg = done ? '✅ Calendario completo.'+(short.length?` ${short.map(k=>esc(ldef(k).short)).join(', ')} tiene menos de ${PL_N} jornadas este año.`:'')+' Puedes cambiar las fechas que aún no se jugaron.' : `Elige las fechas de cada liga: hasta ${PL_N} por liga y máximo ${PL_YEAR} eventos al año entre todas, pero no es obligatorio llegar al máximo. Toca un día para ponerla y vuelve a tocarla para quitarla.`;
   return `<div class="step pl-wrap" style="margin:12px 0;${done?'':'border:2px solid var(--gold)'}"><div class="step-head"><span class="step-num">📅</span><h3>Calendario de la temporada ${Y}</h3>${done?`<span class="top-spacer"></span><button class="btn small" onclick="plToggleOpen()">Cerrar</button>`:''}</div>
-    <p class="step-note" style="margin-bottom:8px">${msg}<br>Misma liga: mínimo 2 meses (60 días) entre jornadas. Entre ligas distintas no hay espera, solo no pueden empezar el mismo día. Las jornadas se juegan en orden de calendario.</p>
+    <p class="step-note" style="margin-bottom:8px">${msg}<br><b>Eventos de este año: ${plUsedAll()+all.length}/${PL_YEAR}</b><br>Misma liga: mínimo 2 meses (60 días) entre jornadas. Entre ligas distintas no hay espera, solo no pueden empezar el mismo día. Las jornadas se juegan en orden de calendario.</p>
     <div class="cal-tools">${tabs}<span class="top-spacer"></span><button class="btn small primary" onclick="plAuto()" title="Reparte todas las fechas automáticamente">⚡ Automático</button><button class="btn small danger" onclick="plClear()">Vaciar</button></div>
     <div class="dp"><div class="dp-top"><button type="button" class="dp-nav" ${m<=0?'disabled':''} onclick="plMonth(-1)" aria-label="Mes anterior">‹</button><div class="dp-mes">${esc(mes.charAt(0).toUpperCase()+mes.slice(1))}<small>${Y}</small></div><button type="button" class="dp-nav" ${m>=11?'disabled':''} onclick="plMonth(1)" aria-label="Mes siguiente">›</button></div>
     <div class="dp-wk">${['L','M','X','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="dp-grid">${cells}</div></div>
@@ -12178,21 +12237,21 @@ function plBanner(){ return `<div class="pl-amber">📅 <b>Primero elige las fec
 { const dp0=dpHtml; dpHtml=function(t,d,E){ if(t!=='jd') return dp0.apply(this,arguments);
     const arr=plPend(d.key); if(!arr.length) return dp0.apply(this,arguments);
     const nx=plNext(), mine=arr[0], wait=nx&&nx.key!==d.key;
-    return `<div class="pl-fixed"><div>📅 <b>${esc(plFmtLong(mine))}</b></div><small class="step-note">Jornada ${plUsed(d.key)+1}/${PL_N} · fecha fijada en el calendario de la temporada.</small>${wait?`<div class="pl-amber" style="margin:4px 0">⏳ Aún no toca: antes va <b>${esc(ldef(nx.key).name)}</b> (J${nx.j}, ${esc(plFmt(nx.iso))}).</div>`:''}<div><button type="button" class="btn small" onclick="goto('dashboard')">Cambiar fechas</button></div></div>`; }; }
+    return `<div class="pl-fixed"><div>📅 <b>${esc(plFmtLong(mine))}</b></div><small class="step-note">Jornada ${plUsed(d.key)+1}/${PL_N} · fecha fijada en el calendario de la temporada.</small><div><button type="button" class="btn small" onclick="goto('dashboard')">Cambiar fechas</button></div></div>`; }; }
 // aviso amarillo de cada liga
 { const je=jEspera; jEspera=function(key){ const E=jData();
     if(!plKeys().includes(key)) return je.apply(this,arguments);
     const arr=plPend(key), nx=plNext();
     if(!arr.length) return (plData().ok || plDone(key)) ? je.apply(this,arguments) : `<div class="pl-amber">📅 <b>Elige las fechas de ${esc(ldef(key).name)}</b> en el calendario de la temporada (Inicio).</div>`;
     const turno = nx && nx.key===key;
-    return `<div class="pl-amber">${turno?'▶':'⏳'} <b>Próxima: J${plUsed(key)+1} · ${esc(plFmt(arr[0]))}</b>${turno?'':`<br>Antes va ${esc(ldef(nx.key).name)} (J${nx.j}, ${esc(plFmt(nx.iso))}).`}</div>`; }; }
+    return `<div class="pl-amber">${turno?`▶ <b>Te toca: J${plUsed(key)+1} · ${esc(plFmt(arr[0]))}</b>`:`⏳ <b>Aún no es su turno</b> · su J${plUsed(key)+1} es el ${esc(plFmt(arr[0]))}<br>Antes toca ${esc(ldef(nx.key).name)} (J${nx.j}, ${esc(plFmt(nx.iso))})`}</div>`; }; }
 // una liga se queda sin fechas cuando ya no le quedan jornadas planeadas
 { const ts=tmpSinFechas; tmpSinFechas=function(key){ if(!plKeys().includes(key)) return ts.apply(this,arguments); return (plData().ok || plDone(key)) && !plPend(key).length; }; }
 // jugar: en orden de calendario, y la fecha planeada se consume al empezar el evento
 { const jp=jPlay; jPlay=function(){ const E=jData(), d=jDraft();
     if(!E.act){
       if(!plComplete()){ toast('Primero elige las fechas de la temporada (Inicio → Calendario de la temporada).'); return; }
-      if(!plPend(d.key).length && plKeys().includes(d.key)){ toast(plNeed(d.key)? `${ldef(d.key).name} no tiene más fechas en el calendario. Añade una en Inicio → Calendario de la temporada.` : `${ldef(d.key).name} ya hizo sus ${PL_N} jornadas este año.`); return; }
+      if(!plPend(d.key).length && plKeys().includes(d.key)){ toast(plNeed(d.key)? `${ldef(d.key).name} no tiene más fechas en el calendario. Añade una en Inicio → Calendario de la temporada.` : (PL_N-plUsed(d.key)>0 ? `Ya hiciste el máximo de ${PL_YEAR} eventos este año entre todas las ligas.` : `${ldef(d.key).name} ya hizo sus ${PL_N} jornadas este año.`)); return; }
       const nx=plNext();
       if(nx){
         if(nx.key!==d.key){ toast(`Ahora toca ${ldef(nx.key).name} · J${nx.j} (${plFmt(nx.iso)}). Las jornadas se juegan en orden de calendario.`); return; }
@@ -12317,6 +12376,341 @@ if(state.company) render();
       x+='</div></div>';
       const i=h.lastIndexOf('</div>'); return i>=0 ? h.slice(0,i)+x+h.slice(i) : h+x;
     }catch(e){ console.error(e); return h; } }; }
+
+/* === stats actualizadas (escritores_nivel_fama_hype.txt): nivel, fama y hype iniciales · solo afecta a partidas nuevas === */
+{ const S7={"Chili Parker":[90,81,83],"Stuart":[88,84,84],"Alkoy":[81,80,79],"Yun":[81,76,79],"Giro":[81,76,79],"Cill":[81,74,76],"Gustavo Ramos":[80,73,75],"Papo":[75,84,80],"Underdann":[79,79,72],"Brillante":[79,78,79],"Mecha":[78,80,78],"Sony":[78,83,81],"Markitos":[78,75,73],"Divine":[78,71,73],"Kotalbangaz":[78,71,80],"Dtoke":[77,82,74],"Big Soul":[77,77,70],"Compás":[77,74,72],"Nico RPZ":[77,72,73],"Acru":[76,83,82],"Wolf":[76,74,68],"Jubriga":[76,70,70],"Kodigo":[75,77,70],"Humo Aliens":[75,71,68],"Tempt":[75,70,70],"Nacho":[74,79,78],"Klan":[74,79,73],"Zaina":[75,77,76],"Arceniko":[74,73,72],"Pantera":[74,72,74],"Caleb Santos":[74,63,69],"Larrix":[73,79,77],"T&K":[73,74,58],"Musher":[73,75,69],"Library":[71,62,70],"Vardo":[71,62,70],"Jaff":[72,73,74],"La Joaqui":[72,80,77],"Tortu":[72,70,61],"Maxim":[72,68,70],"Dani":[71,79,70],"Ecko":[71,79,73],"Ovi Sin Miedo":[71,69,69],"Laucha":[73,48,62],"Barba Roja":[70,75,71],"Polak":[72,47,60],"Pichi":[70,48,56],"Zala":[70,42,41],"Too Yugan":[69,78,79],"Rusty":[69,73,71],"Low":[71,68,72],"El Diego":[69,68,70],"Nivi":[70,56,59],"Rew":[71,49,52],"As One":[70,48,52],"Alkimia":[69,43,34],"Replik":[69,84,71],"Coqeein":[68,79,71],"HDR":[69,76,71],"Dass":[69,61,70],"Oldz":[69,42,45],"Catro":[68,48,55],"Wade Will":[68,48,49],"Attei":[68,41,41],"L.Soto":[70,39,49],"Koda":[67,41,63],"Odalarte":[67,58,51],"Flecha":[68,40,54],"Rife":[67,40,69],"Wolty":[65,73,71],"El Niño":[64,61,64],"Franchute":[64,51,47],"Zacro":[64,40,30],"K1":[64,42,40],"Aixa":[64,51,40],"Cóndor":[66,46,48],"Iann Cavs":[63,36,28],"Allflex":[63,35,51],"ZK":[62,36,34],"BurbuMC":[67,43,42],"Super M":[67,45,40],"Maldito Pérez":[63,38,35],"Brunelix":[60,32,32],"Joven Buda":[58,30,40],"Zaki":[58,29,30],"Detepe":[58,28,45],"Aczino":[89,85,81],"Muelas de Gallo":[89,78,79],"Danger":[87,78,80],"Blue One":[85,78,79],"Majia":[83,74,75],"Juan Zárate":[80,75,76],"Proof":[81,75,79],"Sipowan":[80,74,74],"El Grave":[80,73,74],"Dizaster":[79,75,77],"Eptos Uno":[79,75,76],"Terro":[79,70,73],"Bizor":[78,75,73],"Dominic":[78,74,74],"Faruz Feet":[77,75,74],"Quezada":[77,75,71],"Ill Máscaras":[76,78,73],"Eric el Niño":[76,74,74],"Hadrian":[78,74,69],"Gino":[79,72,67],"Jack Adrenalina":[75,73,73],"T-Killa":[75,73,71],"Kooper Kaiser":[75,70,73],"Metrik Vader":[74,71,71],"Hekos":[74,70,70],"Santa RM":[73,81,75],"Neocc":[73,73,69],"Denter":[73,71,70],"Bull Romero":[71,71,71],"Driock":[71,66,64],"NYD":[73,64,70],"D Glocks":[71,56,54],"Garza":[70,79,73],"RC":[69,80,74],"Jony Beltrán":[69,78,72],"Tavo Morales":[69,69,68],"Doble N":[69,65,64],"Dante":[68,68,61],"Sandra":[60,70,66],"El Menor":[83,80,79],"Cevladé":[81,75,70],"Teorema":[80,80,75],"Jokker":[80,70,69],"Astropoeta":[79,62,64],"Sempiterno":[79,56,60],"Ricto":[78,68,62],"Stigma":[76,74,66],"Joqqer":[76,66,63],"NFX":[73,76,68],"Basek":[73,67,60],"Inefable":[73,52,56],"Blazzt":[72,64,58],"Claudio Bastardo":[72,46,50],"Tommy HHB":[71,50,48],"Ánimo":[70,44,48],"Niko Viento":[69,43,46],"Namir":[68,42,45],"Benjast":[67,40,44],"Michi La Mecca":[64,36,42],"Jaloner":[82,77,75],"Blon":[80,81,78],"Keyblade":[78,83,76],"Bha":[78,75,74],"Xlmen":[78,66,74],"Emesh":[77,68,72],"Piezas":[79,77,74],"Sweet Pain":[75,81,79],"Sawi Elekipo":[73,72,74],"Skone":[71,83,79],"JQ Reyes":[77,70,73],"Morbus Sonicko":[76,70,72],"Wasok":[75,71,73],"Impak":[74,69,71],"JP":[74,69,71],"Nefi":[71,75,73],"Prodemm":[86,73,75],"Akapellah":[83,80,81]};
+  Object.entries(S7).forEach(([n,[nv,fm,hy]])=>{
+    if(STAT_FIX[n]){ STAT_FIX[n][0]=nv; STAT_FIX[n][1]=fm; STAT_FIX[n][2]=hy; }
+    if(PACK3[n]){ PACK3[n][0]=nv; PACK3[n][1]=fm; PACK3[n][2]=hy; }
+    Object.values(REAL_PRESET).forEach(l=>{ const r=l.find(x=>x[0]===n); if(r){ r[1]=nv; r[2]=fm; } }); }); }
+
+/* === claridad del orden de jornadas + vuelta al Inicio al terminar un evento === */
+// 1) el cartel que armas se guarda por liga: si te vas a otra liga y vuelves, no se pierde
+{ const g1=goto; goto=function(name,params){
+    try{ if(name==='league' && params && params.key && state.company && state.ui){ const d=jDraft();
+        if(d.key!==params.key){ const st=state.ui.jdStash||(state.ui.jdStash={});
+          if(d.card && d.card.length){ const o={}; Object.keys(d).forEach(k=>{ if(k!=='key' && k!=='date' && typeof d[k]!=='function') o[k]=JSON.parse(JSON.stringify(d[k])); }); st[d.key]=o; }
+          const back=st[params.key];
+          if(back){ d.key=params.key; d.date=''; d.sel=null; d.req=undefined; d.ord=[]; d.card=[]; Object.assign(d,back); delete st[params.key]; } } } }catch(e){ console.error(e); }
+    return g1.apply(this,arguments); }; }
+// 2) ¿esta liga tiene que esperar a otra? (las jornadas se juegan en orden de calendario)
+function plEspera(key){ try{ const E=jData(); if(E.act || !plKeys().includes(key) || !plComplete() || !plPend(key).length) return null;
+    const nx=plNext(); return (nx && nx.key!==key) ? nx : null; }catch(e){ return null; } }
+function plAvisoTurno(key){ const nx=plEspera(key); if(!nx) return '';
+  const a=esc(ldef(key).name), b=esc(ldef(nx.key).name);
+  return `<div class="pl-wait" role="alert"><div class="pl-wait-h">⏳ Todavía no es el turno de ${a}</div>
+    <p>Las jornadas se juegan en <b>orden de calendario</b>, sea de la liga que sea. Antes toca <b>${b} · J${nx.j}</b> (${esc(plFmtLong(nx.iso))}).</p>
+    <p>Puedes dejar listo el cartel de ${a} y <b>se queda guardado</b>, pero solo podrás anunciarlo cuando termine esa jornada.</p>
+    <div class="pl-wait-acts"><button class="btn primary" onclick="goto('league',{key:'${nx.key}'})">Ir a armar ${b}</button><button class="btn" onclick="goto('dashboard')">Cambiar el orden en el calendario</button></div></div>`; }
+{ const rj=renderJornadas; renderJornadas=function(){ let h=rj.apply(this,arguments);
+    try{ const E=jData(); if(E.act) return h; const key=(state.view.params&&state.view.params.key)||jDraft().key, nx=plEspera(key);
+      if(nx){ h=plAvisoTurno(key)+h.replace('📣 Anunciar cartel</button>', ()=>`⏳ Antes toca ${esc(ldef(nx.key).short||ldef(nx.key).name)}</button>`); } }catch(e){ console.error(e); }
+    return h; }; }
+// 3) al pulsar "Anunciar" fuera de turno: explicación clara con salidas, en vez de un aviso que desaparece
+{ const jp=jPlay; jPlay=function(){ try{ const E=jData(), d=jDraft(); const nx=plEspera(d.key);
+      if(nx && !E.act){ const a=esc(ldef(d.key).name), b=esc(ldef(nx.key).name);
+        openModal(`<h3 class="lu-title">⏳ Todavía no es el turno de ${a}</h3>
+          <p>Las jornadas se juegan en el <b>orden del calendario</b> de la temporada, sea de la liga que sea. Antes de anunciar ${a} tiene que hacerse:</p>
+          <div class="pl-amber">▶ <b>${b} · J${nx.j}</b><br>${esc(plFmtLong(nx.iso))}</div>
+          <p class="step-note">Tu cartel de ${a} se queda guardado: cuando termines esa jornada vuelves y lo anuncias.</p>
+          <div class="modal-actions"><button class="btn primary" onclick="closeModal(); goto('league',{key:'${nx.key}'})">Ir a armar ${b}</button><button class="btn" onclick="closeModal(); goto('dashboard')">Cambiar el orden en el calendario</button><button class="btn" onclick="closeModal()">Cerrar</button></div>`);
+        return; } }catch(e){ console.error(e); }
+    return jp.apply(this,arguments); }; }
+// 4) al terminar un evento (votación MVP de la semana 4) cerrar la ventana te lleva al Inicio
+{ const f0=jActFinish; jActFinish=function(){ const E=jData(), was=!!(E.act && E.act.w===3); const r=f0.apply(this,arguments); if(was && !jData().act) window.JM_HOME=true; return r; }; }
+{ const cm=closeModal; closeModal=function(){ const r=cm.apply(this,arguments);
+    if(window.JM_HOME){ window.JM_HOME=false; try{ if(state.company && !jData().act){ goto('dashboard'); toast('✅ Evento terminado. Estás en el Inicio: elige dónde es el próximo.'); } }catch(e){ console.error(e); } }
+    return r; }; }
+
+/* === máximo 8 eventos por año entre todas las ligas (se mantiene el límite de 6 por liga) === */
+{ const rj=renderJornadas; renderJornadas=function(){ let h=rj.apply(this,arguments);
+    try{ const E=jData(); if(E.act) return h; const used=E.list.filter(j=>j.year===E.year).length;
+      if(used>=PL_YEAR){ h=`<div class="pl-wait" role="alert"><div class="pl-wait-h">🏁 Ya hiciste los ${PL_YEAR} eventos de ${E.year}</div><p>El máximo es de <b>${PL_YEAR} eventos por año</b> entre todas las ligas (y 6 por liga). Para seguir, pasa a la siguiente temporada desde el Inicio.</p><div class="pl-wait-acts"><button class="btn primary" onclick="goto('dashboard')">Ir al Inicio</button></div></div>`+h; } }catch(e){ console.error(e); }
+    return h; }; }
+
+/* ======================================================================
+   MÁS VARIEDAD DE TWEETS (parche): cartel 1v1 / 2v2, Dbate por tipo de pregunta,
+   Todos contra todos, reacciones de la gente tras la batalla, line up, campeones,
+   Internacional y Under. Solo AÑADE textos y tweets; no cambia ninguna regla del juego.
+====================================================================== */
+(function(){
+  const mas=(o,x)=>{ if(!o) return; for(const k in x) o[k]=(o[k]||[]).concat(x[k]); };
+  const fill=(t,o)=>String(t).replace(/\{(\w+)\}/g,(m,x)=>o[x]!=null?o[x]:m);
+  const usedG=new Set();
+  const pk=l=>{ const f=l.filter(x=>!usedG.has(x)); const t=(typeof twFresh==='function'?twFresh(f.length?f:l):pick(f.length?f:l)); usedG.add(t); if(usedG.size>400) usedG.clear(); return t; };
+  const realAccs=()=>shuffle(TWITTEROS.filter(t=>!t.special).map(twAcc));
+  const mk=(a,text,sent,at,sc)=>({h:a.handle,n:a.name,c:a.country||null,v:!!a.verified,img:a.img||null,text,sent,at,likes:Math.round(Math.pow(Math.random(),2)*(sc||3000))+rint(3,70),rts:rint(0,(sc||3000)/10),cm:rint(0,70)});
+  const picker=(accs,lc)=>{ const used=new Set(); return ()=>{ const pool=accs.filter(x=>!used.has(x.handle)); const loc=lc?pool.filter(x=>x.country&&lc.includes(x.country)):[]; const a=(loc.length&&Math.random()<0.75)?pick(loc):pick(pool.length?pool:accs); used.add(a.handle); return a; }; };
+
+  /* ---------- 1) Cartel de la jornada: pools generales ---------- */
+  mas(TWP_BASE,{
+    both:['{a} vs {b} y yo sin decidir a quién voy. Qué mal rato más bonito','Si {a} y {b} van en serio, esto se recuerda toda la temporada','Pocas veces se juntan dos nombres así: {a} vs {b}','{a} vs {b}: palomitas, silla y móvil en silencio 🍿','El cruce que nadie sabía que necesitaba: {a} contra {b}'],
+    hateBoth:['{a} vs {b} es mi momento de ir al baño','No me llama ni {a} ni {b}, pero ahí estaré por si acaso','{a} vs {b}… la más prescindible del cartel, y lo digo con cariño','Me da pereza hasta hacer el hilo de {a} vs {b}'],
+    vs:['Si {a} no gana a {b}, me callo una semana. Anótenlo','{a} llega mejor que {b}. Es lo que veo, sin más','El estilo de {a} le viene fatal a {b}. Ojo a esto','{b} tiene el nombre, pero {a} tiene el momento','Mi apuesta es {a} sobre {b}, aunque sea sufriendo'],
+    fav:['Hoy el que me importa es {a} frente a {b}. Lo demás es relleno','{a} contra {b}: ya tengo el tuit de celebración escrito 📝','Cualquier batalla con {a} es parada obligatoria, y más contra {b}','Voy a gritar con {a} contra {b}, aviso a los vecinos'],
+    rival:['{a} vs {b} no es una batalla, es un ajuste de cuentas','Esos dos no se tragan. {a} contra {b} va a ser personal','En el cruce {a} vs {b} cada rima va a llevar nombre y apellido','{a} y {b} llevan meses mirándose de reojo. Por fin cara a cara'],
+    gen:['{a} vs {b} me deja con mil dudas, y eso es bueno','De {a} vs {b} saldrá un clip que veremos todo el año','Nadie sabe qué va a pasar en {a} vs {b}. Eso es una batalla','Apunto {a} vs {b} como la que se comenta en el grupo mañana']
+  });
+  mas(TW_HATEGEN,{
+    es:['{liga} anuncia {a} vs {b} y yo me pregunto quién lo aprobó','Otra jornada de {liga}, otra {a} vs {b} que no pedía nadie','{a} vs {b}… el relleno de toda la vida'],
+    la:['{liga} anuncia {a} vs {b} y yo me pregunto quién lo aprobó','Otra jornada de {liga}, otra {a} vs {b} que nadie pidió','{a} vs {b}… el relleno de toda la vida']
+  });
+
+  /* ---------- 2) Line up (revelación de la liga) ---------- */
+  ['es','la'].forEach(d=>{ if(!TWG||!TWG[d]) return;
+    mas(TWG[d],{
+      rep:['{n} otra vez en {liga}: {k} años seguidos. Que dejen sitio','{k} temporadas de {n} en {liga}. Esto parece un contrato vitalicio','Ya hasta me sé los chistes de {n} en {liga}, y van {k} años'],
+      same:['{liga} cambia el cartel lo justo para que parezca otro. Spoiler: {c} repiten','Si repiten {c} del año pasado, ¿para qué hacemos tendencia?','El line up de {liga} huele a reedición'],
+      nuevo:['{n} entra en {liga} y la gente ya tiene teorías 👀','Aire fresco en {liga}: llega {n}','Con {n} en el line up por fin hay algo que no vi venir','Si {n} está a la altura, {liga} gana un candidato más'],
+      top:['Este line up de {liga} se merece una temporada entera de análisis','Línea de salida de campeonato: {liga} no va de farol','{liga} junta un cartel que da miedo. Qué nivel'],
+      low:['Cartel de {liga} con más incógnitas que certezas','A {liga} le falta nombre gordo, que alguien lo diga','Line up de {liga}: cumple, pero no emociona'],
+      meh:['Me intriga {n} en {liga}. Ni favorito ni descartado','{n} en {liga}, a ver si hay sorpresa','Con {n} no pongo la mano en el fuego, pero tampoco lo descarto'],
+      bomb:['{n} en {liga} cambia el panorama completo','Cuando salió el nombre de {n} se me cayó el móvil','{n} en el line up de {liga}: ya hay favorito del hype']
+    }); });
+
+  /* ---------- 3) Todos contra todos ---------- */
+  mas(TCT_TXT,{
+    fan:['{a} en el Todos contra todos es mi razón para no dormir esa noche','Que nadie toque a {a} en este especial, que me da algo','Cada vez que sale {a} subo el volumen. Hoy más'],
+    hate:['{a} entre tantos y yo sigo sin ver por qué','Si {a} pasa de la primera mitad de la tabla me como el móvil','Que {a} esté en el cartel me dice lo que necesito saber del evento'],
+    rival:['{a} y {b} en el mismo Todos contra todos: se van a cruzar sí o sí 🍿','Aquí {a} y {b} no tienen escapatoria. Les toca verse','Que alguien monte un duelo aparte entre {a} y {b}'],
+    pred:['Mi quiniela del Todos contra todos: {a} arriba. Lo dejo aquí 📌','Cuando acabe la noche, {a} estará en lo más alto. Fecha y hora','Si miro la tabla de abajo hacia arriba, {a} no estará en la cola'],
+    dark:['Ojito con {a}: no ha hecho ruido y eso asusta','{a} sin presión es el rival más incómodo del Todos contra todos','El nombre que nadie menciona y que puede ganar todo: {a}'],
+    gen:['Un Todos contra todos es el único formato donde no hay excusas','Cada round vale oro y cada puntuación se comenta. Ya estoy temblando','El Todos contra todos me gusta porque aquí no hay cartel fácil','Ya tengo la libreta con las puntuaciones preparada 📒','Esto es un maratón: aguanta el que no falla ningún round'],
+    hg:['Todos contra todos y la mitad de los rounds ni los recordamos al día siguiente','Un evento más para meter a todos y no arriesgar nada','Mucho formato bonito y poca batalla de verdad'],
+    me:['Me toca demostrar en cada round. Sin guion, sin excusas','Cada puntuación es una respuesta. Vamos paso a paso 🎯','Hoy no vengo a competir, vengo a dejar huella','Si salgo último, lo cuento. Si gano, también'],
+    top:['{a} con {s}: se acabó la conversación','{s} para {a} y que se hagan a un lado los demás','{a} se mete en la pelea con {s}. Qué manera de entrar'],
+    mid:['{a} con {s}: ni para presumir ni para esconderse','Ronda correcta de {a}. {s} y a esperar','{s} para {a}. Se queda en tierra de nadie'],
+    low:['{a} con {s}… ya lo contaremos en la tabla final','Ronda para olvidar: {s} para {a}','{s} es poco para lo que esperábamos de {a}'],
+    fanTop:['¡¡{s} para {a}!! Me levanto del sofá 🙌','Mi {a} sacó {s} y yo sin voz','{s} para {a}. Lo sabía, lo sabía, lo sabía'],
+    fanMid:['{s} no es lo que esperaba de {a}, pero sigo ahí','{a} con {s}: aún hay tabla por delante'],
+    fanLow:['{a} no está teniendo su noche, pero yo sigo creyendo','Un mal round no borra todo lo de {a}','{s} para {a} duele, pero es solo un round'],
+    hateTop:['{s} para {a}: el jurado tiene un día generoso','No me lo creo: {a} con {s}','{a} con {s} y yo con la ceja arriba'],
+    hateLow:['{s} para {a}. Hoy toca disfrutar un poco','Se lo dije a mi grupo: {a} con {s}. Justicia poética','{a} con {s} y el chat de mis amigos en llamas 😂'],
+    last:['{l} cierra la tabla. Hay noches que no son las tuyas','Último puesto para {l}. Respeto igualmente por aguantar','{l} al final de la tabla: duro, pero así es este formato'],
+    champ:['{w} gana el Todos contra todos con {s}. Se acabó la discusión','Nadie le sostuvo el ritmo a {w}. Campeón absoluto 🏆','{w} se lleva la edición {y} y la tabla le da la razón','Lo de {w} esta noche fue regularidad y nivel. Ganador justo'],
+    champFan:['¡¡{w} CAMPEÓN!! Se lo merece más que nadie 😭','Hoy lloro de alegría por {w} 🏆','Mi chico {w} lo hizo. Qué noche'],
+    champHate:['Enhorabuena a {w}. Con la tabla en la mano, no hay queja','{w} campeón. Ahora a pensar en el próximo','Aplauso para {w}, aunque no era mi apuesta'],
+    sorp:['¿Quién tenía a {w} en su quiniela? Nadie 😱','{w} gana y todos los pronósticos a la basura','El Todos contra todos nos regala un campeón que nadie vio venir: {w}']
+  });
+
+  /* ---------- 4) Reacciones de la gente tras la batalla ---------- */
+  mas(JR_TXT,{
+    win:['{w} gana {s}. Para mí fue la mejor batalla del cartel','{w} se lo merecía. {s} y a seguir con la jornada','{s}: {w} conectó con el público desde el primer round','Esa victoria de {w} sobre {l} se va a comentar toda la semana'],
+    lose:['Perdió {l}, pero salió dando la cara. Me quedo con eso','{s} es duro para {l}, pero el nivel estuvo altísimo','A {l} le faltó un round para dar la vuelta, pero qué batalla'],
+    hate:['{l} cae ante {w}. Los karmas existen','{s} para {w}. {l}, a revisar el cuaderno','Hoy {l} se llevó un baño. Y yo tan feliz'],
+    body:['{s} y el público de pie: {w} fue un tsunami','Nadie dijo que fuera a ser un body así. {w} le pasó por encima a {l}','{w} dejó un body histórico. {l} necesitará unas semanas','Un {s} tan limpio da miedo: {w} arrasó'],
+    close:['La batalla {w} vs {l} se decidió en un suspiro: {s}','{s} y cualquiera de los dos pudo ganar. Qué nivel','Entre {w} y {l} no cabía un papel. {s} apretadísimo'],
+    dis:['Yo me quedé con {l}, pero entiendo el {s}','El resultado fue {s}, pero en mi cabeza ganó {l}','No cambio mi voto: {l} fue mejor. {s} o no'],
+    subj:['Que cada uno vote lo que vio. Yo voté {w}','Para ser sincero, {w} y {l} estuvieron a un nivel parecido. {s}','Esa batalla se vota con el corazón: {w} esta vez'],
+    off:['Qué jornada de {liga}. Me falta aire','Las batallas de hoy me sirvieron de motivación para escribir','Gran trabajo de {h} al micro, todo fluido','Qué ganas de ver el resumen de la jornada de {liga}','Si me preguntan, esta es de las mejores jornadas del año'],
+    gen:['{w} vs {l}, {s}. Y yo todavía procesando','Ni pestañeé en {w} vs {l}. {s}','{w} contra {l} terminó {s}. Tengo mucho que decir'],
+    hi:['{v} visitas y se nota que {liga} está en su mejor momento','Con {v} visitas la jornada de {liga} entra en los libros','{v} visitas y subiendo: la gente no se pierde {liga}','Récord de la semana: {v} visitas en {liga} 🚀'],
+    lo:['{v} visitas… la jornada de {liga} merecía más ruido','{v} visitas: a {liga} le toca remontar','Con {v} visitas, {liga} tiene deberes para la próxima'],
+    mid:['{v} visitas: jornada digna de {liga}, ni más ni menos','{liga} saca {v} visitas. Estable']
+  });
+  const RX={
+    upset:['SORPRESÓN: {w} le gana a {l} y nadie lo vio venir 😱','Esto no estaba en ninguna quiniela. {w} {s} a {l}','Me callo la boca: {w} acaba de dar la campanada ante {l}','Los pronósticos a la basura: {w} gana {s} a {l}'],
+    expected:['{w} ganó lo que tenía que ganar. {s} sin sobresaltos','Sin sorpresas: {w} se impone a {l}. {s}','{w} cumple el guion contra {l}. {s}'],
+    meme:['Yo después de ver {w} vs {l}: 🧍💀','{l} saliendo de la tarima después del {s} 🚶','{w} vs {l} y mi corazón vs mi cardiólogo','Mi grupo de amigos tras {w} vs {l}: 47 audios de 3 minutos','Cuando {w} saca el round que nadie esperaba 🔥📈'],
+    pique:['{w} y {l} se tenían ganas desde hace mucho. Y se nota en el {s}','La rivalidad {w} vs {l} tiene un nuevo capítulo: {s}','Entre {w} y {l} hay más que rima. {s} y la tensión sigue','{s}: esto no cierra el conflicto entre {w} y {l}, lo amplía'],
+    team:['Equipazo el de {w}: {s} contra {l}. Esto es química','2vs2 bien jugado: {w} se impuso a {l} por {s}','{l} no estuvieron mal, pero {w} tenían mejor coordinación. {s}','Los dos equipos lo dieron todo. {w} {s} a {l}','Cuando se juntan dos de los buenos pasa esto: {w} {s}'],
+    teamFan:['¡{w} Y SUS CÓMPLICES! {s} para el dúo 🙌','Qué manera de entenderse {w}. Merecido {s}','Una pareja con {w} así no se ve todos los días'],
+    teamHate:['El 2vs2 no me gusta, pero {w} lo hizo bien. {s}','Sigo prefiriendo los 1v1, pero este 2vs2 de {w} me calló la boca','{l}, el 2vs2 no perdona al que va sin plan']
+  };
+  const jr0=jResultTw;
+  jResultTw=function(det,key,views,avgHy,host){
+    const out=jr0.apply(this,arguments);
+    try{ const accs=realAccs(); const lc=ldef(key).countries; const free=picker(accs,lc);
+      det.forEach((x,i)=>{ const W=[x.w,x.w2].filter(Boolean), L=[x.l,x.l2].filter(Boolean); const fw=fby(W[0]), fl=fby(L[0]); if(!fw||!fl) return;
+        const o={w:jTN(W), l:jTN(L), s:x.score, h:host, liga:ldef(key).name};
+        const team=!!(x.w2||x.l2); const gap=(fl.nivel||0)-(fw.nivel||0);
+        const roll=[]; if(team){ roll.push('team','team','teamFan','meme'); }
+        else { if(gap>=8) roll.push('upset','upset','meme'); else if(gap<=-8) roll.push('expected','meme'); else roll.push('meme'); if(isRival(W[0],L[0])) roll.push('pique','pique'); }
+        const k=1+(Math.random()<0.55?1:0);
+        for(let q=0;q<k;q++){ const c=pick(roll); const a=free(); out.tw.push(mk(a,fill(pk(RX[c]),o),c==='upset'?0:(c==='team'?1:0),i,4000)); }
+        if(team && Math.random()<0.4){ const a=free(); out.tw.push(mk(a,fill(pk(RX.teamHate),o),-1,i,3000)); } });
+      out.tw.sort((a,b)=>a.at-b.at||Math.random()-0.5);
+    }catch(e){ console.error(e); }
+    return out; };
+
+  /* ---------- 5) Cartel: tweets por formato (1v1 / 2v2) y por contexto ---------- */
+  const PV={
+    duo:['Un 2vs2 en {liga}: por fin algo distinto 🔥','{a} contra {b} en equipo: nunca se había visto algo así','El 2vs2 de {a} vs {b} es un riesgo, pero me enamora','{a} vs {b} en dos contra dos. Que no se pierda la coordinación','Hay química en {a}. Veremos cuál de los dos dúos aguanta mejor'],
+    duoHate:['2vs2 otra vez… prefiero las batallas de siempre','{a} vs {b} en dos contra dos me suena a relleno','Dos contra dos y un solo tiempo para lucirse. No me convence'],
+    uno:['Cara a cara: {a} vs {b}, sin excusas ni compañeros','{a} vs {b} es el 1v1 que prefiero: todo en tus manos','Sin equipo ni red: {a} contra {b}. Así se ve quién vale'],
+    gap:['{a} contra {b}: David contra Goliat versión escritura','El nombre gordo pesa, pero {a} vs {b} tiene sorpresa asegurada','{a} vs {b}: si pasa lo inesperado, se arma 🔥'],
+    one:['Una sola batalla en {liga}… y que sea buena','Un cartel de un cruce: {a} vs {b}. Todo o nada','{liga} solo con {a} vs {b}. Mejor poco y bueno'],
+    big:['Cartel cargadísimo en {liga}: hoy no se descansa','Tantas batallas juntas en {liga} y yo sin saber por cuál empezar','Con tanta batalla en {liga} hay para todos los gustos']
+  };
+  const g0=jTweetGen;
+  jTweetGen=function(card,key,H){
+    const g=g0.apply(this,arguments);
+    try{ const liga=ldef(key).name, accs=realAccs(), lc=ldef(key).countries, free=picker(accs,lc); const n=g.items.length;
+      g.items.forEach((it,i)=>{ const o={a:jTN(it.sa),b:jTN(it.sb),liga}; const team=it.sa.length>1;
+        const cat=[]; if(team){ cat.push('duo'); if(Math.random()<0.4) cat.push('duoHate'); } else { if(Math.random()<0.5) cat.push('uno'); }
+        const fa=it.sa.reduce((t,id)=>t+(fby(id)?fby(id).fama:0),0)/it.sa.length, fb=it.sb.reduce((t,id)=>t+(fby(id)?fby(id).fama:0),0)/it.sb.length;
+        if(Math.abs(fa-fb)>=22 && Math.random()<0.7) cat.push('gap');
+        cat.forEach(c=>{ const a=free(); g.tw.push(mk(a,fill(pk(PV[c]),o),c==='duoHate'?-1:0,i,3000)); }); });
+      if(n===1){ const a=free(); g.tw.push(mk(a,fill(pk(PV.one),{a:jTN(g.items[0].sa),b:jTN(g.items[0].sb),liga}),0,0,2500)); }
+      else if(n>=4){ const a=free(); g.tw.push(mk(a,fill(pk(PV.big),{liga}),1,0,2500)); }
+      g.tw.sort((a,b)=>a.at-b.at||Math.random()-0.5);
+    }catch(e){ console.error(e); }
+    return g; };
+
+  /* ---------- 6) Dbate: reacciones según el tipo de pregunta ---------- */
+  const DQ={
+    main:{pos:['Defendió el cartel con argumentos. Eso suma 👏','Esa respuesta vende la batalla estelar mejor que cualquier promo','{org} sabe por qué eligió este cruce y se nota'],
+          neg:['Se quedó corto defendiendo el plato fuerte. Esperaba más','Mucho decir y poco motivo real para el cartel','Para el estelar necesitaba una respuesta más potente'],
+          neu:['Veremos si el plato fuerte responde a lo que prometió','Respuesta de manual sobre el estelar','{org} lo justifica, el sábado se decide']},
+    crit:{pos:['Les cerró la boca a los críticos con estilo','Buena réplica. Se nota que {org} no se achica','Contestó sin ponerse a la defensiva. Punto para {liga}'],
+          neg:['Esquivó la crítica en vez de contestarla','Con esa respuesta le da la razón a quien criticaba','Demasiado a la defensiva para un organizador'],
+          neu:['Ni confirma ni desmiente. Habrá que verlo en tarima','Tocará juzgar por los hechos, no por las palabras','Ni fu ni fa con la crítica']},
+    sorp:{pos:['Interesante elección para la sorpresa. Yo también apuesto por ahí 👀','Qué ojo tiene {org}, ojalá acierte con la sorpresa','Esa predicción me dio ganas de ver la jornada ya'],
+          neg:['Elegir esa sorpresa es jugársela demasiado','Mucha fe en la sorpresa, poco análisis real','Esa apuesta me parece cualquier cosa menos sorpresa'],
+          neu:['La sorpresa del Dbate la confirmamos el sábado','Apuesta curiosa, a ver si sale','Buen pronóstico o error de bulto: se sabrá pronto']},
+    org:{pos:['Defendió a su organización con orgullo. Así se lidera','Se nota que {org} tiene identidad propia','Ese discurso sobre {org} convence'],
+         neg:['Vender humo sobre {org} no es argumento','Sonó más a eslogan que a respuesta','Con esa respuesta, {org} no se diferencia de nadie'],
+         neu:['{org} habló de sí misma y ya. Veremos los hechos','Respuesta de promoción, nada que objetar','Toca ver a {org} hacerlo en la práctica']},
+    weak:{pos:['Defendió al menos conocido con coherencia. Respeto','Explicó por qué le dio el puesto y me convenció','Dar oportunidades también es parte del juego'],
+          neg:['No me convenció por qué ese nombre estaba en el cartel','Defendió lo indefendible','Con esa justificación no me callan los críticos'],
+          neu:['Se verá en la tarima si merecía el sitio','Argumentos discutibles, pero ahí están','Que hable la batalla']},
+    snub:{pos:['Explicó bien por qué dejó fuera a ese nombre. Se agradece','No es fácil dejar a alguien fuera. Lo explicó con calma','Prefiero una explicación clara a una excusa'],
+          neg:['Dejar fuera a ese nombre sigue sin tener sentido','La respuesta sobre el excluido me dejó peor que antes','Ese descarte va a traer polémica'],
+          neu:['La gente sigue pidiendo a ese nombre, a ver si cambia','Respuesta correcta, pero el pedido no se apaga','Se lo dejó para otra jornada, quizás']},
+    bet:{pos:['Se la jugó con una apuesta clara. Eso es personalidad','Me gusta cuando alguien se moja con un pronóstico','Esa batalla es la que yo también apostaría'],
+         neg:['Apostar tan fuerte por una sola batalla es arriesgado','Ese pronóstico se le puede volver en contra','Yo no pondría ni un euro en esa apuesta'],
+         neu:['A ver si la apuesta le sale bien','Pronóstico firmado y guardado','La batalla elegida da para debate']},
+    host:{pos:['Buena respuesta sobre el host. Pone el contexto','Se nota la confianza de {org} con el micro','Esa lectura sobre el host me gustó'],
+          neg:['Hablar del host así no suma nada','Esperaba más detalle sobre el host','Poco convincente con el tema del host'],
+          neu:['Queda ver cómo funciona el host el día D','Respuesta correcta sobre el host','El host dirá la última palabra']},
+    money:{pos:['Transparente con el tema del dinero. Se agradece','Habló de plata sin rodeos. Eso inspira confianza','Respuesta clara sobre las cuentas. Bien'],
+           neg:['Con el dinero siempre hay algo que esconder','Esa respuesta sobre la plata no me quedó clara','Habló de dinero y me dejó con más dudas'],
+           neu:['Los números se verán al final de la jornada','Sobre el dinero, prefiero esperar los resultados','Toca ver el balance']},
+    _:{pos:['Respondió con seguridad. Punto a favor','Eso sí es una respuesta con contenido','Se luce {org} en el Dbate','Buen ritmo en la respuesta, sin muletillas','Eso es saber contestar en directo'],
+       neg:['Esperaba más profundidad en esa respuesta','Pierde puntos con ese comentario','No me convenció nada','Esperaba un poco más de fondo','Se le fue la mano con ese comentario'],
+       neu:['Respuesta correcta, sin más','Lo vemos el día de la batalla','Ni mal ni bien','Habrá que ver si lo cumple','Tema cerrado por ahora']}
+  };
+  const dr0=dbReact;
+  dbReact=function(a,q,text,tone){
+    const g=dr0.apply(this,arguments);
+    try{ const liga=ldef(a.key).name, org=(state.company&&state.company.name)||'el organizador'; const accs=realAccs(); const lc=ldef(a.key).countries; const free=picker(accs,lc);
+      const T=text.trim(), wc=T.split(/\s+/).filter(Boolean).length; const P=DQ[q&&q.k]||DQ._;
+      const wts={picante:[.4,.35,.25],humilde:[.55,.2,.25],neutral:[.3,.3,.4]}[tone]||[.35,.3,.35];
+      const hostName=((ESC_HOSTS[a.host]||ESC_HOSTS[0])[0]||'').replace(/\s*\(.*\)\s*$/,'');
+      const k=wc<4?1:rint(2,3);
+      for(let i=0;i<k;i++){ const r=Math.random(); let c; if(wc<4) c='neg'; else c=r<wts[0]?'pos':(r<wts[0]+wts[1]?'neg':'neu');
+        const sent=c==='pos'?1:(c==='neg'?-1:0); const l=P[c].concat(DQ._[c]); const usedT=DB.usedT||(DB.usedT=new Set()); const f=l.filter(x=>!usedT.has(x)); const t=pick(f.length?f:l); usedT.add(t);
+        g.tw.push({h:'',n:'',...mk(free(),fill(t,{org,liga,h:hostName}),sent,0,3500)}); }
+      g.tw=g.tw.map(t=>{ const c={...t}; delete c.at; return c; });
+      g.pos=g.tw.filter(t=>t.sent>0).length; g.neg=g.tw.filter(t=>t.sent<0).length; g.neu=g.tw.length-g.pos-g.neg;
+      g.tw=shuffle(g.tw);
+    }catch(e){ console.error(e); }
+    return g; };
+
+  /* ---------- 7) Campeones de liga e Internacional ---------- */
+  ['es','la'].forEach(d=>{
+    if(TWC && TWC[d]) mas(TWC[d],{
+      fan:['{n} campeón de {liga}: cierre de temporada perfecto 🏆','No tengo voz, pero {n} lo mereció toda la temporada','Hoy es día de celebrar con {n} 🎉','Cuando todo el mundo dudaba, {n} respondió en la tarima'],
+      neu:['{n} campeón de {liga}: regularidad y cabeza fría','Título merecido de {n}, sin discusiones','{n} se corona en {liga} con todo en regla'],
+      hateSoft:['No era mi apuesta, pero {n} se lo ganó. Aplausos','Enhorabuena a {n}, aunque yo veía a otro','Respeto: {n} campeón de {liga}'],
+      rep:['{n} otra vez campeón de {liga}: el aburrimiento tiene nombre','Ya perdí la cuenta de títulos de {n}','Si {n} gana otra vez, que rediseñen {liga}'],
+      streak:['{k} seguidas para {n}. ¿Alguien le para ya?','{n} lleva {k} años sin soltar el título de {liga}','Racha de {k} para {n}. Esto ya es una dinastía']
+    });
+    if(TW_CHHATE && TW_CHHATE[d]) TW_CHHATE[d]=TW_CHHATE[d].concat(['{n} campeón y el que mandó fue el voto, no la batalla','Campeón de {liga}… con permiso de los jueces','{n} gana {liga} y la crítica ya se está afilando','Felicidades a {n}, pero hay quien dudó mucho']);
+    if(typeof TWI!=='undefined' && TWI[d]) mas(TWI[d],{
+      fan:['{n}, campeón de la LBE Internacional 🌍🏆','{n} se coronó ante todo el mundo. Qué nivel','{n} campeón mundial: cuánto orgullo','{n} le da el título a su gente. Mil gracias'],
+      neu:['{n} campeón de la LBE Internacional. Gran torneo','Buen nivel mostrado por {n} en {sede}','{n} gana con autoridad en la Internacional'],
+      hateSoft:['No era mi favorito, pero {n} merece el título','{n} campeón de la Internacional. Hay que reconocerlo'],
+      luLocal:['{n} jugando la Inter en casa: veremos si el público pesa','En {sede} con {n} de local, habrá presión y ruido']
+    }); });
+
+  /* ---------- 8) Under automático (Punga, West, Copa Bars) ---------- */
+  const UQX=['{w} ganó a {l} y {c} ya tiene tema para la semana','Cuidado con {w}: en {c} se está haciendo respetar','{l} cayó, pero {c} le dio una buena batalla a {w}','De {c} salen escritores a los que seguir. {w} es uno','Qué nivel el under de {c}: {w} vs {l}','Me quedo con {w} del under de {c}. Pinta bien','{c} sigue creciendo y {w} es parte de eso','Si {w} sigue así, pronto lo veremos en una liga grande'];
+  const uq0=uqTweets;
+  uqTweets=function(res){
+    const tw=uq0.apply(this,arguments);
+    try{ const accs=realAccs(); const free=picker(accs,['Argentina']);
+      (res.comps||[]).forEach((c,ci)=>{ if(!c.matches||!c.matches.length) return; const k=Math.random()<0.6?1:2;
+        shuffle(c.matches.slice()).slice(0,k).forEach(([w,l])=>{ const a=free(); tw.push(mk(a,fill(pk(UQX),{w,l,c:c.name}),0,ci,900)); }); });
+    }catch(e){ console.error(e); }
+    return tw; };
+})();
+
+/* ======================================================================
+   DBATE: hablar BIEN de un competidor con tono picante ya no cuenta como hablar mal.
+   Se analiza la frase donde nombras al escritor: elogio -> reacciones positivas,
+   insulto -> reacciones picantes de siempre, dudoso -> se usa el tono elegido.
+====================================================================== */
+(function(){
+  const N=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const PRAISE=['bueno','buenisimo','mejor','crack','grande','respeto','respetable','admiro','admiracion','genial','increible','tremendo','top','favorito','merece','merecido','merecidisimo','talento','talentoso','brutal','maquina','maestro','leyenda','referente','orgullo','felicit','enhorabuena','me gusta','me encanta','impresionante','espectacular','ejemplo','crack','bestia','nivelazo','nivel alto','gran ','grandisimo','capaz','inspira','fan de','idolo','excelente','increible','lo mejor','se lo gano','justo'];
+  const BAD=['malo','malisimo','peor','flojo','flojisimo','basura','mierda','sobrevalorado','overrated','patetico','ridiculo','no merece','no vale','humo','fraude','farsante','lamentable','penoso','nefasto','payaso','mediocre','aburrido','tonto','no tiene nivel','no da la talla','vende humo','no sabe','sobra','nada que hacer','no me gusta','no me convence','le falta','insulto','verguenza'];
+  const NEG=/(^|\s)(no|ni|nunca|tampoco|jamas)\s+(\S+\s+){0,2}$/;
+  function score(sent){ const s=' '+N(sent)+' '; let sc=0;
+    const scan=(list,w)=>list.forEach(k=>{ let i=-1; while((i=s.indexOf(k,i+1))>=0){ const before=s.slice(0,i); const flip=NEG.test(before.slice(-24)); sc+= flip?-w:w; } });
+    scan(PRAISE,1); scan(BAD,-1); return sc; }
+  function mentionTone(text,name){ const n=N(name).trim(); if(n.length<3) return 0;
+    const re=new RegExp('(^|[^a-z0-9])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^a-z0-9])');
+    const sents=String(text).split(/[.!?\n;]+/).filter(x=>re.test(N(x)));
+    if(!sents.length) return 0; const t=sents.reduce((a,x)=>a+score(x),0); return t>0?1:(t<0?-1:0); }
+  window.__db={score:score, mentionTone:mentionTone, has:function(t,n){ n=N(n).trim(); if(n.length<3) return false; return new RegExp('(^|[^a-z0-9])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^a-z0-9])').test(N(t)); }};
+  const dr1=dbReact;
+  dbReact=function(a,q,text,tone){
+    let praise=0, bad=0; const praised=[], badn=[];
+    try{ [...new Set(a.card.flat())].filter(id=>fby(id)).forEach(id=>{ const nm=fname(id); const t=mentionTone(text,nm); if(t>0){ praise++; praised.push(nm); } else if(t<0){ bad++; badn.push(nm); } }); }catch(e){ console.error(e); }
+    const want= praise>bad ? 'humilde' : (bad>praise ? 'picante' : null);     // elogio -> reacciones amables · crítica -> reacciones picantes
+    if(!want || want===tone || !DB_MEN[tone] || !DB_MEN[want]) return dr1.apply(this,arguments);
+    const saved=DB_MEN[tone]; let g;
+    try{ DB_MEN[tone]=DB_MEN[want]; g=dr1.apply(this,arguments); } finally{ DB_MEN[tone]=saved; }
+    try{ const hs=new Set((want==='humilde'?praised:badn).map(n=>twHandle(n)));
+      const before=g.tw.reduce((t,x)=>t+x.sent,0);
+      g.tw.forEach(t=>{ if(!hs.has(t.h)) return; if(want==='humilde'&&t.sent<0) t.sent=1; else if(want==='picante'&&t.sent>0) t.sent=-1; });   // el propio escritor responde acorde a lo que dijiste de él
+      g.pos=g.tw.filter(t=>t.sent>0).length; g.neg=g.tw.filter(t=>t.sent<0).length; g.neu=g.tw.length-g.pos-g.neg;
+      const after=g.tw.reduce((t,x)=>t+x.sent,0), K={picante:.16,humilde:.08,neutral:.06}[tone]||.08;
+      g.delta=clamp(g.delta+(after-before)/Math.max(1,g.tw.length)*K,-.2,.2);
+    }catch(e){ console.error(e); }
+    return g; };
+})();
+
+/* ======================================================================
+   DBATE: el HOST también reacciona a lo que dices de él (o a las preguntas sobre el host).
+   Elogio -> agradece · crítica -> responde con pique · dudoso -> según el tono.
+====================================================================== */
+(function(){
+  const HP=['Gracias {org} por las palabras. Voy a dar lo mejor de mí al micro 🎤','Se agradece mucho lo que dijiste en el Dbate, {org}. A estar a la altura','Qué detalle, {org}. En {liga} nos vemos con todo','Gracias por la confianza en {liga}. No les voy a fallar','Eso sí es un halago de verdad. Gracias, {org} 🙏','Me lo tomo como un reto: {liga} va a sonar bien'];
+  const HB=['{org}, lo que dijiste de mí en el Dbate no me gustó nada. Lo hablamos','Si tienes algo que decir del micro, dímelo a la cara, {org}','Mucho Dbate, pero el micro lo llevo yo. Nos vemos en {liga} 🎤','No voy a entrar al barro, {org}, pero tomo nota','Que se acuerden de quién sostiene el micro en {liga}','Interesante lo que dijo {org}. El sábado hablamos en tarima'];
+  const HN=['Vi lo que dijo {org} sobre mí en el Dbate. Lo comentamos luego 👀','Mucho que hablar del micro en {liga}. Nos vemos el día de la batalla','Anotado, {org}. Sábado de {liga} y ahí hablamos','Lo del Dbate sobre el host da para rato. Gracias por la mención, {org}','Ya vi el Dbate. Que hable el micro el sábado'];
+  const PUB={pos:['{h} respondió con clase a lo que dijo {org} en el Dbate','Buen gesto de {h} tras las palabras de {org}','{h} y {org}, buen rollo en {liga} 👏'],
+             neg:['{h} no se tomó nada bien lo que dijo {org}. Se pone interesante 🍿','Tensión entre {h} y {org} tras el Dbate de {liga}','{h} le contesta a {org}. Esto no estaba en el guion'],
+             neu:['{h} ya vio lo del Dbate. Se viene respuesta 👀','Todos mirando a {h} después de lo que dijo {org}','{h} habló del Dbate sin dar muchas pistas']};
+  const fill=(t,o)=>String(t).replace(/\{(\w+)\}/g,(m,x)=>o[x]!=null?o[x]:m);
+  const N=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const dr2=dbReact;
+  dbReact=function(a,q,text,tone){
+    const g=dr2.apply(this,arguments);
+    try{ const DBX=window.__db; if(!DBX) return g;
+      const hn=((ESC_HOSTS[a.host]||ESC_HOSTS[0])[0]||'').replace(/\s*\(.*\)\s*$/,''); if(!hn) return g;
+      const names=[hn]; const w0=hn.split(/\s+/)[0]; if(w0.length>=4 && w0!==hn) names.push(w0);
+      const named=names.some(n=>DBX.has(text,n)); const isHostQ=q&&q.k==='host';
+      if(!named && !isHostQ) return g;
+      let s=0; for(const n of names){ s=DBX.mentionTone(text,n); if(s) break; }
+      if(!s && !named) s=Math.sign(DBX.score(text));              // pregunta sobre el host sin nombrarlo: se juzga la frase entera
+      if(!s) s= tone==='humilde'?1:(tone==='picante'?-1:0);
+      const liga=ldef(a.key).name, org=(state.company&&state.company.name)||'el organizador';
+      const acc0=TWITTEROS.map(twAcc).find(t=>N(t.name)===N(hn)||N(t.handle)===N(hn));
+      const f=state.freestylers.find(x=>hostKey(x.name)===hostKey(hn));
+      const hostAcc=acc0||{handle:twHandle(hn),name:hn,country:f?f.country:null,verified:true,img:f?photoOf(f):null};
+      const o={org,liga,h:hn}; const usedT=DB.usedT||(DB.usedT=new Set());
+      const pk=l=>{ const x=l.filter(t=>!usedT.has(t)); const t=pick(x.length?x:l); usedT.add(t); return t; };
+      const mk=(acc,text,sent)=>({h:acc.handle,n:acc.name,c:acc.country||null,v:!!acc.verified,img:acc.img||null,text,sent,likes:Math.round(Math.pow(Math.random(),2)*4500)+rint(20,120),rts:rint(2,350),cm:rint(2,90)});
+      const sent=s>0?1:(s<0?-1:0), hs=s>0?HP:(s<0?HB:HN);
+      g.tw.push(mk(hostAcc,fill(pk(hs),o),sent));                   // el host contesta en primera persona
+      const pubAcc=shuffle(TWITTEROS.filter(t=>!t.special).map(twAcc)).find(t=>t.handle!==hostAcc.handle);
+      if(pubAcc) g.tw.push(mk(pubAcc,fill(pk(PUB[s>0?'pos':(s<0?'neg':'neu')]),o),sent));
+      g.pos=g.tw.filter(t=>t.sent>0).length; g.neg=g.tw.filter(t=>t.sent<0).length; g.neu=g.tw.length-g.pos-g.neg;
+    }catch(e){ console.error(e); }
+    return g; };
+})();
 </script>
 </body>
 </html>

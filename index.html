@@ -4870,7 +4870,12 @@ var RIVALS=[['Chuty','Gazir'],['Chuty','Aczino'],['Chuty','Cacha'],['Cacha','Pap
   ['Sara Socas','Sweet Pain'],['Sweet Pain','Stuart'],['Valles-T','El Menor'],['El Menor','Lokillo'],['Teorema','Aczino'],['El Menor','Gazir'],['Dyse','Exe'],['Aczino','Jack Adrenalina'],
   ['Sara Socas','Rapder'],['Dtoke','Skone'],['Mecha','Papo'],['Mecha','Nacho'],['Navas','El Menor'],['Skone','Chuty'],['Mowlihawk','Navas'],['Mowlihawk','Alek'],['Mowlihawk','Nocre'],['KG','Chang'],
   ['KG','Navas'],['Dominic','RC'],['Fat N','Puppy'],['Carpediem','Valles-T'],['Force','Segrelles'],['Skone','Rapder'],['Rife','Abel'],['Papo','Kodigo'],['Exe','HDR'],
-  ['Dybbuk','CTZ'],['Cacha','Mecha'],['Dybbuk','Stuart'],['Mecha','Sophia'],['Bnet','Valles-T'],['Nekroos','Jaze']];
+  ['Dybbuk','CTZ'],['Cacha','Mecha'],['Dybbuk','Stuart'],['Mecha','Sophia'],['Bnet','Valles-T'],['Nekroos','Jaze'],
+  ['Aczino','Chili Parker'],['Majia','Giro'],['Yun','Big Soul'],['La Joaqui','Coqeein'],['Ecko','Nacho'],['Piezas','Dtoke'],['HDR','Gustavo Ramos'],['Quezada','Stuart'],['Cill','Sony'],['Wolty','Coqeein'],['Nefi','Doble N']];
+/* rivalidades 2v2: los dos primeros contra los dos últimos */
+var RIVALS_2V2=[['Big Soul','Divine','Giro','Cill']];
+function jSame2v2(a,b){ const k=p=>[p.slice(0,2),p.slice(2)].map(t=>t.map(String).sort().join('+')).sort().join('|'); return a.length===4 && b.length===4 && k(a)===k(b); }
+function jReqTxt(r){ return r.length===4 ? fname(r[0])+' & '+fname(r[1])+' vs '+fname(r[2])+' & '+fname(r[3]) : r.map(fname).join(' vs '); }
 // 15 variantes del evento de rivalidad: [kicker, título, texto]  ({A}/{B} = los dos, {W} ganador, {L} perdedor, {C} competición)
 var RIVAL_VARS=[
   ['⚔️ Rivalidad','{A} vs {B}: el pique sigue vivo','La rivalidad entre los dos ha incendiado las redes tras la batalla en {C}: todo el mundo quiere verla.'],
@@ -9526,16 +9531,16 @@ function salaryRaise(s){ if(isSandbox()) return; try{
 
 /* ---------- recintos: sede de cada jornada (alquiler por jornada), aforo, prestigio y precio de entrada ---------- */
 // pres = prestigio mínimo de la liga (media de fama y hype) · st = estrellas de empresa necesarias
-const RECINTOS=[{k:'niceto',n:'Niceto Club',cap:700,rent:1150,pres:0,st:0},{k:'groove',n:'Groove',cap:1600,rent:2300,pres:40,st:0},{k:'opera',n:'Teatro Ópera',cap:2400,rent:4000,pres:50,st:1},{k:'granrex',n:'Gran Rex',cap:3300,rent:6300,pres:60,st:2},{k:'luna',n:'Luna Park',cap:8500,rent:16000,pres:70,st:3},{k:'movistar',n:'Movistar Arena',cap:15000,rent:32000,pres:80,st:4}];
+const RECINTOS=[{k:'niceto',n:'Niceto Club',cap:700,rent:1150,pres:0,st:0},{k:'groove',n:'Groove',cap:1600,rent:2300,pres:40,st:1},{k:'opera',n:'Teatro Ópera',cap:2400,rent:4000,pres:50,st:2},{k:'granrex',n:'Gran Rex',cap:3300,rent:6300,pres:60,st:3},{k:'luna',n:'Luna Park',cap:8500,rent:16000,pres:70,st:4},{k:'movistar',n:'Movistar Arena',cap:15000,rent:32000,pres:80,st:5}];
 // Sedes de la Liga Bazooka MX: recintos reales de la Ciudad de México (aforos aproximados), mismos atributos y mismos escalones que los argentinos
 const RECINTOS_MX=[
   {k:'mx_indie',n:'Foro Indie Rocks!',cap:800,rent:1300,pres:0,st:0},
-  {k:'mx_circo',n:'Circo Volador',cap:2000,rent:3000,pres:40,st:0},
-  {k:'mx_metro',n:'Teatro Metropólitan',cap:3000,rent:5200,pres:50,st:1},
-  {k:'mx_pepsi',n:'Pepsi Center WTC',cap:7000,rent:13000,pres:60,st:2},
-  {k:'mx_audnac',n:'Auditorio Nacional',cap:9000,rent:17000,pres:70,st:3},
-  {k:'mx_palacio',n:'Palacio de los Deportes',cap:20000,rent:40000,pres:75,st:4},
-  {k:'mx_arena',n:'Arena Ciudad de México',cap:22300,rent:47000,pres:80,st:4}];
+  {k:'mx_circo',n:'Circo Volador',cap:2000,rent:3000,pres:40,st:1},
+  {k:'mx_metro',n:'Teatro Metropólitan',cap:3000,rent:5200,pres:50,st:2},
+  {k:'mx_pepsi',n:'Pepsi Center WTC',cap:7000,rent:13000,pres:60,st:3},
+  {k:'mx_audnac',n:'Auditorio Nacional',cap:9000,rent:17000,pres:70,st:4},
+  {k:'mx_palacio',n:'Palacio de los Deportes',cap:20000,rent:40000,pres:75,st:5},
+  {k:'mx_arena',n:'Arena Ciudad de México',cap:22300,rent:47000,pres:80,st:5}];
 const RECINTOS_ALL=RECINTOS.concat(RECINTOS_MX);
 function recList(key){ return key==='fms_mexico' ? RECINTOS_MX : RECINTOS; }   // cada liga usa los recintos de su país
 function recDefault(key){ return recList(key)[0].k; }
@@ -10659,7 +10664,7 @@ function jView(d,key){
     if(sel && !u && !st.sel && !st.host){ const df=f.nivel-sel.nivel; st.delta= Math.abs(df)<=3 ? ['Parejo','green'] : [(df>0?'+':'−')+Math.round(Math.abs(df))+' niv','']; }
     return {f,st}; });
   if(d.libres) rows=rows.filter(r=>!(r.st.used||r.st.host||r.st.ref||r.st.poor||r.st.full));
-  rows.sort((a,b)=>(sorters[d.sort||'fama'])(a.f,b.f));
+  rows.sort((a,b)=>(sorters[d.sort||'nivel'])(a.f,b.f));
   rows.forEach(r=>{ r.st.hide=!(r.f.name+' '+r.f.country+' '+(r.f.style||'')).toLowerCase().includes(q); });
   const paises=[...new Set(state.freestylers.map(f=>f.country))].sort();
   const slotA = sel ? `<button type="button" class="j-slot fill" onclick="jPick('${sel.id}')" title="Quitar">${jAv(sel,40)}<span><b>${esc(sel.name)}</b><small>Nivel ${Math.round(sel.nivel)} · ${money(jFee(sel.id,key))}</small></span><i>✕</i></button>`
@@ -10670,7 +10675,7 @@ function jView(d,key){
     battles:jReqHtml(d)+(d.card.length>1?'<p class="step-note">Elige el orden con un click en cada batalla: el 1.er click es la batalla 1, el 2.º la batalla 2, y así. Vuelve a tocar una para quitarla. Si no eliges nada, se ordenan solas de menor a mayor nivel. La última es la estelar (+20% visitas y ganancias).</p>'+((d.ord&&d.ord.length)?'<button class="btn small" style="margin-bottom:8px" onclick="jOrdReset()">↺ Orden automático</button>':''):'')+jOrdIdx(d).map((i,k,arr)=>{ const p=d.card[i]; return (k===arr.length-1&&arr.length>1?'<div class="est-lbl">⭐ Batalla estelar</div>':'')+(p.length===4?jBatalla2(p,i,key):jBatalla(p[0],p[1],i,key,H,d.flash===i)); }).join('')+(d.card.some(p=>p.length===4)||lleno?'':'<button class="btn j2v2" onclick="j2Abrir()">👥 Armar 2v2 (+10%)</button>'),
     slots:`<div class="j-slots">${slotA}<span class="j-vsx">VS</span>${slotB}</div>`,
     tools:`<select onchange="jFiltro('pais',this.value)"><option value="" ${!paisEf?'selected':''}>Todos los países</option>${paises.map(c=>`<option ${c===paisEf?'selected':''}>${esc(c)}</option>`).join('')}</select>
-      <select onchange="jFiltro('sort',this.value)">${[['fama','Más fama'],['nivel','Más nivel'],['fee','Más baratos'],['name','A-Z'],['parejo','Más parejos con el elegido']].map(([v,t])=>`<option value="${v}" ${(d.sort||'fama')===v?'selected':''}>${t}</option>`).join('')}</select>
+      <select onchange="jFiltro('sort',this.value)">${[['fama','Más fama'],['nivel','Más nivel'],['fee','Más baratos'],['name','A-Z'],['parejo','Más parejos con el elegido']].map(([v,t])=>`<option value="${v}" ${(d.sort||'nivel')===v?'selected':''}>${t}</option>`).join('')}</select>
       <label><input type="checkbox" ${d.libres?'checked':''} onchange="jFiltro('libres',this.checked)"> Solo disponibles</label>
       <button class="btn small" onclick="cargarFotos()">📷 Fotos</button>${sel&&d.sort!=='parejo'?`<button class="btn small" onclick="jFiltro('sort','parejo')">⚖️ Ver rivales parejos</button>`:''}`,
     grid:rows.map(r=>jTarjeta(r.f,key,r.st)).join(''),
@@ -10690,7 +10695,7 @@ function jPick(id){ const d=jDraft(); if(d.card.flat().includes(id)){ toast('Ya 
   if(d.sel===id){ d.sel=null; jPaint(); return; }
   if(d.card.length>=jMax()){ toast(jLleno()); return; }
   if(!jPuede(d,id)){ toast(`No te alcanza el dinero para ${fname(id)} (caché ${money(jFee(id,d.key))}).`); return; }
-  if(d.sel){ d.card.push([d.sel,id]); d.flash=d.card.length-1; d.sel=null; if(d.sort==='parejo') d.sort='fama'; } else d.sel=id;
+  if(d.sel){ d.card.push([d.sel,id]); d.flash=d.card.length-1; d.sel=null; if(d.sort==='parejo') d.sort='nivel'; } else d.sel=id;
   jPaint(); }
 function renderJornadas(){ const d=jDraft(), key=(state.view.params&&state.view.params.key)||d.key; if(key!==d.key){ d.key=key; d.card=[]; d.date=''; d.sel=null; d.req=undefined; d.ord=[]; }
   const E=jData(), H=ESC_HOSTS[d.host]||ESC_HOSTS[0], v=jView(d,key), head=(n,t)=>`<div class="step-head"><span class="step-num">${n}</span><h3>${t}</h3></div>`; d.flash=null;
@@ -10749,11 +10754,14 @@ function jMvpPop(){
 
 
 /* === rechazos: Big Soul, Kodigo y Sony tienen 50% de no querer estar; eliges quién los reemplaza === */
-var JREF={ bigsoul:{p:0.5, host:'dtoke', msg:'Big Soul no quiere estar en el mismo lugar que Dtoke'}, kodigo:{p:0.5, msg:'Se cagó y no quiere batallar'}, sony:{p:0.5, msg:'Se cagó y no quiere batallar'} };
-function jRefDef(id,d){ const f=fby(id); if(!f) return null; const r=JREF[hostKey(f.name)]; if(!r) return null;
-  if(r.host){ const H=ESC_HOSTS[d.host]||ESC_HOSTS[0]; if(hostKey(H[0])!==r.host) return null; } return r; }   // Big Soul solo se niega si el host es Dtoke
+var JREF={ bigsoul:{p:0.5, host:'dtoke', msg:'Big Soul no quiere estar en el mismo lugar que Dtoke'}, kodigo:{p:0.5, gap:3, msg:'Se cagó y no quiere batallar'}, sony:{p:0.5, gap:3, msg:'Se cagó y no quiere batallar'} };
+/* rivales de id en el cartel (o el que se pasa a mano, para probar un reemplazo) */
+function jRivales(d,id){ const p=d.card.find(p=>p.includes(id)); if(!p) return []; const [A,B]=jSides(p); return (A.includes(id)?B:A).map(x=>fby(x)).filter(Boolean); }
+function jRefDef(id,d,rv){ const f=fby(id); if(!f) return null; const r=JREF[hostKey(f.name)]; if(!r) return null;
+  if(r.host){ const H=ESC_HOSTS[d.host]||ESC_HOSTS[0]; if(hostKey(H[0])!==r.host) return null; }
+  if(r.gap){ const R=rv?[rv]:jRivales(d,id); if(!R.length) return null; const niv=R.reduce((t,x)=>t+x.nivel,0)/R.length; if(Math.round(niv)-Math.round(f.nivel)<r.gap) return null; } return r; }   // Big Soul solo se niega si el host es Dtoke
 function jRollKey(d,id){ const r=jRefDef(id,d); return id+(r&&r.host?'@'+d.host:''); }
-function jRefused(d,id){ const r=jRefDef(id,d); return !!(r && d.rolled && d.rolled[jRollKey(d,id)]===true); }
+function jRefused(d,id,rv){ const r=jRefDef(id,d,rv); return !!(r && d.rolled && d.rolled[jRollKey(d,id)]===true); }
 function jRefusals(d){ d.rolled=d.rolled||{}; const out=[]; d.card.flat().forEach(id=>{ const r=jRefDef(id,d); if(!r) return; const k=jRollKey(d,id); if(d.rolled[k]===undefined) d.rolled[k]=Math.random()<r.p; if(d.rolled[k]) out.push(id); }); return out; }   // se tira una sola vez por evento
 function jRepCard(x,key,rival,old){ const hy=x.hype==null?50:x.hype, df=x.nivel-rival.nivel, tg=Math.abs(df)<=3?['Parejo','green']:[(df>0?'+':'−')+Math.round(Math.abs(df))+' niv',''];
   let sty=''; try{ sty=styleTag(x); }catch(e){}
@@ -10762,11 +10770,11 @@ function jRepCard(x,key,rival,old){ const hy=x.hype==null?50:x.hype, df=x.nivel-
     <div class="j-csty">${sty}<small>${esc(x.country)}</small></div><div class="j-cbot"><span class="j-fee">Caché ${money(jFee(x.id,key))}</span></div></div>`; }
 function jRepBuscar(t){ const q=t.toLowerCase(); document.querySelectorAll('#jRepList .j-mc').forEach(e=>e.style.display=e.dataset.n.includes(q)?'':'none'); }
 function jRefusalPop(id){ const d=jDraft(), r=jRefDef(id,d), f=fby(id), pair=d.card.find(p=>p.includes(id)); if(!r||!f||!pair){ closeModal(); render(); return; }
-  const rival=fby(pair[0]===id?pair[1]:pair[0]), H=ESC_HOSTS[d.host]||ESC_HOSTS[0], hn=nrm(H[0].replace(/ \(.*\)$/,'')), inCard=d.card.flat();
-  const cand=state.freestylers.filter(x=>x.id!==id && !inCard.includes(x.id) && nrm(x.name)!==hn && !jRefused(d,x.id) && jCost(d)-jFee(id,d.key)+jFee(x.id,d.key)<=jCaja())
+  const rival=jRivales(d,id)[0], H=ESC_HOSTS[d.host]||ESC_HOSTS[0], hn=nrm(H[0].replace(/ \(.*\)$/,'')), inCard=d.card.flat();
+  const cand=state.freestylers.filter(x=>x.id!==id && !inCard.includes(x.id) && nrm(x.name)!==hn && !jRefused(d,x.id,rival) && jCost(d)-jFee(id,d.key)+jFee(x.id,d.key)<=jCaja())
     .sort((a,b)=>Math.abs(a.nivel-rival.nivel)-Math.abs(b.nivel-rival.nivel));
-  openModal(`<h3 class="lu-title">⚠️ ${esc(f.name)} rechazó estar</h3>
-    <div class="step" style="display:flex;align-items:center;gap:12px;margin-bottom:10px">${jAv(f,56)}<div><b>${esc(f.name)}</b> iba contra <b>${esc(rival.name)}</b><div class="step-note" style="margin-top:2px">${esc(r.msg)}</div></div></div>
+  openModal(`<div class="ev-pop ev-down"><div class="ev-head"><span class="ev-ico">✋</span><div><h3>${esc(f.name)} se baja del cartel</h3><small>Tenía batalla contra ${esc(rival.name)}</small></div></div>
+    <div class="ev-say">${jAv(f,72)}<p>${esc(r.msg)}</p></div></div>
     <p class="step-note" style="margin:0 0 8px">Elige quién lo reemplaza (ordenados por los más parejos con ${esc(rival.name)}).</p>
     <input class="searchbox" placeholder="Buscar escritor" oninput="jRepBuscar(this.value)">
     <div class="j-mcs" id="jRepList" style="max-height:46vh !important;overflow-y:auto !important">${cand.length?cand.map(x=>jRepCard(x,d.key,rival,id)).join(''):'<p class="step-note">No hay nadie disponible que te alcance con tu dinero.</p>'}</div>
@@ -11069,6 +11077,7 @@ const BATTLE_EVENTS=[
   {f:'Muelas de Gallo', v:0.95, g:1,    h:0,  t:'{f} golpeó a {r}'},
 ];
 const BATTLE_EVENT_PROB=0.10;
+const EVENT_PROFIT_K=0.7;   // fracción de la ganancia neta que se cobra por evento (bájalo para ganar menos)
 /* cada competidor del cartel con evento tira su 10%; como máximo ocurre UNO por evento */
 function rollBattleEvent(card){ const hits=[];
   card.forEach((p,pi)=>{ const [A,B]=jSides(p);
@@ -11082,7 +11091,7 @@ function jBattleRun(){ const E=jData(), a=E.act; if(!a||a.w!==2) return;
   const c=state.company, H=ESC_HOSTS[a.host]||ESC_HOSTS[0], key=a.key, mult=a.dbMult||1, cost=a.cost;
   if(a.card.flat().some(id=>!fby(id))){ toast('Falta algún escritor del cartel.'); return; }
   let income=sponsorIncome(key), views=0; const sv=a.sede?sedeCalc(a.sede,a.card.flat(),true):null; if(sv) income+=sv.rev; const det=[]; const hv=f=>f.hype==null?50:f.hype;
-  const ev=rollBattleEvent(a.card); const res=a.card.map((p,pi)=>{ const em=(ev&&ev.pi===pi)?ev:{v:1,g:1}; const [ia,ib]=jRiv(p); let w=jEq(p,0), l=jEq(p,1); const isReq=!!(a.req&&(a.req.length===1?p.includes(a.req[0]):(p.length===2&&p.includes(a.req[0])&&p.includes(a.req[1])))), isEst=(a.card.length>1&&pi===a.card.length-1), bm=(isReq?REQ_MULT:1)*(isEst?EST_MULT:1)*jRepMult(p,a.battleDate); const hy=(hv(w)+hv(l))/2, hf=0.6+hy/125;
+  const ev=rollBattleEvent(a.card); const res=a.card.map((p,pi)=>{ const em=(ev&&ev.pi===pi)?ev:{v:1,g:1}; const [ia,ib]=jRiv(p); let w=jEq(p,0), l=jEq(p,1); const isReq=!!(a.req&&(a.req.length===4?jSame2v2(p,a.req):a.req.length===1?p.includes(a.req[0]):(p.length===2&&p.includes(a.req[0])&&p.includes(a.req[1])))), isEst=(a.card.length>1&&pi===a.card.length-1), bm=(isReq?REQ_MULT:1)*(isEst?EST_MULT:1)*jRepMult(p,a.battleDate); const hy=(hv(w)+hv(l))/2, hf=0.6+hy/125;
     const v=Math.round((w.fama+l.fama)**2*12*(0.7+Math.random()*0.8)*(1+H[3])*hf*mult*bm*em.v); views+=v;
     income+=Math.round(p.reduce((t,id)=>t+jFee(id,key),0)*(0.8+Math.random()*0.7)*hf*mult*bm*em.g);
     if(Math.random()>1/(1+Math.pow(10,(l.nivel-w.nivel)/18))) [w,l]=[l,w];
@@ -11092,15 +11101,31 @@ function jBattleRun(){ const E=jData(), a=E.act; if(!a||a.w!==2) return;
     if(isReq){ w.m.forEach(f=>addHype(f.id,2)); l.m.forEach(f=>addHype(f.id,1)); } if(isEst) w.m.forEach(f=>addHype(f.id,1)); det.push({w:w.id, l:l.id, w2:w.m[1]&&w.m[1].id, l2:l.m[1]&&l.m[1].id, score, v, hy:Math.round(hy), hf, dw, req:isReq, est:isEst}); achChiliBody(score, w.m);
     l.m.forEach(f=>jBaja(f,score==='3-0 Body')); w.m.forEach(f=>{ jSube(f,1); f.fama=Math.min(99,f.fama+1); }); return [w.name,l.name,v]; });
   if(ev&&ev.h){ const f=fby(ev.id); f.hype=Math.round(clamp((f.hype==null?50:f.hype)+ev.h,1,99)*10)/10; }
+  /* balance: solo el 40% de la ganancia neta del evento (lo que supera el costo) */
+  if(income>cost) income=Math.round(cost+(income-cost)*EVENT_PROFIT_K);
   if(!c.infinite) c.money+=income;
   const before=c.stars||0; c.reputation+=Math.round(views/REP_DIV);
   while(c.stars<5 && c.reputation>=STAR_THRESHOLDS[c.stars+1]) c.stars++;
   if(c.stars>before) sponsorOffers(c.stars,3);
-  const dbTxt=[ev ? esc(battleEventLabel(ev)) : '', a.ans.length ? `💬 Efecto del Dbate: ×${mult.toFixed(2)} en visitas y ganancias` : '', sv ? `🎟️ ${sv.rd.n}: ${sv.sold.toLocaleString('es-ES')}/${sv.cap.toLocaleString('es-ES')} entradas a ${usd(sv.p)} · taquilla ${usd(sv.rev)}` : '', det.some(x=>x.req) ? `🔥 Batalla pedida por la gente (${jTN(a.req)}): +${Math.round((REQ_MULT-1)*100)}% visitas y ganancias y más hype` : '', det.some(x=>x.est) ? `⭐ Estelar: +${Math.round((EST_MULT-1)*100)}% visitas y ganancias` : ''].filter(Boolean).join(' · ');
+  const dbTxt=[ev ? esc(battleEventLabel(ev)) : '', a.ans.length ? `💬 Efecto del Dbate: ×${mult.toFixed(2)} en visitas y ganancias` : '', sv ? `🎟️ ${sv.rd.n}: ${sv.sold.toLocaleString('es-ES')}/${sv.cap.toLocaleString('es-ES')} entradas a ${usd(sv.p)} · taquilla ${usd(sv.rev)}` : '', det.some(x=>x.req) ? `🔥 Batalla pedida por la gente (${jReqTxt(a.req)}): +${Math.round((REQ_MULT-1)*100)}% visitas y ganancias y más hype` : '', det.some(x=>x.est) ? `⭐ Estelar: +${Math.round((EST_MULT-1)*100)}% visitas y ganancias` : ''].filter(Boolean).join(' · ');
   E.list.push({key, year:E.year, date:a.battleDate, host:H[0], sede:a.sede||null, res, views, net:income-cost, db:a.ans.length?+mult.toFixed(2):null, bat:a.card.map(p=>p.slice()), ev:ev?battleEventLabel(ev):null});
   a.R={res, views, net:income-cost, det, income, cost, dbTxt}; a.w=3; save(); render();
   window.__jr=jRFrom(a);
-  try{ jResultPop(); }catch(e){ console.error(e); toast(`Batallas jugadas: ${views.toLocaleString('es-ES')} visitas.`); } }
+  const showRes=()=>{ try{ jResultPop(); }catch(e){ console.error(e); toast(`Batallas jugadas: ${views.toLocaleString('es-ES')} visitas.`); } };
+  if(ev){ try{ jBattleEventPop(ev, showRes); }catch(e){ console.error(e); showRes(); } } else showRes(); }
+/* Popup del evento aleatorio: sale ANTES de revelar las visitas, porque puede alterarlas */
+function jBattleEventPop(ev, next){ window.__evNext=()=>{ window.__evNext=null; next(); };
+  const pc=x=>(x>1?'+':'')+Math.round((x-1)*100)+'%';
+  const fx=[[ev.v!==1,'👁️','Visitas',pc(ev.v),ev.v>1],[ev.g!==1,'💰','Ganancias',pc(ev.g),ev.g>1],[!!ev.h,'🔥','Hype',(ev.h>0?'+':'')+ev.h,ev.h>0]].filter(x=>x[0]);
+  const ups=fx.filter(x=>x[4]).length, tono=ups===fx.length?['ev-up','Esto suma']:ups===0?['ev-down','Esto resta']:['ev-mix','Suma y resta'];
+  const f=fby(ev.id), a=jData().act, par=a&&a.card[ev.pi]; let riv=[];
+  if(par && ev.t.includes('{r}')){ const [A,B]=jSides(par); riv=(A.includes(ev.id)?B:A).map(fby).filter(Boolean); }
+  openModal(`<div class="ev-pop ${tono[0]}">
+      <div class="ev-head"><span class="ev-ico">⚡</span><div><h3>Pasó algo en la jornada</h3><small>Batalla ${ev.pi+1} del cartel · ${tono[1]}</small></div></div>
+      <div class="ev-faces"><div class="ev-face ev-main">${jAv(f,104)}<b>${esc(f.name)}</b></div>${riv.length?`<span class="ev-vs">VS</span><div class="ev-face">${riv.map(r=>jAv(r,riv.length>1?56:80)).join('')}<b>${riv.map(r=>esc(r.name)).join(' & ')}</b></div>`:''}</div>
+      <p class="ev-txt">${esc(ev.txt)}</p>
+      <div class="ev-fx">${fx.map(([_,i,l,v,up])=>`<div class="ev-chip ${up?'up':'down'}"><em>${up?'▲':'▼'} ${v}</em><span>${i} ${l}</span></div>`).join('')}</div>
+      <button class="btn primary ev-go" onclick="closeModal(); window.__evNext&&window.__evNext()">📊 Ver resultados</button></div>`, 'lineup', true); }
 
 /* ---------- Semana 4: votación MVP ---------- */
 function actMvp(){ const a=jData().act; if(!a||a.w!==3||!a.R) return; window.__jr=jRFrom(a); jMvpPop(); }
@@ -11112,9 +11137,6 @@ function jActFinish(){ const E=jData(); if(E.act && E.act.w===3){ E.act=null; sa
     return M; }; }
 
 /* ---------- Pantalla del evento en curso ---------- */
-function actCancel(){ const E=jData(), a=E.act, c=state.company; if(!a||a.w>2) return;
-  appConfirm('Cancelar evento', '¿Cancelar el evento? Recuperas el 50% de lo invertido.', 'Cancelar evento', ()=>{
-    if(!E.act) return; if(!c.infinite) c.money+=Math.round(a.cost*0.5); E.act=null; save(); toast('Evento cancelado.'); render(); }); }
 function renderAct(){ const E=jData(), a=E.act, def=ldef(a.key), H=ESC_HOSTS[a.host]||ESC_HOSTS[0], hn=H[0];
   const bats=a.card.map((p,i)=>{ const A=jEq(p,0), B=jEq(p,1); if(!A||!B) return ''; return `<div class="wk-bt"><span class="j-bn">${i+1}</span>${i===a.card.length-1&&a.card.length>1?'<span class="est-tag">⭐ ESTELAR</span>':''}${A.m.map(f=>jAv(f,40)).join('')}<b>${esc(A.name)}</b><span class="j-vsx">VS</span><b>${esc(B.name)}</b>${B.m.map(f=>jAv(f,40)).join('')}</div>`; }).join('');
   const nq=a.q?a.q.length:3; let body='';
@@ -11138,8 +11160,7 @@ function renderAct(){ const E=jData(), a=E.act, def=ldef(a.key), H=ESC_HOSTS[a.h
     ${wkStepper(a.date,a.w)}
     ${body}
     <div class="step" style="margin:10px 0"><div class="step-head"><span class="step-num">1</span><h3>📣 Semana 1 · Cartel anunciado ✓</h3></div>
-      <p class="step-note">Host: ${esc(hn)} · Inicio ${wkFmt(a.date)} · Batalla ${wkFmt(a.battleDate)}</p>${bats}</div>
-    ${a.w<=2?`<p style="margin-top:12px"><button class="btn small danger" onclick="actCancel()">Cancelar evento (recuperas el 50%)</button></p>`:''}`; }
+      <p class="step-note">Host: ${esc(hn)} · Inicio ${wkFmt(a.date)} · Batalla ${wkFmt(a.battleDate)}</p>${bats}</div>`; }
 
 /* ---------- Integración con las pantallas existentes ---------- */
 { const rj0=renderJornadas;
@@ -11313,7 +11334,10 @@ function jReqPick(d){ const E=jData(); const H=ESC_HOSTS[d.host]||ESC_HOSTS[0], 
   else { const pool=state.freestylers.filter(f=>nrm(f.name)!==hk && !jRefDef(f.id,d)).sort((a,b)=>b.fama-a.fama).slice(0,24); if(pool.length<2) return null;
     const riv=[], eq=[]; for(let i=0;i<pool.length;i++) for(let j=i+1;j<pool.length;j++){ const x=pool[i], y=pool[j], ids=[x.id,y.id];
       if(cool(jBatKey(ids)) || jRecentAny(ids,ref)) continue;
-      if(isRival(x.id,y.id)) riv.push(ids); else if(Math.abs(x.nivel-y.nivel)<=10) eq.push(ids); }
+      if(!isRival(x.id,y.id) && Math.abs(x.nivel-y.nivel)<=10) eq.push(ids); }
+    const libre=f=>f && nrm(f.name)!==hk && !jRefDef(f.id,d), byName=n=>state.freestylers.find(f=>nrm(f.name)===nrm(n));
+    RIVALS.forEach(par=>{ const t=par.map(byName); if(!t.every(libre)) return; const ids=t.map(f=>f.id); if(!cool(jBatKey(ids)) && !jRecentAny(ids,ref)) riv.push(ids); });
+    RIVALS_2V2.forEach(par=>{ const t=par.map(byName); if(!t.every(libre)) return; const ids=t.map(f=>f.id); if(!cool(jBatKey(ids)) && !jRecentAny(ids,ref)) riv.push(ids); });
     if(riv.length && (Math.random()<0.6 || !eq.length)) r=pick(riv); else if(eq.length) r=pick(eq); }
   if(r){ log.push({k:jReqKey(r), d:ref}); if(log.length>40) log.splice(0,log.length-40); save(); }
   return r; }
@@ -11322,19 +11346,31 @@ function jReq(d){ if(d.req===undefined){ const E=jData(); let any=false; try{ an
   if(d.req){ const H=ESC_HOSTS[d.host]||ESC_HOSTS[0], hk=nrm(H[0].replace(/ \(.*\)$/,'')); if(d.req.some(id=>nrm(fname(id))===hk)) d.req=jReqPick(d); }
   return d.req||null; }
 function jReqIn(d){ const r=d.req; if(!r) return false; if(r.length===1) return d.card.some(p=>p.includes(r[0]));
+  if(r.length===4) return d.card.some(p=>jSame2v2(p,r));
   return d.card.some(p=>p.length===2&&p.includes(r[0])&&p.includes(r[1])); }
 function jRepWarn(d){ if(!d.date) return ''; const ref=wkAdd(d.date,14);
   return d.card.map(p=>{ const i=jRepeatInfo(p,ref); if(!i) return ''; const [a,b]=jSides(p);
     return `<div class="rep-box">⚠️ <b>${esc(jTN(a))} vs ${esc(jTN(b))}</b> ya se vio ${jAgo(i.days)}${i.n>1?` (${i.n} veces)`:''}. La gente se va a enfadar: −${i.n>1?25:15}% de visitas y ganancias en esa batalla.</div>`; }).join(''); }
 function jReqHtml(d){ const r=jReq(d); const pc=Math.round((REQ_MULT-1)*100); let h='';
-  if(r){ if(r.length===1){ const A=esc(fname(r[0]));
+  if(r){ if(r.length===4){ const T=esc(jReqTxt(r));
+      h = jReqIn(d) ? `<div class="req-box ok">🔥 <b>La gente pidió ${T}</b> y está en el cartel: +${pc}% de visitas y ganancias, y más hype.</div>`
+        : `<div class="req-box">🔥 <b>La gente pide el 2v2 ${T}.</b> Si lo pones en el cartel: +${pc}% de visitas y ganancias, y más hype. <button class="btn small primary" onclick="jReqAdd()">Agregar al cartel</button></div>`; }
+    else if(r.length===1){ const A=esc(fname(r[0]));
       h = jReqIn(d) ? `<div class="req-box ok">🔥 <b>La gente pidió a ${A}</b> y está en el cartel: +${pc}% de visitas y ganancias en su batalla, y más hype.</div>`
         : `<div class="req-box">🔥 <b>La gente pide ver a ${A}.</b> Viene arrasando en el Under. Si lo pones en alguna batalla del cartel tendrá más hype: +${pc}% de visitas y ganancias en esa batalla.</div>`;
     } else { const A=esc(fname(r[0])), B=esc(fname(r[1]));
       h = jReqIn(d) ? `<div class="req-box ok">🔥 <b>La gente pidió ${A} vs ${B}</b> y está en el cartel: +${pc}% de visitas y ganancias, y más hype para los dos.</div>`
         : `<div class="req-box">🔥 <b>La gente pide ${A} vs ${B}.</b> Si la pones en el cartel tendrá más hype: +${pc}% de visitas y ganancias, y más hype para los dos. <button class="btn small primary" onclick="jReqAdd()">Agregar al cartel</button></div>`; } }
   return h+jRepWarn(d); }
-function jReqAdd(){ const d=jDraft(), r=d.req; if(!r) return; if(r.length===1){ toast('Mete a ese competidor en cualquier batalla del cartel.'); return; } const [a,b]=r;
+function jReqAdd(){ const d=jDraft(), r=d.req; if(!r) return; if(r.length===1){ toast('Mete a ese competidor en cualquier batalla del cartel.'); return; }
+  if(r.length===4){
+    if(d.card.some(p=>p.length===4)){ toast('Solo se permite un 2v2 por jornada.'); return; }
+    if(d.card.flat().some(x=>r.includes(x))){ toast('Alguno ya está en otra batalla del cartel.'); return; }
+    if(d.card.length>=jMax()){ toast(jLleno()); return; }
+    if(r.some(x=>jRefused(d,x))){ toast('Uno ya rechazó estar en esta jornada.'); return; }
+    if(!state.company.infinite && jCost(d)+jPrecio(r,d.key)>jCaja()){ toast('No te alcanza el dinero para este 2v2.'); return; }
+    d.sel=null; d.card.push(r.slice()); d.flash=d.card.length-1; jPaint(); return; }
+  const [a,b]=r;
   if(d.card.flat().some(x=>x===a||x===b)){ toast('Alguno de los dos ya está en otra batalla del cartel.'); return; }
   if(d.card.length>=jMax()){ toast(jLleno()); return; }
   if(jRefused(d,a)||jRefused(d,b)){ toast('Uno de los dos ya rechazó estar en esta jornada.'); return; }
@@ -11370,7 +11406,7 @@ function jTwExtra(g,key,H){ const E=jData(), liga=ldef(key).name, lc=ldef(key).c
   if(n>1 && last && Math.random()<0.7){ const neg=Math.random()<0.25; g.tw.push(jTwMk(free(), jTwFill(pick(neg?TW_EST.neg:TW_EST.pos),{a:jTN(last.sa),b:jTN(last.sb),liga}), neg?-1:1, n-1)); }
   if(hn && Math.random()<0.55){ const neg=Math.random()<0.25; g.tw.push(jTwMk(free(), jTwFill(pick(neg?TW_HOST.neg:TW_HOST.pos),{h:hn,liga}), neg?-1:1, n)); }
   const k=rint(1,3), seen=new Set(); for(let i=0;i<k;i++){ const t=pick(TW_GEN2); if(seen.has(t)) continue; seen.add(t); g.tw.push(jTwMk(free(), jTwFill(t,{liga}), 0, rint(0,n))); }
-  const act=E.act; if(act && act.key===key && act.req){ const r=act.req; const txt= r.length===1 ? `Lo pedíamos todos: ${fname(r[0])} en el cartel de ${liga} 🙌` : `Por fin ${fname(r[0])} vs ${fname(r[1])}, la que pedía la gente 🙌`; g.tw.push(jTwMk(free(),txt,1,0)); } }
+  const act=E.act; if(act && act.key===key && act.req){ const r=act.req; const txt= r.length===1 ? `Lo pedíamos todos: ${fname(r[0])} en el cartel de ${liga} 🙌` : `Por fin ${jReqTxt(r)}, la que pedía la gente 🙌`; g.tw.push(jTwMk(free(),txt,1,0)); } }
 function jTwAngry(g,key){ const E=jData(); const ref=(E.act&&E.act.battleDate)||((E.list[E.list.length-1]||{}).date); if(!ref) return;
   const liga=ldef(key).name, lc=ldef(key).countries; const accs=shuffle(TWITTEROS.filter(x=>!x.special).map(twAcc)); const used=new Set(g.tw.map(x=>x.h)), usedT=new Set();
   const free=()=>{ const pool=accs.filter(x=>!used.has(x.handle)); const loc=pool.filter(x=>!lc||(x.country&&lc.includes(x.country))); const a=(loc.length&&Math.random()<0.7)?pick(loc):pick(pool.length?pool:accs); used.add(a.handle); return a; };
@@ -12779,6 +12815,33 @@ if(state.company) render();
     c.comp9=true; save(); };
   const r=render; render=function(){ try{ comp9Aplicar(); }catch(e){ console.error(e); } return r.apply(this,arguments); };
 }
+if(state.company) render();
+</script>
+<style>
+.ev-pop{--ev:#e2b93b; text-align:center}
+.ev-pop.ev-up{--ev:#6fcf4a} .ev-pop.ev-down{--ev:#ff5d47}
+.ev-head{display:flex; align-items:center; gap:12px; text-align:left; padding:12px 14px; border-radius:12px; background:color-mix(in srgb,var(--ev) 16%,transparent); border-left:5px solid var(--ev); margin-bottom:14px}
+.ev-head h3{margin:0; font-size:19px; line-height:1.2} .ev-head small{color:var(--ev); font-weight:700}
+.ev-ico{font-size:30px}
+.ev-faces{display:flex; justify-content:center; align-items:center; gap:14px}
+.ev-face{display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0}
+.ev-main>:first-child{box-shadow:0 0 0 3px var(--ev),0 0 28px color-mix(in srgb,var(--ev) 55%,transparent); border-radius:50%}
+.ev-vs{font-weight:900; font-style:italic; opacity:.5}
+.ev-txt{font-size:21px; font-weight:800; line-height:1.3; margin:16px 0; overflow-wrap:anywhere}
+.ev-fx{display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-bottom:16px}
+.ev-chip{--c:#6fcf4a; flex:1 1 90px; max-width:160px; padding:10px 6px; border-radius:12px; border:1px solid var(--c); background:color-mix(in srgb,var(--c) 12%,transparent)}
+.ev-chip.down{--c:#ff5d47}
+.ev-chip em{display:block; font-style:normal; font-weight:900; font-size:22px; color:var(--c)} .ev-chip span{font-size:12px}
+.ev-go{width:100%}
+@media (max-height:500px){ .ev-head{padding:6px 12px; margin-bottom:8px} .ev-ico{font-size:22px} .ev-main>:first-child,.ev-faces img{max-width:64px; max-height:64px} .ev-txt{font-size:17px; margin:8px 0} .ev-fx{margin-bottom:8px} .ev-chip{padding:4px 6px} .ev-chip em{font-size:18px} }
+.ev-say{display:flex; align-items:center; gap:14px; margin-bottom:14px; text-align:left}
+.ev-say p{position:relative; flex:1; margin:0; padding:12px 14px; border-radius:12px; border:1px solid var(--ev); background:color-mix(in srgb,var(--ev) 10%,transparent); font-weight:700}
+.ev-say p::before{content:""; position:absolute; left:-7px; top:calc(50% - 6px); width:12px; height:12px; transform:rotate(45deg); border-left:1px solid var(--ev); border-bottom:1px solid var(--ev); background:var(--bg-alt)}
+@media (prefers-reduced-motion:no-preference){ .ev-faces{animation:evhit .45s cubic-bezier(.2,1.6,.4,1)} @keyframes evhit{from{transform:scale(.6); opacity:0}} }
+</style>
+<script>
+STYLE_PRESET['Catro']=ESTILOS_LISTA['Catro']='Barrero';
+{ const r=render; render=function(){ const c=state.company; if(c && !c.catroBarrero){ const f=state.freestylers.find(x=>x.name==='Catro'); if(f){ f.style='Barrero'; c.catroBarrero=true; save(); } } return r.apply(this,arguments); }; }
 if(state.company) render();
 </script>
 </body>

@@ -3278,7 +3278,7 @@ function allCountriesOk(){ return !foreignLocked() || (mxOpen() && !isPandemic()
 const GAME_MODES=[
   {k:'sandbox', name:'Sandbox', img:'mode_sandbox', txt:'Empiezas en el modo infinito: todo desbloqueado, 5 estrellas y dinero infinito. Para montar las LBE que quieras sin preocuparte de nada.'},
   {k:'empresario', name:'Empresario', img:'mode_empresario', txt:'La partida normal: empiezas sin estrellas, con poco dinero y una sola liga, y vas haciendo crecer la empresa temporada a temporada. Si cierras una temporada en negativo, bancarrota.'},
-  {k:'pandemia', name:'Crisis', img:'mode_pandemia', txt:'El modo difícil. Sin ingresos por suscripciones ni Torneo de Plazas: solo ganas con visitas y patrocinadores, y no se puede fichar fuera del país. Las estrellas no son automáticas: si cierras con muchas pérdidas no subes, y con pérdidas enormes bajas. A cambio, +10% de visitas y desde la primera temporada puedes firmar con Playz. Si cierras una temporada en negativo, bancarrota.'}];
+  {k:'pandemia', name:'Crisis', img:'mode_pandemia', txt:'El modo difícil. Sin ingresos por suscripciones ni Torneo de Plazas: solo ganas con visitas y patrocinadores, y no se puede fichar fuera del país. Las estrellas no son automáticas: si cierras con muchas pérdidas no subes, y con pérdidas enormes bajas. A cambio, +10% de visitas. Si cierras una temporada en negativo, bancarrota.'}];
 function newGame(){
   clearUiDrafts();
   const name=(document.getElementById('ng_name').value||'').trim()||'Bazooka';
@@ -5190,12 +5190,21 @@ const SPONSOR_BRANDS = [ // nombre, sector (mismo sector = incompatibles en la m
   ['Gatorade','isotonica','#F26522','#ffffff'],['Powerade','isotonica','#0057B8','#ffffff']
 ];
 /* peso de cada marca en lo que paga por jornada (las grandes pagan más, las pequeñas menos; ninguna supera a Playz) */
-const SPONSOR_MINSTARS = {'Adidas':3,'Nike':3,"McDonald's":3,   // las marcas más grandes
-  'Claro':2,'Samsung':2,'Fernet Branca':2,'Quilmes':2,'Puma':2,'Xbox':2,
-  'Pepsi':1,'Apple Music':1,'Naranja X':1,'Personal':1};   // estrellas de empresa necesarias para que te ofrezcan patrocinio
-const SPONSOR_TIER = {'Adidas':1.25,'Nike':1.25,"McDonald's":1.25,'Claro':1.2,'Samsung':1.2,'Fernet Branca':1.2,'Quilmes':1.15,'Pepsi':1.1,'Puma':1.1,'Xbox':1.1,'Apple Music':1.1,'Naranja X':1.1,'Personal':1.1,
-  'Topper':0.9,'Mostaza':0.9,'Digital Sport':0.9,'Fanta':0.9,'PedidosYa':0.9,'Rappi':0.9,'Flybondi':0.9,'Doritos':0.9,'Powerade':0.9,'Logitech G':0.95,
-  'Kosiuko':0.85,'Shein':0.85,"Lay's":0.85,'New Era':0.85,'Manaos':0.8,'AliExpress':0.8,'OCB':0.7};
+/* niveles según el peso real de cada marca: [estrellas para ofrecerte contrato, pago base por jornada, visitas mínimas por evento] */
+const SP_LV={S:[3,3300,900000], A:[2,2600,650000], B:[1,2000,400000], C:[0,1500,0], D:[0,1100,0]};
+const SP_BRAND_LV={};
+[['S',['Nike','Adidas','Coca-Cola',"McDonald's"]],
+ ['A',['Pepsi','Samsung','PlayStation','Xbox','Puma','Spotify','Mercado Libre','Quilmes']],
+ ['B',['Claro','Movistar','Personal','Mercado Pago','Apple Music','Motorola','Monster Energy','Burger King','KFC','Fernet Branca','Gatorade','Aerolíneas Argentinas','Twitch',"Lay's",'Brahma']],
+ ['D',['Manaos','OCB','RQ','Mostaza','Copa Pluma','Topper','AliExpress']]
+].forEach(([l,ns])=>ns.forEach(n=>SP_BRAND_LV[n]=l));
+const spLv=n=>SP_LV[SP_BRAND_LV[n]||'C'];
+const SPONSOR_MINSTARS={}; Object.keys(SP_BRAND_LV).forEach(n=>SPONSOR_MINSTARS[n]=spLv(n)[0]);
+function spMin(x){ return x && x.name!=='Playz' ? spLv(x.name)[2] : 0; }
+function spAmount(name, stars, ws){ const fx=(SPONSOR_FX[name]||{}).mult||1;   // las ventajas descuentan la mitad que antes
+  return Math.round(spLv(name)[1]*(0.92+Math.random()*0.16)*(1+0.35*stars)*(1-(1-fx)/2)*(ws?2:1)*(state.company.mode==='pandemia'?PAND_SPON:1)*empK()/100)*100; }
+function spMissed(key, views){ const lim=sponsorSlotLimit(); const list=leagueSponsors(key).filter((x,i)=>x&&i<lim&&views<spMin(x));
+  return {names:list.map(x=>x.name), amount:Math.round(list.reduce((a,x)=>a+x.amount,0)*(1+spkVal(key,'spons'))*incK())}; }
 /* ---- patrocinadores con efectos especiales: pagan menos, pero dan ventajas en la liga donde están ---- */
 const SPONSOR_FX = {
   'Copa Pluma':       {fx:'nivel',   mult:0.55, txt:'Neveras para los MCs: +2 de nivel en las jornadas (más Nota y un poco más de visitas)'},
@@ -5231,7 +5240,7 @@ function fxVal(key, fx){ const c=state.company; const sl=c && c.sponsors && c.sp
 function spkFxAdd(key, fx){ return ['stream','views','salary','exfee'].includes(fx) && typeof spkVal==='function' ? spkVal(key,fx) : 0; }
 function leagueHasFx(key, fx){ return fxVal(key,fx)>0; }
 function spPool(key){ const c=spState(); return isWS(key) ? c.wsPool : c.sponsorPool; }
-function fxTag(x){ const e=spFx(x); return e ? `<span class="sp-fx">⚡ ${esc(e.txt)}${e.only&&ldef(e.only)?` <small>(solo en ${ldef(e.only).name}; en otra liga es un patrocinador normal)</small>`:''}</span>` : ''; }
+function fxTag(x){ const m=spMin(x), req=m?`<span class="sp-fx">👁️ Pide mínimo ${m.toLocaleString('es-ES')} visitas por evento (si no llegas, no paga)</span>`:''; const e=spFx(x); return req + (e ? `<span class="sp-fx">⚡ ${esc(e.txt)}${e.only&&ldef(e.only)?` <small>(solo en ${ldef(e.only).name}; en otra liga es un patrocinador normal)</small>`:''}</span>` : ''); }
 function spState(){ const c=state.company; if(!c.sponsors) c.sponsors={}; if(!c.sponsorPool) c.sponsorPool=[]; if(!c.wsPool) c.wsPool=[];
   if(!c.spNoLogo){ c.spNoLogo=true; const NL=["AliExpress", "Ualá", "OCB", "RQ", "Copa Pluma", "Kosiuko", "New Era", "Dexter", "Digital Sport", "Despegar", "Flybondi"]; const bad=x=>x && NL.includes(x.name); const n=c.sponsorPool.filter(bad).length;   // marcas sin logo: fuera del juego (también de partidas guardadas)
     c.sponsorPool=c.sponsorPool.filter(x=>!bad(x)); c.wsPool=c.wsPool.filter(x=>!bad(x)); Object.keys(c.sponsors).forEach(k=>{ c.sponsors[k]=(c.sponsors[k]||[]).map(x=>bad(x)?null:x); }); if(n) sponsorOffers(c.stars||0, n, true); }
@@ -5241,6 +5250,9 @@ function spState(){ const c=state.company; if(!c.sponsors) c.sponsors={}; if(!c.
   if(!c.spAr){ c.spAr=true; const okb=x=>x && SPONSOR_BRANDS.some(b=>b[0]===x.name); const bad=c.sponsorPool.filter(x=>!okb(x)).length;
     c.sponsorPool=c.sponsorPool.filter(okb); c.wsPool=c.wsPool.filter(okb); if(bad) sponsorOffers(c.stars||0, bad, true); }   // los contratos ya firmados no se tocan
   if(!c.spStart){ c.spStart=true; const any=c.sponsorPool.length || Object.values(c.sponsors).flat().some(Boolean); if(!any) sponsorOffers(c.stars||0, 3, true); }
+  if(!c.spLvl){ c.spLvl=true; const st=c.stars||0, had=c.sponsorPool.length;
+    ['sponsorPool','wsPool'].forEach(k=>{ const ws=k==='wsPool'; c[k]=c[k].filter(x=>ws || st>=(SPONSOR_MINSTARS[x.name]||0)); c[k].forEach(x=>{ if(x.name!=='Playz') x.amount=spAmount(x.name, x.stars||st, ws); }); });
+    if(had>c.sponsorPool.length) sponsorOffers(st, had-c.sponsorPool.length, true); }
   if(!c.rqOffered && (c.stars||0)>=1){ c.rqOffered=true; const has=c.sponsorPool.some(x=>x.name==='RQ') || Object.values(c.sponsors).flat().some(x=>x&&x.name==='RQ');
     if(!has && SPONSOR_BRANDS.some(x=>x[0]==='RQ')){ const b=SPONSOR_BRANDS.find(x=>x[0]==='RQ'); const st=c.stars||1; c.sponsorPool.push({id:uid('sp'), name:b[0], cat:b[1], bg:b[2], fg:b[3], amount:Math.round((1000+Math.random()*1800)*(1+0.35*st)*(c.mode==='pandemia'?PAND_SPON:1)*empK()/100)*100, stars:st}); c.newOffers=(c.newOffers||0)+1; } }
   return c; }
@@ -5251,8 +5263,7 @@ function sponsorOffers(stars, n, raw, ws){
   const out=[];
   for(let i=0;i<n && i<free.length;i++){
     const [name,cat,bg,fg]=free[i];
-    const fxm=((SPONSOR_FX[name]||{}).mult||1)*(ws?2:1)*(SPONSOR_TIER[name]||1);
-    const amount = name==='Playz' ? playzAmount(stars) : Math.round((1000+Math.random()*1800)*(1+0.35*stars)*fxm*(state.company.mode==='pandemia'?PAND_SPON:1)*empK()/100)*100;
+    const amount = name==='Playz' ? playzAmount(stars) : spAmount(name, stars, ws);
     out.push({id:uid('sp'), name, cat, bg, fg, amount, stars});
   }
   if(ws){ if(!c.wsPool) c.wsPool=[]; c.wsPool.push(...out); } else { c.sponsorPool.push(...out); c.newOffers=(c.newOffers||0)+out.length; }
@@ -8663,6 +8674,8 @@ ACHIEVEMENTS.push({id:'el_uno', name:'EL UNO', desc:'Haz que Chili Parker haga u
   add('caja_100k','CAJA FUERTE','Ten 1.000.000 € en caja',40,'💰');
   add('todos_contra_todos','TODOS CONTRA TODOS','Organiza un Todos contra todos',25,'⚔️');
   add('cinco_tct','HABITUAL DEL ROUND','Organiza 5 Todos contra todos',50,'🔥');
+  add('pedido_batalla','A PEDIDO DEL PÚBLICO','Juega una batalla que te pedía la gente',30,'🙌');
+  add('pedido_competidor','LO PEDÍAN A GRITOS','Pon en el cartel a un competidor que te pedía la gente',30,'📣');
   add('platino','PLATINO','Consigue todos los logros',200,'🏆');
   ACHIEVEMENTS[ACHIEVEMENTS.length-1].plat=true;
 })();
@@ -10014,23 +10027,23 @@ const COPA_J={16:[3,4,5,6],8:[2,4,6]};
 function copaJ(C){ return COPA_J[copaSize(C)]||COPA_J[16]; }
 function copaDue(baz,C){ return copaJ(C).filter(j=>baz>=j).length; }   // rondas que ya toca jugar según las jornadas de Liga Bazooka jugadas
 function copaMes(C,r){ return ['febrero','abril','junio','agosto','octubre','diciembre'][copaJ(C)[r]-1]||''; }
-function copaCalTxt(C){ const J=copaJ(C), p=copaNames(C).map((n,r)=>`${n==='Semifinales'?'semis':n.toLowerCase()} en la J${J[r]} (${copaMes(C,r)})`); return p.length>1 ? p.slice(0,-1).join(', ')+' y '+p[p.length-1] : p[0]; }
+function copaCalTxt(C){ const J=copaJ(C), p=copaNames(C).map((n,r)=>`${n==='Semifinales'?'semis':n.toLowerCase()} en tu evento ${J[r]}`); return p.length>1 ? p.slice(0,-1).join(', ')+' y '+p[p.length-1] : p[0]; }
 function copaHtml(n){ const C=escData().copa||[], size=copaSize(C), names=copaNames(C), tot=names.length, half=size>>1;
   const SC=escData().copaSc||[]; const slot=(r,i)=>{ const f=C[r]&&fby(C[r][i]), nx=C[r+1]&&C[r+1][i>>1]; const isW=nx&&f&&nx===f.id, sc=isW&&SC[r]?SC[r][i>>1]:''; return `<div class="br-p ${nx?(isW?'win':'out'):''}">${f?jAv(f,28)+esc(f.name):'Por definir'}${sc?`<span class="br-s">${esc(sc)}</span>`:''}</div>`; };
-  const lbl=r=>`<small>${names[r]}<br>J${copaJ(C)[r]} · ${copaMes(C,r)}</small>`;
+  const lbl=r=>`<small>${names[r]}<br>Evento ${copaJ(C)[r]}</small>`;
   // lado = 0 (izquierda: primera mitad de cada ronda) o 1 (derecha: segunda mitad). La final (2 escritores) va en el centro.
   const col=(r,lado)=>{ const n=size>>r, h=n>>1, off=lado*h; return `<div class="br-col">${lbl(r)}${Array.from({length:h/2},(_,m)=>`<div class="br-m">${slot(r,off+2*m)}${slot(r,off+2*m+1)}</div>`).join('')}</div>`; };
   const rondas=Array.from({length:tot-1},(_,r)=>r);   // todas menos la final
   const izq=rondas.map(r=>col(r,0)).join(''), der=rondas.slice().reverse().map(r=>col(r,1)).join('');
   const ch=C[tot]&&fby(C[tot][0]);
   const mid=`<div class="br-col br-mid">${lbl(tot-1)}<div class="br-m">${slot(tot-1,0)}${slot(tot-1,1)}</div><small>Campeón</small><div class="br-m"><div class="br-p ${ch?'win':''}">${ch?'🏆 '+jAv(ch,28)+esc(ch.name):'🏆 ?'}</div></div></div>`;
-  return `<div class="un-card">${unHead(n,`Torneo de eliminación directa · ${size} escritores (${half} por lado)`)}<div class="br"><div class="br-side"><div class="br-sl">Lado A · ${half} escritores</div><div class="br-cols">${izq}</div></div>${mid}<div class="br-side"><div class="br-sl">Lado B · ${half} escritores</div><div class="br-cols">${der}</div></div></div>${ch?'':`<small class="step-note">⏱️ Se juega sola con tus jornadas de Liga Bazooka: ${copaCalTxt(C)}. Si al terminar la temporada faltan rondas, se simulan todas de una.</small>`}</div>`; }
+  return `<div class="un-card">${unHead(n,`Torneo de eliminación directa · ${size} escritores (${half} por lado)`)}<div class="br"><div class="br-side"><div class="br-sl">Lado A · ${half} escritores</div><div class="br-cols">${izq}</div></div>${mid}<div class="br-side"><div class="br-sl">Lado B · ${half} escritores</div><div class="br-cols">${der}</div></div></div>${ch?'':`<small class="step-note">⏱️ Se juega sola con tus jornadas de Liga Bazooka y Bazooka MX: ${copaCalTxt(C)}. Si al terminar la temporada faltan rondas, se simulan todas de una.</small>`}</div>`; }
 
 /* === simular a mano la jornada under de cada periodo de 2 meses (también se sigue simulando sola al acabar tus eventos) === */
 function uqSimBox(){ try{ const E=uqState(), q=E.uq[E.year]||0, baz=uqBaz(E);
   if(q>=6) return `<div class="un-sim"><b>✅ Temporada ${E.year}: las 6 jornadas under ya se han simulado.</b><p>La siguiente jornada será al empezar la próxima temporada.</p></div>`;
   const copa=((q+1)%2===0), ok=baz>q;
-  return `<div class="un-sim"><b>🎤 Jornada under ${q+1} de 6 · ${esc(UQ_MESES[q])} ${E.year}</b><p>Se desbloquea una jornada under por cada jornada de Liga Bazooka que juegues (esta temporada: ${baz}). Simula una jornada de Pluma en Punga y de Barras del West${'. La Copa Bars (16 escritores) se juega sola con tus jornadas de Liga Bazooka: '+copaCalTxt(escData().copa||[])}.</p>${ok?`<button class="btn primary" onclick="uqManual()">▶ Simular jornada under</button>`:`<button class="btn" disabled>🔒 Juega la jornada ${q+1} de Liga Bazooka para desbloquearla</button>`}</div>`; }catch(e){ console.error(e); return ''; } }
+  return `<div class="un-sim"><b>🎤 Jornada under ${q+1} de 6 · ${esc(UQ_MESES[q])} ${E.year}</b><p>Se desbloquea una jornada under por cada jornada de Liga Bazooka que juegues (esta temporada: ${baz}). Simula una jornada de Pluma en Punga y de Barras del West${'. La Copa Bars (16 escritores) se juega sola con tus jornadas de Liga Bazooka y Bazooka MX: '+copaCalTxt(escData().copa||[])}.</p>${ok?`<button class="btn primary" onclick="uqManual()">▶ Simular jornada under</button>`:`<button class="btn" disabled>🔒 Juega la jornada ${q+1} de Liga Bazooka para desbloquearla</button>`}</div>`; }catch(e){ console.error(e); return ''; } }
 function uqManual(){ const E=uqState(), q=E.uq[E.year]||0; if(q>=6){ toast('Ya se simularon las 6 jornadas under de esta temporada.'); return; }
   if(uqBaz(E)<=q){ toast(`Antes tienes que jugar la jornada ${q+1} de Liga Bazooka.`); return; }
   uqRun(E,q+1); const list=E.uPop||[]; E.uPop=[]; E.uNew=false; save(); render(); if(list.length) uqPop(list); }
@@ -11098,16 +11111,17 @@ function jBattleRun(){ const E=jData(), a=E.act; if(!a||a.w!==2) return;
     const gap=w.nivel-l.nivel, r=Math.random(), pb=Math.min(0.45,Math.max(0,gap)/50); let score;
     if(gap<0) score= r<0.75 ? '2-1' : '3-0'; else score= r<pb ? '3-0 Body' : (r<pb+0.4 ? '3-0' : '2-1');
     const dw=score==='3-0 Body'?3:(score==='3-0'?2:1); w.m.forEach(f=>addHype(f.id, dw)); l.m.forEach(f=>addHype(f.id, score==='2-1'?-0.5:-1.5));
-    if(isReq){ w.m.forEach(f=>addHype(f.id,2)); l.m.forEach(f=>addHype(f.id,1)); } if(isEst) w.m.forEach(f=>addHype(f.id,1)); det.push({w:w.id, l:l.id, w2:w.m[1]&&w.m[1].id, l2:l.m[1]&&l.m[1].id, score, v, hy:Math.round(hy), hf, dw, req:isReq, est:isEst}); achChiliBody(score, w.m);
+    if(isReq){ w.m.forEach(f=>addHype(f.id,2)); l.m.forEach(f=>addHype(f.id,1)); } if(isEst) w.m.forEach(f=>addHype(f.id,1)); det.push({w:w.id, l:l.id, w2:w.m[1]&&w.m[1].id, l2:l.m[1]&&l.m[1].id, score, v, hy:Math.round(hy), hf, dw, req:isReq, est:isEst}); achChiliBody(score, w.m); if(isReq){ try{ unlockAch(a.req.length===1?'pedido_competidor':'pedido_batalla'); }catch(e){} }
     l.m.forEach(f=>jBaja(f,score==='3-0 Body')); w.m.forEach(f=>{ jSube(f,1); f.fama=Math.min(99,f.fama+1); }); return [w.name,l.name,v]; });
   if(ev&&ev.h){ const f=fby(ev.id); f.hype=Math.round(clamp((f.hype==null?50:f.hype)+ev.h,1,99)*10)/10; }
   /* balance: solo el 40% de la ganancia neta del evento (lo que supera el costo) */
+  const spm=spMissed(key, views); income-=spm.amount;
   if(income>cost) income=Math.round(cost+(income-cost)*EVENT_PROFIT_K);
   if(!c.infinite) c.money+=income;
   const before=c.stars||0; c.reputation+=Math.round(views/REP_DIV);
   while(c.stars<5 && c.reputation>=STAR_THRESHOLDS[c.stars+1]) c.stars++;
   if(c.stars>before) sponsorOffers(c.stars,3);
-  const dbTxt=[ev ? esc(battleEventLabel(ev)) : '', a.ans.length ? `💬 Efecto del Dbate: ×${mult.toFixed(2)} en visitas y ganancias` : '', sv ? `🎟️ ${sv.rd.n}: ${sv.sold.toLocaleString('es-ES')}/${sv.cap.toLocaleString('es-ES')} entradas a ${usd(sv.p)} · taquilla ${usd(sv.rev)}` : '', det.some(x=>x.req) ? `🔥 Batalla pedida por la gente (${jReqTxt(a.req)}): +${Math.round((REQ_MULT-1)*100)}% visitas y ganancias y más hype` : '', det.some(x=>x.est) ? `⭐ Estelar: +${Math.round((EST_MULT-1)*100)}% visitas y ganancias` : ''].filter(Boolean).join(' · ');
+  const dbTxt=[ev ? esc(battleEventLabel(ev)) : '', spm.names.length ? `🤝 No se llegó al mínimo de visitas de ${esc(spm.names.join(', '))}: −${money(spm.amount)}` : '', a.ans.length ? `💬 Efecto del Dbate: ×${mult.toFixed(2)} en visitas y ganancias` : '', sv ? `🎟️ ${sv.rd.n}: ${sv.sold.toLocaleString('es-ES')}/${sv.cap.toLocaleString('es-ES')} entradas a ${usd(sv.p)} · taquilla ${usd(sv.rev)}` : '', det.some(x=>x.req) ? `🔥 Batalla pedida por la gente (${jReqTxt(a.req)}): +${Math.round((REQ_MULT-1)*100)}% visitas y ganancias y más hype` : '', det.some(x=>x.est) ? `⭐ Estelar: +${Math.round((EST_MULT-1)*100)}% visitas y ganancias` : ''].filter(Boolean).join(' · ');
   E.list.push({key, year:E.year, date:a.battleDate, host:H[0], sede:a.sede||null, res, views, net:income-cost, db:a.ans.length?+mult.toFixed(2):null, bat:a.card.map(p=>p.slice()), ev:ev?battleEventLabel(ev):null});
   a.R={res, views, net:income-cost, det, income, cost, dbTxt}; a.w=3; save(); render();
   window.__jr=jRFrom(a);
@@ -11214,8 +11228,9 @@ function uqTweets(res){ const accs=shuffle(TWITTEROS.filter(t=>!t.special).map(t
     if(c.champ){ const a=any(); used.add(a.handle); tw.push(mk(a,`🏆 ${c.champ} es el campeón de la ${c.name}. Merecidísimo`,ci)); } });
   return tw; }
 function uqBaz(E){ return (E.list||[]).filter(j=>j.key==='fms_argentina' && j.year===E.year).length; }   // jornadas de Liga Bazooka jugadas esta temporada
+function copaEv(E){ return (E.list||[]).filter(j=>(j.key==='fms_argentina'||j.key==='fms_mexico') && j.year===E.year).length; }   // la Copa Bars avanza con Argentina y México
 function uqCopaAuto(E){ let did=false;
-  for(let g=0; g<5; g++){ const C=escData().copa||[], played=C.length?C.length-1:0; if(played>=copaDue(uqBaz(E),C)) break;
+  for(let g=0; g<5; g++){ const C=escData().copa||[], played=C.length?C.length-1:0; if(played>=copaDue(copaEv(E),C)) break;
     const r=uqCopa(); if(!r) break;
     const res={q:0, copaOnly:true, year:E.year, comps:[{key:'bars',name:'Copa Bars',title:r.round,matches:r.matches,champ:r.champ}]}; res.tw=uqTweets(res);
     try{ if(r.champ){ const f=state.freestylers.find(x=>x.name===r.champ); if(f){ uqHot(f); uqHot(f); uqHot(f); } } }catch(e){ console.error(e); }
@@ -12432,7 +12447,7 @@ if(state.company) render();
 </script>
 <script>
 /* === stats actualizadas (escritores_nivel_fama_hype.txt): nivel, fama y hype iniciales · solo afecta a partidas nuevas === */
-{ const S7={"Chili Parker":[90,81,83],"Stuart":[88,84,84],"Alkoy":[81,80,79],"Yun":[81,76,79],"Giro":[81,76,79],"Cill":[81,74,76],"Gustavo Ramos":[80,73,75],"Papo":[75,84,80],"Underdann":[79,79,72],"Brillante":[79,78,79],"Mecha":[78,80,78],"Sony":[78,83,81],"Markitos":[78,75,73],"Divine":[78,71,73],"Kotalbangaz":[78,71,80],"Dtoke":[77,82,74],"Big Soul":[77,77,70],"Compás":[77,74,72],"Nico RPZ":[77,72,73],"Acru":[76,83,82],"Wolf":[76,74,68],"Jubriga":[76,70,70],"Kodigo":[75,77,70],"Humo Aliens":[75,71,68],"Tempt":[75,70,70],"Nacho":[74,79,78],"Klan":[74,79,73],"Zaina":[75,77,76],"Arceniko":[74,73,72],"Pantera":[74,72,74],"Caleb Santos":[74,63,69],"Larrix":[73,79,77],"T&K":[73,74,58],"Musher":[73,75,69],"Library":[71,62,70],"Vardo":[71,62,70],"Jaff":[72,73,74],"La Joaqui":[72,80,77],"Tortu":[72,70,61],"Maxim":[72,68,70],"Dani":[71,79,70],"Ecko":[71,79,73],"Ovi Sin Miedo":[71,69,69],"Laucha":[73,48,62],"Barba Roja":[70,75,71],"Polak":[72,47,60],"Pichi":[70,48,56],"Zala":[70,42,41],"Too Yugan":[69,78,79],"Rusty":[69,73,71],"Low":[71,68,72],"El Diego":[69,68,70],"Nivi":[70,56,59],"Rew":[71,49,52],"As One":[70,48,52],"Alkimia":[69,43,34],"Replik":[69,84,71],"Coqeein":[68,79,71],"HDR":[69,76,71],"Dass":[69,61,70],"Oldz":[69,42,45],"Catro":[68,48,55],"Wade Will":[68,48,49],"Attei":[68,41,41],"L.Soto":[70,39,49],"Koda":[67,41,63],"Odalarte":[67,58,51],"Flecha":[68,40,54],"Rife":[67,40,69],"Wolty":[65,73,71],"El Niño":[64,61,64],"Franchute":[64,51,47],"Zacro":[64,40,30],"K1":[64,42,40],"Aixa":[64,51,40],"Cóndor":[66,46,48],"Iann Cavs":[63,36,28],"Allflex":[63,35,51],"ZK":[62,36,34],"BurbuMC":[67,43,42],"Super M":[67,45,40],"Maldito Pérez":[63,38,35],"Brunelix":[60,32,32],"Joven Buda":[58,30,40],"Zaki":[58,29,30],"Detepe":[58,28,45],"Aczino":[89,85,81],"Muelas de Gallo":[89,78,79],"Danger":[87,78,80],"Blue One":[85,78,79],"Majia":[83,74,75],"Juan Zárate":[80,75,76],"Proof":[81,75,79],"Sipowan":[80,74,74],"El Grave":[80,73,74],"Dizaster":[79,75,77],"Eptos Uno":[79,75,76],"Terro":[79,70,73],"Bizor":[78,75,73],"Dominic":[78,74,74],"Faruz Feet":[77,75,74],"Quezada":[77,75,71],"Ill Máscaras":[76,78,73],"Eric el Niño":[76,74,74],"Hadrian":[78,74,69],"Gino":[79,72,67],"Jack Adrenalina":[75,73,73],"T-Killa":[75,73,71],"Kooper Kaiser":[75,70,73],"Metrik Vader":[74,71,71],"Hekos":[74,70,70],"Santa RM":[73,81,75],"Neocc":[73,73,69],"Denter":[73,71,70],"Bull Romero":[71,71,71],"Driock":[71,66,64],"NYD":[73,64,70],"D Glocks":[71,56,54],"Garza":[70,79,73],"RC":[69,80,74],"Jony Beltrán":[69,78,72],"Tavo Morales":[69,69,68],"Doble N":[69,65,64],"Dante":[68,68,61],"Sandra":[60,70,66],"El Menor":[83,80,79],"Cevladé":[81,75,70],"Teorema":[80,80,75],"Jokker":[80,70,69],"Astropoeta":[79,62,64],"Sempiterno":[79,56,60],"Ricto":[78,68,62],"Stigma":[76,74,66],"Joqqer":[76,66,63],"NFX":[73,76,68],"Basek":[73,67,60],"Inefable":[73,52,56],"Blazzt":[72,64,58],"Claudio Bastardo":[72,46,50],"Tommy HHB":[71,50,48],"Ánimo":[70,44,48],"Niko Viento":[69,43,46],"Namir":[68,42,45],"Benjast":[67,40,44],"Michi La Mecca":[64,36,42],"Jaloner":[82,77,75],"Blon":[80,81,78],"Keyblade":[78,83,76],"Bha":[78,75,74],"Xlmen":[78,66,74],"Emesh":[77,68,72],"Piezas":[79,77,74],"Sweet Pain":[75,81,79],"Sawi Elekipo":[73,72,74],"Skone":[71,83,79],"JQ Reyes":[77,70,73],"Morbus Sonicko":[76,70,72],"Wasok":[75,71,73],"Impak":[74,69,71],"JP":[74,69,71],"Nefi":[71,75,73],"Prodemm":[86,73,75],"Akapellah":[83,80,81]};
+{ const S7={"Chili Parker":[90,81,83],"Stuart":[88,84,84],"Alkoy":[81,80,79],"Yun":[83,76,79],"Giro":[84,76,79],"Cill":[83,74,76],"Gustavo Ramos":[80,73,75],"Papo":[75,84,80],"Underdann":[79,79,72],"Brillante":[79,78,79],"Mecha":[78,80,78],"Sony":[78,83,81],"Markitos":[78,75,73],"Divine":[78,71,73],"Kotalbangaz":[78,71,80],"Dtoke":[77,82,74],"Big Soul":[77,77,70],"Compás":[77,74,72],"Nico RPZ":[77,72,73],"Acru":[76,83,82],"Wolf":[76,74,68],"Jubriga":[76,70,70],"Kodigo":[75,77,70],"Humo Aliens":[75,71,68],"Tempt":[75,70,70],"Nacho":[74,79,78],"Klan":[74,79,73],"Zaina":[75,77,76],"Arceniko":[74,73,72],"Pantera":[74,72,74],"Caleb Santos":[74,63,69],"Larrix":[73,79,77],"T&K":[73,74,58],"Musher":[73,75,69],"Library":[71,62,70],"Vardo":[71,62,70],"Jaff":[72,73,74],"La Joaqui":[72,80,77],"Tortu":[72,70,61],"Maxim":[72,68,70],"Dani":[71,79,70],"Ecko":[71,79,73],"Ovi Sin Miedo":[71,69,69],"Laucha":[73,48,62],"Barba Roja":[70,75,71],"Polak":[72,47,60],"Pichi":[70,48,56],"Zala":[70,42,41],"Too Yugan":[69,78,79],"Rusty":[69,73,71],"Low":[71,68,72],"El Diego":[69,68,70],"Nivi":[70,56,59],"Rew":[71,49,52],"As One":[70,48,52],"Alkimia":[69,43,34],"Replik":[69,84,71],"Coqeein":[68,79,71],"HDR":[69,76,71],"Dass":[69,61,70],"Oldz":[69,42,45],"Catro":[68,48,55],"Wade Will":[68,48,49],"Attei":[68,41,41],"L.Soto":[70,39,49],"Koda":[67,41,63],"Odalarte":[67,58,51],"Flecha":[68,40,54],"Rife":[67,40,69],"Wolty":[65,73,71],"El Niño":[64,61,64],"Franchute":[64,51,47],"Zacro":[64,40,30],"K1":[64,42,40],"Aixa":[64,51,40],"Cóndor":[66,46,48],"Iann Cavs":[63,36,28],"Allflex":[63,35,51],"ZK":[62,36,34],"BurbuMC":[67,43,42],"Super M":[67,45,40],"Maldito Pérez":[63,38,35],"Brunelix":[60,32,32],"Joven Buda":[58,30,40],"Zaki":[58,29,30],"Detepe":[58,28,45],"Aczino":[89,85,81],"Muelas de Gallo":[89,78,79],"Danger":[87,78,80],"Blue One":[85,78,79],"Majia":[83,74,75],"Juan Zárate":[80,75,76],"Proof":[81,75,79],"Sipowan":[80,74,74],"El Grave":[80,73,74],"Dizaster":[79,75,77],"Eptos Uno":[79,75,76],"Terro":[79,70,73],"Bizor":[78,75,73],"Dominic":[78,74,74],"Faruz Feet":[77,75,74],"Quezada":[77,75,71],"Ill Máscaras":[76,78,73],"Eric el Niño":[76,74,74],"Hadrian":[78,74,69],"Gino":[79,72,67],"Jack Adrenalina":[75,73,73],"T-Killa":[75,73,71],"Kooper Kaiser":[75,70,73],"Metrik Vader":[74,71,71],"Hekos":[74,70,70],"Santa RM":[73,81,75],"Neocc":[73,73,69],"Denter":[73,71,70],"Bull Romero":[71,71,71],"Driock":[71,66,64],"NYD":[73,64,70],"D Glocks":[71,56,54],"Garza":[70,79,73],"RC":[69,80,74],"Jony Beltrán":[69,78,72],"Tavo Morales":[69,69,68],"Doble N":[69,65,64],"Dante":[68,68,61],"Sandra":[60,70,66],"El Menor":[83,80,79],"Cevladé":[81,75,70],"Teorema":[80,80,75],"Jokker":[80,70,69],"Astropoeta":[79,62,64],"Sempiterno":[79,56,60],"Ricto":[78,68,62],"Stigma":[76,74,66],"Joqqer":[76,66,63],"NFX":[73,76,68],"Basek":[73,67,60],"Inefable":[73,52,56],"Blazzt":[72,64,58],"Claudio Bastardo":[72,46,50],"Tommy HHB":[71,50,48],"Ánimo":[70,44,48],"Niko Viento":[69,43,46],"Namir":[68,42,45],"Benjast":[67,40,44],"Michi La Mecca":[64,36,42],"Jaloner":[82,77,75],"Blon":[80,81,78],"Keyblade":[78,83,76],"Bha":[78,75,74],"Xlmen":[78,66,74],"Emesh":[77,68,72],"Piezas":[79,77,74],"Sweet Pain":[75,81,79],"Sawi Elekipo":[73,72,74],"Skone":[71,83,79],"JQ Reyes":[77,70,73],"Morbus Sonicko":[76,70,72],"Wasok":[75,71,73],"Impak":[74,69,71],"JP":[74,69,71],"Nefi":[71,75,73],"Prodemm":[86,73,75],"Akapellah":[83,80,81]};
   Object.entries(S7).forEach(([n,[nv,fm,hy]])=>{
     if(STAT_FIX[n]){ STAT_FIX[n][0]=nv; STAT_FIX[n][1]=fm; STAT_FIX[n][2]=hy; }
     if(PACK3[n]){ PACK3[n][0]=nv; PACK3[n][1]=fm; PACK3[n][2]=hy; }
@@ -12843,6 +12858,72 @@ if(state.company) render();
 STYLE_PRESET['Catro']=ESTILOS_LISTA['Catro']='Barrero';
 { const r=render; render=function(){ const c=state.company; if(c && !c.catroBarrero){ const f=state.freestylers.find(x=>x.name==='Catro'); if(f){ f.style='Barrero'; c.catroBarrero=true; save(); } } return r.apply(this,arguments); }; }
 if(state.company) render();
+</script>
+<script>
+/* === La gente pide de vuelta a quien hace tiempo que no pones y rendía bien === */
+const RET_JOR=5, RET_PROB=0.35;
+function jComebacks(d){ const E=jData(), H=ESC_HOSTS[d.host]||ESC_HOSTS[0], hk=nrm(H[0].replace(/ \(.*\)$/,''));
+  const rt=dpUTC(jReqRef(d)), mx=ldef(d.key).mx, m={}; let sum=0, tot=0;
+  (E.list||[]).forEach(j=>{ if(!j.date) return; const t=dpUTC(j.date);
+    (j.res||[]).forEach(r=>{ const v=r[2]||0; sum+=v; tot++;
+      [r[0],r[1]].forEach((side,i)=>String(side).split(' & ').forEach(n=>{ const x=m[n]||(m[n]={n:0,w:0,v:0,last:0}); x.n++; x.v+=v; if(i===0) x.w++; x.last=Math.max(x.last,t); })); }); });
+  const avg=tot?sum/tot:0;
+  const dates=(E.list||[]).filter(j=>j.date).map(j=>dpUTC(j.date));
+  return state.freestylers.filter(f=>{ const x=m[f.name]; if(!x || nrm(f.name)===hk || (mx && f.country!=='México') || jRefDef(f.id,d)) return false;
+    if(dates.filter(t=>t>x.last).length<RET_JOR) return false;   // jornadas jugadas desde su última batalla
+    if((E.reqLog||[]).some(l=>l.k===String(f.id) && Math.abs(rt-dpUTC(l.d))/864e5<=REQ_COOL)) return false;
+    return x.w/x.n>=0.6 || x.v/x.n>=avg*1.15; }); }
+{ const p0=jReqPick; jReqPick=function(d){
+    try{ const c=jComebacks(d);
+      if(c.length && Math.random()<RET_PROB){ const E=jData(), r=[pick(c).id], log=(E.reqLog=E.reqLog||[]);
+        log.push({k:jReqKey(r), d:jReqRef(d)}); if(log.length>40) log.splice(0,log.length-40); save(); return r; }
+    }catch(e){ console.error(e); }
+    return p0.apply(this,arguments); }; }
+{ const h0=jReqHtml; jReqHtml=function(d){ let h=h0.apply(this,arguments); const r=d.req;
+    if(r && r.length===1){ const f=fby(r[0]); if(f && !jIsHot(f)) h=h.replace('Viene arrasando en el Under.','Hace tiempo que no lo pones y venía dando buenos resultados y visitas.'); }
+    return h; }; }
+if(state.company) render();
+</script>
+<script>
+/* === Playz y RQ ya no son patrocinadores (tampoco en partidas guardadas) === */
+const SP_OUT=['Playz','RQ'];
+for(let i=SPONSOR_BRANDS.length-1;i>=0;i--) if(SP_OUT.includes(SPONSOR_BRANDS[i][0])) SPONSOR_BRANDS.splice(i,1);
+sponsorPlayz=function(){};
+{ const s0=spState; spState=function(){ const old=!!(state.company&&state.company.spLvl), c=s0.apply(this,arguments);
+    // se limpia sin crear listas nuevas: quien ya tenga una lista en la mano debe seguir escribiendo en la misma
+    const out=x=>x&&SP_OUT.includes(x.name);
+    [c.sponsorPool,c.wsPool].forEach(l=>{ for(let i=l.length-1;i>=0;i--) if(out(l[i])) l.splice(i,1); });
+    Object.values(c.sponsors).forEach(l=>(l||[]).forEach((x,i)=>{ if(out(x)) l[i]=null; }));
+    // repone una sola vez las ofertas que se hayan perdido por el fallo de "hueco libre"
+    if(!c.spFix){ c.spFix=true; if(old && c.sponsorPool.length<3) sponsorOffers(c.stars||0, 3-c.sponsorPool.length, true); }
+    return c; }; }
+if(state.company){ spState(); save(); render(); }
+</script>
+<script>
+/* === niveles nuevos de Giro, Yun y Cill (una sola vez en cada partida; después suben y bajan como siempre) === */
+const NV_SET={'Giro':84,'Yun':83,'Cill':83};
+function nvApply(){ const c=state.company; if(!c || c.nvGYC || !state.freestylers) return;
+  state.freestylers.forEach(f=>{ const v=NV_SET[f.name]; if(v && !f.custom){ f.nivel=v; f.nmax=v; f.xp=0; f.xpL=0; } }); c.nvGYC=true; save(); }
+{ const r0=render; render=function(){ try{ nvApply(); }catch(e){ console.error(e); } return r0.apply(this,arguments); }; }
+if(state.company) render();
+</script>
+<script>
+/* === Giro, Yun y Cill: 80% de rechazar batallar entre ellos ("no puedo escribir 6/9 rounds") === */
+const VS_TRIO=['giro','yun','cill'], VS_P=0.8;
+const vsIs=f=>!!f && VS_TRIO.includes(nrm(f.name));
+const vsSig=p=>p.map(String).sort().join('+');
+{ const d0=jRefDef; jRefDef=function(id,d,rv){ const r=d0.apply(this,arguments); if(r) return r;
+    const f=fby(id); if(!vsIs(f)) return null;
+    const R=rv?[rv]:jRivales(d,id); if(!R.some(vsIs)) return null;
+    const pair=d.card.find(p=>p.includes(id));
+    return {p:VS_P, vs:true, msg:`No puedo escribir ${pair&&pair.length===4?9:6} rounds`}; }; }
+{ const k0=jRollKey; jRollKey=function(d,id){ const r=jRefDef(id,d); if(r && r.vs){ const pair=d.card.find(p=>p.includes(id)); if(pair) return 'vs:'+vsSig(pair)+'#'+id; } return k0.apply(this,arguments); }; }
+{ const r0=jRefusals; jRefusals=function(d){ d.rolled=d.rolled||{};
+    d.card.forEach(pair=>{ const sig='vs:'+vsSig(pair); if(d.rolled[sig]!==undefined) return;
+      const c=pair.filter(id=>{ const r=jRefDef(id,d); return r && r.vs; }); if(!c.length) return;
+      d.rolled[sig]=true; const bye=Math.random()<VS_P ? c[Math.floor(Math.random()*c.length)] : null;   // una sola tirada por batalla; si se niega, se niega uno de los dos
+      c.forEach(id=>{ d.rolled[sig+'#'+id]=(id===bye); }); });
+    return r0.apply(this,arguments); }; }
 </script>
 </body>
 </html>

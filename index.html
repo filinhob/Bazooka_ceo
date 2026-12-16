@@ -13493,10 +13493,26 @@ select[aria-label="País"]{font-size:16px;font-weight:700;padding:11px 14px;min-
     <section ${bloque}>${titulo('👥 Tus twitteros', mios.length?'Las cuentas que creaste.':'Todavía no creaste ninguna.')}
     ${mios.map((t,i)=>`<div style="display:flex;gap:10px;align-items:center">${t.img?`<img src="${t.img}" alt="" style="width:40px;height:40px;border-radius:50%">`:''}<span style="flex:1"><b>@${esc(t.handle)}</b><br><small>👍 ${esc(t.fav.join(', ')||'nadie')} · 👎 ${esc(t.hate.join(', ')||'nadie')}</small></span><button class="btn small danger" onclick="exBorrar(${i})">Borrar</button></div>`).join('')}
     </section>
+    <section ${bloque}>${titulo('💾 Descargar el juego','Guarda una copia del HTML. Tus partidas no van incluidas: se exportan aparte.')}
+    <button class="btn primary" onclick="exDescargar()">⬇️ Descargar HTML</button>
+    </section>
   </div>`;
   const rm0=renderMenu;
   renderMenu=function(){ if(state.ui.menuMode==='extra') return pantalla(); const h=rm0.apply(this,arguments);
-    return state.ui.menuMode ? h : h.replace(/<\/div>(\s*<div class="mm-credit">)/,(m,c)=>'<button class="btn mm-btn mm-extra" style="margin-top:14px" onclick="state.ui.menuMode=\'extra\'; render()">✨ Extra<small>Twitteros, divisa y fondo</small></button></div>'+c); };
+    return state.ui.menuMode ? h : h.replace(/<\/div>(\s*<div class="mm-credit">)/,(m,c)=>'<button class="btn mm-btn mm-extra" style="margin-top:14px" onclick="state.ui.menuMode=\'extra\'; render()">✨ Extra<small>Twitteros, divisa, fondo y descarga</small></button></div>'+c); };
+
+  /* descarga del propio HTML: se vuelve a leer el archivo original, no la pantalla ya pintada */
+  window.exDescargar=()=>{
+    const nombre='bazooka_ceo.html';
+    const fallo=()=>toast(location.protocol==='file:' ? 'El navegador no deja copiarlo al abrirlo como archivo: ya tienes el HTML en tu dispositivo.' : 'No se pudo descargar el juego.');
+    const entrega=txt=>{
+      if(window.AndroidBridge && AndroidBridge.saveFile){ AndroidBridge.saveFile(nombre, txt); return; }
+      const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/html'})); a.download=nombre;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); };
+    const x=new XMLHttpRequest();
+    x.onload=()=>{ if((x.status===200 || x.status===0) && x.responseText) entrega(x.responseText); else fallo(); };
+    x.onerror=fallo;
+    try{ x.open('GET', location.href.split('#')[0]); x.send(); }catch(e){ fallo(); } };
 
   window.exDivisa=k=>{ money0.cur=k; guardar(KM,money0); render(); };
   window.exTasa=(k,v)=>{ const n=parseFloat(v); if(n>0){ money0[k]=n; guardar(KM,money0); } render(); };

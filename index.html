@@ -10258,15 +10258,20 @@ function jResultTw(det, key, views, avgHy, host){
   return {tw, vt};
 }
 var JR_ANIM=null;
+/* resumen muy breve de cada round, según el marcador */
+function jRondas(x, gana, pierde){ const m=String(x.score).match(/^(\d)-(\d)/); if(!m) return [];
+  const r=Array(+m[1]).fill(true); if(+m[2]) r.splice((x.v||0)%2, 0, false);
+  const F=['pegó más fuerte','tuvo las mejores barras','conectó mejor con el público','respondió con más ingenio','llevó mejor la métrica','encontró los puntos débiles'];
+  return r.map((w,k)=>{ const body=/body/i.test(x.score) && k===r.length-1; return `<div class="rd ${w?'':'rd-l'}"><b>R${k+1}</b><span><em>${esc(w?gana:pierde)}</em> ${body?'lo dejó sin respuesta: ¡bodybag!':F[((x.v||0)+k*5)%F.length]}</span></div>`; }); }
 function jResultPop(){
   const R=window.__jr; if(!R || !R.det.length){ closeModal(); render(); return; }
   const key=R.key, def=ldef(key), det=R.det; document.body.classList.add('noscroll'); const tok={}; JR_ANIM=tok;
   const avgHy=Math.round(det.reduce((t,x)=>t+x.hy,0)/det.length), avgHf=det.reduce((t,x)=>t+x.hf,0)/det.length;
   const g=jResultTw(det,key,R.views,avgHy,R.H[0]);
-  const side=(id,win,r)=>{ const f=fby(id), x=det.find(q=>q.w===id||q.l===id), m=fby(x&&(x.w===id?x.w2:x.l2)); return `<div class="pv-fs${r?' r':''}${m?' eq':''}" style="${win?'':'opacity:.5'}">${m?`<span class="pv-ph" style="${avatarDivStyle(m)}">${avatarContent(m)}</span>`:''}<span class="pv-ph" style="${avatarDivStyle(f)}">${avatarContent(f)}</span><div class="pv-who"><b>${win?'🏆 ':''}${fnameH(id)}${m?' & '+fnameH(m.id):''}</b><small>${esc(f.country)}</small>${styleTag(f)}</div></div>`; };
+  const side=(id,win,r)=>{ const f=fby(id), x=det.find(q=>q.w===id||q.l===id), m=fby(x&&(x.w===id?x.w2:x.l2)); return `<div class="pv-fs${r?' r':''}${m?' eq':''}" style="${win?'':'opacity:.5'}">${m?`<span class="pv-ph" style="${avatarDivStyle(m)}">${avatarContent(m)}</span>`:''}<span class="pv-ph" style="${avatarDivStyle(f)}">${avatarContent(f)}</span><div class="pv-who"><b>${win?'<span class="rd-tr">🏆 </span>':''}${fnameH(id)}${m?' & '+fnameH(m.id):''}</b><small>${esc(f.country)}</small>${styleTag(f)}</div></div>`; };
   const cardsHtml=det.map((x,i)=>{ const leftIsW=Math.random()<0.5;   // el ganador sale a la izquierda o a la derecha
     const A=leftIsW?x.w:x.l, B=leftIsW?x.l:x.w; if(x.pct==null){ const r=Math.random(); x.pct= x.score==='3-0 Body' ? Math.round(82+r*11) : (x.score==='3-0' ? Math.round(67+r*13) : Math.round(52+r*10)); } const pA=leftIsW?x.pct:100-x.pct, pB=100-pA;
-    return `<div class="pv-card pv-big" id="jrc${i}"><span class="pv-n">${i+1}</span>${side(A,leftIsW,false)}<span class="pv-vs" style="text-align:center">${esc((leftIsW?x.score:x.score.replace(/^(\d)-(\d)/,'$2-$1')).toUpperCase())}<small style="display:block;font-size:11px;font-family:inherit;letter-spacing:0;color:var(--muted,#9a9aa6)" title="Opinión de la mayoría del público">🗳️ ${pA}% · ${pB}%</small><small id="jrv${i}" style="display:block;font-size:11px;font-family:inherit;letter-spacing:0;color:var(--muted,#9a9aa6)">👁️ ???</small></span>${side(B,!leftIsW,true)}</div>`; }).join('');
+    return `<div class="pv-card pv-big rd-wait" id="jrc${i}"><span class="pv-n">${i+1}</span>${side(A,leftIsW,false)}<span class="pv-vs" style="text-align:center">${esc((leftIsW?x.score:x.score.replace(/^(\d)-(\d)/,'$2-$1')).toUpperCase())}<small style="display:block;font-size:11px;font-family:inherit;letter-spacing:0;color:var(--muted,#9a9aa6)" title="Opinión de la mayoría del público">🗳️ ${pA}% · ${pB}%</small><small id="jrv${i}" style="display:block;font-size:11px;font-family:inherit;letter-spacing:0;color:var(--muted,#9a9aa6)">👁️ ???</small></span>${side(B,!leftIsW,true)}<div class="rds" id="jrr${i}"></div></div>`; }).join('');
   openModal(`<h3 class="lu-title">${leagueHeadLogo(key)} Semana 4 · Resultados · ${esc(def.name)}</h3>
     <div class="lu-wrap"><div class="pv-list" id="pvList">${cardsHtml}</div>
       <div class="lu-x"><div class="lu-xhead"><span class="lu-xlogo">𝕏</span> Tendencias · <b>#${esc(def.short||def.name).replace(/\s+/g,'')}Resultados</b><span class="lu-live" id="luLive"><i></i>EN DIRECTO</span></div><div class="lu-feed" id="luFeed"></div></div></div>
@@ -10275,11 +10280,15 @@ function jResultPop(){
   themeEl(document.getElementById('modalRoot'), key);
   const feed=document.getElementById('luFeed'); const shownT=new Set(); const showTw=(arr,i)=>{ const t=arr[i]; if(t && feed && !shownT.has(t)){ shownT.add(t); feed.insertAdjacentHTML('afterbegin', luTweetHtml(t)); } };
   const showCard=i=>{ const c=document.getElementById('jrc'+i); if(c){ c.classList.add('on'); try{ c.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){} } };
+  const rounds=det.map(x=>jRondas(x, fname(x.w)+(x.w2?' & '+fname(x.w2):''), fname(x.l)+(x.l2?' & '+fname(x.l2):'')));
+  const addRound=(i,k)=>{ const c=document.getElementById('jrr'+i); if(c && c.children.length===k) c.insertAdjacentHTML('beforeend', rounds[i][k]); };
+  const cerrarCard=i=>{ rounds[i].forEach((_,k)=>addRound(i,k)); const c=document.getElementById('jrc'+i); if(c) c.classList.remove('rd-wait'); };
   let ti=0; const step=i=>{ if(JR_ANIM!==tok) return;
-    if(i<det.length){ showCard(i); let n=0; while(ti<g.tw.length && g.tw[ti].at<=i){ const idx=ti++; setTimeout(()=>{ if(JR_ANIM===tok) showTw(g.tw,idx); }, 500+n*480); n++; } setTimeout(()=>step(i+1), 1000+n*480); }
+    if(i<det.length){ showCard(i); rounds[i].forEach((_,k)=>setTimeout(()=>{ if(JR_ANIM===tok) addRound(i,k); }, 250+k*650));
+      setTimeout(()=>{ if(JR_ANIM!==tok) return; cerrarCard(i); let n=0; while(ti<g.tw.length && g.tw[ti].at<=i){ const idx=ti++; setTimeout(()=>{ if(JR_ANIM===tok) showTw(g.tw,idx); }, 500+n*480); n++; } setTimeout(()=>step(i+1), 700+n*480); }, 350+rounds[i].length*650); }
     else { let n=0; while(ti<g.tw.length){ const idx=ti++; setTimeout(()=>{ if(JR_ANIM===tok) showTw(g.tw,idx); }, 400+n*450); n++; } setTimeout(()=>{ if(JR_ANIM===tok){ const lv=document.getElementById('luLive'); if(lv) lv.classList.add('off'); const r=document.getElementById('luRes'); if(r && !r.innerHTML) r.innerHTML='El marcador refleja lo que votó la mayoría del público; cada quien tiene su opinión. Pulsa «Revelar visitas» para ver cuánto ha dado la jornada, y pasa a la semana 4 para votar al MVP.'; } }, 600+n*450); } };
   window.jrReveal=()=>{ const b=document.getElementById('jrBtn'); if(!b || b.disabled) return; b.disabled=true; JR_ANIM=null;   // corta la animación y enseña todo lo que faltaba
-    det.forEach((x,i)=>showCard(i)); g.tw.forEach((t,i)=>showTw(g.tw,i)); const lv=document.getElementById('luLive'); if(lv) lv.classList.add('off');
+    det.forEach((x,i)=>{ showCard(i); cerrarCard(i); }); g.tw.forEach((t,i)=>showTw(g.tw,i)); const lv=document.getElementById('luLive'); if(lv) lv.classList.add('off');
     det.forEach((x,i)=>{ setTimeout(()=>{ const el=document.getElementById('jrv'+i); if(!el) return; const t0=Date.now(), D=1100; const tick=()=>{ const k=Math.min(1,(Date.now()-t0)/D); el.textContent='👁️ '+Math.round(x.v*(1-Math.pow(1-k,3))).toLocaleString('es-ES'); if(k<1) setTimeout(tick,40); }; tick(); }, i*450); });
     const T=det.length*450+1300;
     setTimeout(()=>{ const r=document.getElementById('luRes'); if(!r) return; const ing=R.income, gas=R.cost, bal=R.net; const dh=avgHf>=1?'+':'';
@@ -10582,7 +10591,7 @@ function tctPanel(){ const E=jData(), c=state.company, d=tctDraft();
   if((c.stars||0)<5) return box('<p class="step-note">🔒 Se desbloquea con la máxima reputación (5★). Se hace uno por año.</p>');
   const hecho=(E.tct||[]).find(t=>t.year===E.year);
   if(hecho) return box(`<p class="step-note">Ya se hizo la edición de ${E.year}. Campeón y MVP: <b>${esc(hecho.mvp||hecho.tabla[0][0])}</b>. La próxima edición estará disponible en ${E.year+1}.</p>${hecho.ord?`<button class="btn small" onclick="tctShow(${E.tct.indexOf(hecho)},0)">▶ Ver simulación</button>`:''}${palm}`);
-  if(!d.open) return box(`<p class="step-note">De ${TCT_MIN} a ${TCT_N} escritores, un round cada uno para tirarle a todos los demás. Hay <b>un Todos contra todos por año</b> y el ganador es el MVP.</p><button class="btn primary" onclick="tctSet('open',true)">Organizar edición ${E.year}</button>${palm}`);
+  if(!d.open) return box(`<p class="step-note tct-txt">De ${TCT_MIN} a ${TCT_N} escritores, un round cada uno para tirarle a todos los demás. Hay <b>un Todos contra todos por año</b> y el ganador es el MVP.</p><button class="btn tct-go" onclick="tctSet('open',true)">⚔️ Organizar Todos contra todos ${E.year}</button>${palm}`);
   return box(`<p><select onchange="tctSet('key',this.value)">${LEAGUES.filter(l=>!l.mx||mxOpen()).map(l=>`<option value="${l.key}" ${l.key===d.key?'selected':''}>${l.name}</option>`).join('')}</select>
     </p>${dpHtml('tct',d,E)}<p><span class="dp-hostlbl" style="display:inline-block;margin:0 8px 0 0">Host</span><select onchange="tctSet('host',+this.value)">${ESC_HOSTS.map(([n,p],i)=>`<option value="${i}" ${i===d.host?'selected':''}>${n} · ${money(p)}</option>`).join('')}</select></p>
     <p class="step-note">Elegidos ${d.ids.length}/${TCT_N} (mínimo ${TCT_MIN}) · Costo ${money(tctCost(d))}</p>
@@ -13020,9 +13029,11 @@ if(state.company) render();
 { const A={handle:'OliverZTB', name:'OliverZTB', country:null, verified:false, img:'tw_oliverztb', fav:['Yun','Pantera'], hate:[], special:'oliver'};
   EXTRA_IMG.tw_oliverztb="data:image/jpeg;base64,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";
   if(!TWITTEROS.some(t=>t.handle===A.handle)) TWITTEROS.push(A);
-  const DESEO='me gustaria ver a yun con pantera, en bazooka tambien';
-  const ANTES=['{n} en el cartel, ya se arregló la jornada 🔥','hoy batalla {n}, no me la pierdo','{n} siempre cumple, qué ganas de verlo'];
-  const DESPUES=['qué nivel el de {n}, siempre deja todo 👏','{n} es de lo mejor que hay para escribir','gane o pierda, yo banco a {n} 🔥'];
+  const DESEO=['me gustaria ver a yun con pantera, en bazooka tambien','yun vs pantera o yun con pantera, me sirve todo','el día que se junten yun y pantera se cae el estadio','organizadores, yun y pantera en la misma jornada, no es tanto pedir','sueño con un 2vs2 de yun y pantera 🙏','pantera y yun juntos y saco abono para toda la temporada'];
+  const ANTES=['{n} en el cartel, ya se arregló la jornada 🔥','hoy batalla {n}, no me la pierdo','{n} siempre cumple, qué ganas de verlo','mate listo, hoy escribe {n}','con {n} en el cartel no necesito saber nada más','aviso: hoy no contesto mensajes, batalla {n}','si {n} está encendido hoy, que se preparen','cartel con {n} = cartel aprobado','{n}, rompela como vos sabés 👊','entré solo para ver a {n}, lo admito','le pongo todas las fichas a {n}','qué lindo cuando anuncian a {n}'];
+  const DESPUES=['qué nivel el de {n}, siempre deja todo 👏','{n} es de lo mejor que hay para escribir','gane o pierda, yo banco a {n} 🔥','releí las barras de {n} tres veces','{n} volvió a demostrar por qué lo sigo','esa última de {n} me dejó sin palabras 😮‍💨','{n} escribió para otra liga hoy','el jurado dirá lo que quiera, para mí {n} fue lo mejor','captura de la barra de {n}, va de fondo de pantalla','cada jornada {n} sube un escalón'];
+  const SUELTOS=['jornada sin yun ni pantera se siente vacía','¿y yun para cuándo?','extraño ver a pantera, devuelvanlo','el que no valora a yun no sabe de batallas escritas','pantera tiene de las mejores plumas, lo digo siempre','yun y pantera, no acepto debate','estoy repasando batallas viejas de yun, qué joya','top 2 personal: yun y pantera (en el orden que quieran)','buena jornada, pero con pantera era mejor','alguien que me explique por qué no está yun en todos los carteles'];
+  const usados=[]; const nuevo=l=>{ const libres=l.filter(x=>!usados.includes(x)); const x=pick(libres.length?libres:l); usados.push(x); if(usados.length>18) usados.shift(); return x; };
   const esFav=id=>A.fav.some(n=>nrm(n)===nrm(fname(id)));
   const mete=(g,text,at)=>{ g.tw.push({h:A.handle, n:A.name, c:null, v:false, img:twAcc(A).img, text, sent:1, at, likes:rint(20,900), rts:rint(0,90), cm:rint(0,30)}); };
   const ordena=g=>g.tw.sort((a,b)=>a.at-b.at);
@@ -13030,14 +13041,15 @@ if(state.company) render();
   jTweetGen=function(card,key,H){ const g=g0.apply(this,arguments);
     try{ const ids=card.flat().filter(esFav); if(ids.length){
       const at=card.findIndex(p=>p.some(esFav)); const juntos=card.some(p=>{ const [x,y]=jSides(p); return x.some(esFav) && y.some(esFav); });
-      // si ya se enfrentan entre ellos no pide el cruce
-      mete(g, !juntos && Math.random()<0.6 ? DESEO : pick(ANTES).replace('{n}',fname(pick(ids))), at); ordena(g); } }catch(e){ console.error(e); }
+      mete(g, !juntos && Math.random()<0.35 ? nuevo(DESEO) : nuevo(ANTES).replace('{n}',fname(pick(ids))), at);
+      if(Math.random()<0.3) mete(g, nuevo(SUELTOS.concat(ANTES)).replace('{n}',fname(pick(ids))), at);
+    } else if(Math.random()<0.45) mete(g, nuevo(SUELTOS), 0); ordena(g); }catch(e){ console.error(e); }
     return g; };
   const r0=jResultTw;
   jResultTw=function(det,key,views,avgHy,host){ const g=r0.apply(this,arguments);
     try{ let dicho=false; det.forEach((x,i)=>{ const todos=[x.w,x.w2,x.l,x.l2].filter(Boolean), ids=todos.filter(esFav); if(!ids.length || dicho) return; dicho=true;
       const juntos=[x.w,x.w2].filter(Boolean).some(esFav) && [x.l,x.l2].filter(Boolean).some(esFav);
-      mete(g, !juntos && Math.random()<0.4 ? DESEO : pick(DESPUES).replace('{n}',fname(pick(ids))), i); }); ordena(g); }catch(e){ console.error(e); }
+      mete(g, !juntos && Math.random()<0.3 ? nuevo(DESEO) : nuevo(DESPUES).replace('{n}',fname(pick(ids))), i); }); ordena(g); }catch(e){ console.error(e); }
     return g; };
 }
 </script>
@@ -13209,7 +13221,7 @@ if(state.company) render();
     setTimeout(()=>step(0), 400); };
   { const ft=window.foTerminar;   // al terminar el Face Off sale el popup de X, salvo que se haya salteado (sin ninguna pregunta)
     window.foTerminar=function(){ const a=jData().act; const hizo=pendiente(a) && ((a.fo&&a.fo.r)||[]).some(Boolean); const res=ft.apply(this,arguments);
-      if(hizo){ try{ window.foTweetPop(a); }catch(e){ console.error(e); } } return res; }; }
+      return res; }; }
   const ra=renderAct;
   renderAct=function(){ let h=ra.apply(this,arguments); const a=jData().act;
     if(pendiente(a)) h=h.replace(/<div class="step"><div class="step-head"><span class="step-num">4<\/span><h3>🔥[\s\S]*?Empezar las batallas<\/button><\/div>/, ()=>panel(a));
@@ -13255,7 +13267,7 @@ if(state.company) render();
     return `<section class="hm-under"><h3>🎤 Under ${E.uNew?'<span class="hm-new">Novedades</span>':''}</h3>
       <p class="step-note">De acá salen los próximos escritores.</p>${filas.join('')||'<p class="step-note">Todavía no hay resultados.</p>'}
       <button class="btn primary" onclick="goto('redbull')">Ver el under</button></section>`; };
-  const plegable=(id,titulo,nodos)=>{ const d=document.createElement('details'); d.className='hm-fold'; if(abiertos[id]) d.setAttribute('open','');
+  const plegable=(id,titulo,nodos)=>{ const d=document.createElement('details'); d.className='hm-fold'+(id==='esp'?' hm-esp':''); if(abiertos[id]) d.setAttribute('open','');
     d.innerHTML=`<summary onclick="window.hmFold('${id}',this)">${titulo}</summary>`; nodos.forEach(n=>d.appendChild(n)); return d; };
   window.hmFold=(id,el)=>{ abiertos[id]=!el.parentNode.open; };
   const base=renderInicio;
@@ -13361,11 +13373,11 @@ if(state.company) render();
     return `<section class="pm"><div class="pm-h"><div><h3>📣 Promoción de eventos</h3><small>Cada canal se desbloquea una sola vez con un pago (y el prestigio que pide) y queda para siempre. Elige el nivel de cada canal (1 barato, 2 medio, 3 caro). Cada jornada gasta su presupuesto; lo que no se gasta se guarda para la siguiente (máx. ${CAP} jornadas por canal) · Prestigio ${rep}</small></div><div class="pm-tot">+${Math.round(bono()*10)/10}%<small>visitas en la próxima jornada</small></div></div>
       <div class="pm-grid">${CANALES.map(C=>{ const [k,ic,t,desc,,req]=C, costo=gasto(C), pct=Math.round(efecto(C)*10)/10, nv=lvl(C), on=P[k], b=B[k]||0, cap=costo*CAP, f=frac(C);
         const estado=b<=0?'Sin presupuesto':(f>=1?'Activo':'Parcial ('+Math.round(f*100)+'%)');
-        return `<div class="pm-c ${on?'on':''} ${!on?'lock':''}"><span class="pm-ic">${ic}</span><b>${t}</b><small>${desc}</small><strong>+${pct}% visitas</strong>
+        return `<div class="pm-c ${on?'on':''} ${on?'':(rep<req||(!c.infinite&&c.money<UNL[k])?'lock':'disp')}"><span class="pm-ic">${ic}</span><b>${t}</b><small>${desc}</small><strong>+${pct}% visitas</strong>
           ${on?`<div class="pm-lv">${[1,2,3].map(n=>`<button class="pm-l ${n===nv?'on':''}" onclick="promoNivel('${k}',${n})" title="Nivel ${n}">Nivel ${n}<small>${money(Math.round(C[4]*LV[n-1][0]/100)*100)}</small></button>`).join('')}</div><div class="pm-bal" title="Presupuesto guardado"><i style="width:${Math.round(b/cap*100)}%"></i></div>
             <small>${money(b)} / ${money(cap)} guardado<br>Gasta ${money(costo)} por jornada · ${estado}</small>
             <div class="pm-btns"><button class="btn small primary" ${b>=cap||(!c.infinite&&c.money<Math.min(costo,cap-b))?'disabled':''} onclick="promoInvertir('${k}',false)">+${money(Math.min(costo,cap-b)||costo)}</button><button class="btn small" ${b>=cap||(!c.infinite&&c.money<100)?'disabled':''} onclick="promoInvertir('${k}',true)">Llenar</button></div>`
-          :(rep<req?`<small>🔒 Pide ${req} de prestigio</small>`:`<button class="btn small primary" ${!c.infinite&&c.money<UNL[k]?'disabled':''} onclick="promoDesbloquear('${k}')">Desbloquear ${money(UNL[k])}</button><small>Pago único · ${req?`✓ Prestigio ${req}`:'Sin requisito de prestigio'}</small>`)}</div>`; }).join('')}</div></section>`; };
+          :(rep<req?`<small>🔒 Pide ${req} de prestigio</small>`:`<button class="btn small primary" ${!c.infinite&&c.money<UNL[k]?'disabled':''} onclick="promoDesbloquear('${k}')">Desbloquear ${money(UNL[k])}</button><small>${!c.infinite&&c.money<UNL[k]?`Te faltan ${money(UNL[k]-c.money)}`:`Pago único · ${req?`✓ Prestigio ${req}`:'Sin requisito de prestigio'}`}</small>`)}</div>`; }).join('')}</div></section>`; };
   const ri=renderInicio; renderInicio=function(){ const h=ri.apply(this,arguments);
     try{ const t=document.createElement('template'); t.innerHTML=h; const m=t.content.querySelector('.hm-main'); if(!m) return h; m.insertAdjacentHTML('afterbegin',panel()); return t.innerHTML; }catch(e){ console.error(e); return h; } };
   const jp=jPlay; jPlay=function(){ const habia=!!jData().act; const r=jp.apply(this,arguments); const E=jData();
@@ -13382,7 +13394,7 @@ if(state.company) render();
 .pm-bar{display:flex;gap:4px;margin:10px 0}.pm-bar i{flex:1;height:8px;border-radius:9px;background:#2a2a30;transition:background .3s}.pm-bar i.on{background:#ffd35a}
 .pm-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .pm-c{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 8px;border-radius:12px;background:#141419;border:2px solid #2c2c36;color:#fff}
-.pm-c.on{border-color:#ffd35a}.pm-c.lock{opacity:.5}.pm-c small{opacity:.65;font-size:11px;flex:1}.pm-ic{font-size:28px}
+.pm-c.on{border-color:#ffd35a}.pm-c.lock{opacity:.5}.pm-c.disp{border-color:#6fcf4a;background:#17201a}.pm-c.disp small{opacity:.9}.pm-c small{opacity:.65;font-size:11px;flex:1}.pm-ic{font-size:28px}
 .pm-c strong{color:#ffd35a;font-size:14px}.pm-ok{color:#6fcf4a;font-weight:800;padding:6px}
 .pm-dots{display:flex;gap:5px}.pm-dots i{width:10px;height:10px;border-radius:50%;background:#33333c}.pm-dots i.on{background:#ffd35a}
 .pm-b{display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px;font-size:12px;font-weight:800}.pm-b .btn{min-width:34px}
@@ -13417,5 +13429,130 @@ select[aria-label="País"]{font-size:16px;font-weight:700;padding:11px 14px;min-
     try{ if(jData().year===y+1) setTimeout(()=>{ try{ ligaComparar(y); }catch(e){ console.error(e); } },80); }catch(e){ console.error(e); } return r; };
 }
 </script>
+<script>
+/* === Menú Extra: twitteros propios y divisa === */
+{ const KT='lbe_ceo_extra_tw', KM='lbe_ceo_extra_money';
+  const leer=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e){ return d; } };
+  const guardar=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ toast('No hay espacio para guardar (prueba con una foto más chica).'); return false; } };
+  let mios=leer(KT,[]);
+  const money0=Object.assign({cur:'EUR', USD:1.075, ARS:1754}, leer(KM,{}));
+  mios.forEach(t=>{ if(!TWITTEROS.some(x=>x.handle===t.handle)) TWITTEROS.push(t); });
+
+  /* divisa: la partida sigue guardada en euros; solo se convierte lo que se ve */
+  const RE=/(\d{1,3}(?:\.\d{3})+|\d+)(,\d+)?\s?([kM])?\s?€/g;
+  const fmt=(m,ent,dec,suf)=>{ let n=parseFloat(ent.replace(/\./g,'')+(dec?dec.replace(',','.'):''))*(suf==='k'?1e3:suf==='M'?1e6:1)*money0[money0.cur];
+    const f=x=>(Math.round(x*10)/10).toLocaleString('es-ES');
+    const t= suf ? (n>=1e6?f(n/1e6)+'M':f(n/1e3)+'k') : Math.round(n).toLocaleString('es-ES');
+    return (money0.cur==='USD'?'US$ ':'AR$ ')+t; };
+  const nodo=n=>{ if(money0.cur==='EUR' || !n.nodeValue || n.nodeValue.indexOf('€')<0) return; if(n.parentNode && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)) return; const v=n.nodeValue.replace(RE,fmt); if(v!==n.nodeValue) n.nodeValue=v; };
+  const arbol=r=>{ if(r.nodeType===3) return nodo(r); if(r.nodeType!==1) return; const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())) nodo(n); };
+  new MutationObserver(ms=>ms.forEach(m=>{ if(m.type==='characterData') nodo(m.target); else m.addedNodes.forEach(arbol); })).observe(document.body,{childList:true,subtree:true,characterData:true});
+
+  /* color y degradado del fondo (se mezcla con negro para que el texto se lea) */
+  const KF='lbe_ceo_extra_bg', MODOS=[['original','Original'],['liso','Liso'],['abajo','Vertical'],['diagonal','Diagonal'],['arriba','Luz arriba'],['centro','Luz al centro']];
+  const fondo=Object.assign({color:'#2f7d22', modo:'original', fuerza:45}, leer(KF,{}));
+  const estilo=document.head.appendChild(document.createElement('style'));
+  const pintaFondo=()=>{ const base='#0a0a0b', c=`color-mix(in srgb, ${fondo.color} ${fondo.fuerza}%, ${base})`;
+    const g={liso:`linear-gradient(${c},${c})`, abajo:`linear-gradient(180deg,${c},${base})`, diagonal:`linear-gradient(135deg,${c},${base} 70%)`, arriba:`radial-gradient(ellipse at 50% 0%,${c},${base} 70%)`, centro:`radial-gradient(circle at 50% 50%,${c},${base} 75%)`}[fondo.modo];
+    estilo.textContent=g?`html,body{background:${g} fixed ${base} !important;}`:''; };
+  pintaFondo();
+  window.exFondo=(k,v)=>{ fondo[k]=v; if(k!=='modo' && fondo.modo==='original') fondo.modo='abajo'; pintaFondo(); guardar(KF,fondo); render(); };
+
+  /* pantalla Extra */
+  let borr={foto:null, gusto:{}, q:''};
+  const lista=()=>{ const q=nrm(borr.q); return [...new Set(dbList().map(f=>f.name))].filter(n=>nrm(n).includes(q)).sort((a,b)=>a.localeCompare(b))
+    .map(n=>{ const g=borr.gusto[n]||0; return `<button class="btn small ${g===1?'primary':g===-1?'danger':''}" data-n="${esc(n)}" onclick="exGusto(this)">${g===1?'👍 ':g===-1?'👎 ':''}${esc(n)}</button>`; }).join(''); };
+  const caja='style="text-align:left;max-width:640px;margin:0 auto 24px;display:flex;flex-direction:column;gap:22px"';
+  const bloque='style="border:1px solid #3a3a42;border-radius:14px;background:#111114;padding:18px;display:flex;flex-direction:column;gap:14px"';
+  const titulo=(t,d)=>`<div style="border-bottom:1px solid #2c2c33;padding-bottom:10px"><h3 style="margin:0">${t}</h3><p class="step-note" style="margin:4px 0 0">${d}</p></div>`;
+  const paso=t=>`<b style="display:block;margin:8px 0 -6px">${t}</b>`;
+  const inp='style="width:100%;padding:10px;border-radius:8px;border:1px solid #555;background:#151518;color:#fff;font:inherit;box-sizing:border-box"';
+  const pantalla=()=>`<div class="mm" ${caja}>
+    <div><button class="btn ghost" onclick="state.ui.menuMode=null; render()">‹ Volver</button><h1>Extra</h1></div>
+    <section ${bloque}>${titulo('💱 Divisa','Elige en qué moneda quieres ver el dinero.')}
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${[['EUR','Euro (€)'],['USD','Dólar (US$)'],['ARS','Peso argentino (AR$)']].map(([k,l])=>`<button class="btn ${money0.cur===k?'primary':''}" onclick="exDivisa('${k}')">${l}</button>`).join('')}</div>
+    <label>Dólares por 1 euro<input ${inp} type="number" step="0.001" value="${money0.USD}" onchange="exTasa('USD',this.value)"></label>
+    <label>Pesos argentinos por 1 euro<input ${inp} type="number" step="1" value="${money0.ARS}" onchange="exTasa('ARS',this.value)"></label>
+    </section>
+    <section ${bloque}>${titulo('🎨 Fondo','Cambia el color y la forma del degradado.')}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${['#2f7d22','#c01c2b','#1e63c9','#7b2cbf','#d97706','#0e8c8c','#c2185b'].map(c=>`<button aria-label="Color ${c}" onclick="exFondo('color','${c}')" style="width:36px;height:36px;border-radius:50%;cursor:pointer;background:${c};border:3px solid ${fondo.color===c?'#fff':'transparent'}"></button>`).join('')}
+      <label style="display:flex;gap:6px;align-items:center">Otro<input type="color" value="${fondo.color}" onchange="exFondo('color',this.value)"></label></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${MODOS.map(([k,l])=>`<button class="btn small ${fondo.modo===k?'primary':''}" onclick="exFondo('modo','${k}')">${l}</button>`).join('')}</div>
+    <label>Intensidad<input type="range" min="15" max="70" value="${fondo.fuerza}" onchange="exFondo('fuerza',+this.value)" style="width:100%"></label>
+    </section>
+    <section ${bloque}>${titulo('🐦 Añadir twittero','Crea una cuenta que opine sobre tus jornadas.')}
+    ${paso('1. Nombre')}
+    <input ${inp} id="ex_name" placeholder="Nombre de usuario" maxlength="24" value="${esc(borr.name||'')}" oninput="exNombre(this.value)">
+    ${paso('2. Foto')}<label><input type="file" accept="image/*" onchange="exFoto(this)"></label>
+    ${borr.foto?`<img src="${borr.foto}" alt="Foto elegida" style="width:72px;height:72px;border-radius:50%">`:''}
+    ${paso('3. Gustos')}<p class="step-note" style="margin:0">Toca un competidor: una vez = le gusta 👍, dos = no le gusta 👎, tres = le da igual.</p>
+    <input ${inp} id="ex_q" placeholder="Buscar competidor" value="${esc(borr.q)}" oninput="exBuscar(this.value)">
+    <div id="ex_list" style="display:flex;flex-wrap:wrap;gap:6px;max-height:260px;overflow:auto">${lista()}</div>
+    <button class="btn primary" style="margin-top:8px" onclick="exCrear()">Añadir twittero</button>
+    </section>
+    <section ${bloque}>${titulo('👥 Tus twitteros', mios.length?'Las cuentas que creaste.':'Todavía no creaste ninguna.')}
+    ${mios.map((t,i)=>`<div style="display:flex;gap:10px;align-items:center">${t.img?`<img src="${t.img}" alt="" style="width:40px;height:40px;border-radius:50%">`:''}<span style="flex:1"><b>@${esc(t.handle)}</b><br><small>👍 ${esc(t.fav.join(', ')||'nadie')} · 👎 ${esc(t.hate.join(', ')||'nadie')}</small></span><button class="btn small danger" onclick="exBorrar(${i})">Borrar</button></div>`).join('')}
+    </section>
+  </div>`;
+  const rm0=renderMenu;
+  renderMenu=function(){ if(state.ui.menuMode==='extra') return pantalla(); const h=rm0.apply(this,arguments);
+    return state.ui.menuMode ? h : h.replace(/<\/div>(\s*<div class="mm-credit">)/,(m,c)=>'<button class="btn mm-btn mm-extra" style="margin-top:14px" onclick="state.ui.menuMode=\'extra\'; render()">✨ Extra<small>Twitteros, divisa y fondo</small></button></div>'+c); };
+
+  window.exDivisa=k=>{ money0.cur=k; guardar(KM,money0); render(); };
+  window.exTasa=(k,v)=>{ const n=parseFloat(v); if(n>0){ money0[k]=n; guardar(KM,money0); } render(); };
+  window.exNombre=v=>{ borr.name=v; };
+  window.exBuscar=v=>{ borr.q=v; document.getElementById('ex_list').innerHTML=lista(); };
+  window.exGusto=el=>{ const n=el.dataset.n, g=borr.gusto[n]||0; borr.gusto[n]= g===0?1:(g===1?-1:0); document.getElementById('ex_list').innerHTML=lista(); };
+  window.exFoto=el=>{ const f=el.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ const im=new Image(); im.onload=()=>{ const cv=document.createElement('canvas'); cv.width=cv.height=96; const l=Math.min(im.width,im.height); cv.getContext('2d').drawImage(im,(im.width-l)/2,(im.height-l)/2,l,l,0,0,96,96); borr.foto=cv.toDataURL('image/jpeg',0.85); render(); }; im.onerror=()=>toast('No se pudo leer esa imagen.'); im.src=r.result; }; r.readAsDataURL(f); };
+  window.exCrear=()=>{ const name=(borr.name||'').trim().replace(/^@/,''); if(!name) return toast('Ponle un nombre.');
+    const handle=name.replace(/\s+/g,'_'); if(TWITTEROS.some(t=>nrm(t.handle)===nrm(handle))) return toast('Ya existe un twittero con ese nombre.');
+    const de=v=>Object.keys(borr.gusto).filter(n=>borr.gusto[n]===v);
+    const t={handle, name, country:null, verified:false, img:borr.foto, fav:de(1), hate:de(-1), custom:true};
+    if(!guardar(KT,mios.concat(t))) return; mios.push(t); TWITTEROS.push(t); borr={foto:null, gusto:{}, q:''}; toast('Twittero añadido.'); render(); };
+  window.exBorrar=i=>{ const t=mios[i]; mios.splice(i,1); guardar(KT,mios); const j=TWITTEROS.findIndex(x=>x.handle===t.handle && x.custom); if(j>=0) TWITTEROS.splice(j,1); render(); };
+
+  /* tus twitteros opinan cuando aparece alguien que les gusta o no */
+  const PRE={1:['hoy batalla {n}, no me la pierdo','{n} en el cartel, ahora sí 🔥','vamos {n}, confío en vos'], '-1':['otra vez {n} en el cartel…','con {n} no me entusiasma nada','ojalá le toque perder a {n}']};
+  const POST={1:['qué nivel el de {n} 👏','gane o pierda, banco a {n}','{n} dejó todo'], '-1':['sigo sin entender qué le ven a {n}','{n} no me convenció nada','de {n} esperaba poco y dio menos']};
+  const opinan=(g,ids,T)=>{ mios.forEach(a=>{ if(Math.random()>0.6 || g.tw.some(x=>x.h===a.handle)) return;
+    const op=[]; ids.forEach((id,i)=>{ const n=nrm(fname(id)); if(a.fav.some(x=>nrm(x)===n)) op.push([id,1,i]); else if(a.hate.some(x=>nrm(x)===n)) op.push([id,-1,i]); });
+    if(!op.length) return; const [id,v]=pick(op);
+    g.tw.push({h:a.handle, n:a.name, c:null, v:false, img:a.img, text:pick(T[v]).replace('{n}',fname(id)), sent:v, at:0, likes:rint(5,400), rts:rint(0,40), cm:rint(0,20)}); }); };
+  const t0=jTweetGen; jTweetGen=function(card){ const g=t0.apply(this,arguments); try{ opinan(g,card.flat(),PRE); }catch(e){ console.error(e); } return g; };
+  const q0=jResultTw; jResultTw=function(det){ const g=q0.apply(this,arguments); try{ opinan(g,det.flatMap(x=>[x.w,x.w2,x.l,x.l2].filter(Boolean)),POST); }catch(e){ console.error(e); } return g; };
+  render();
+}
+</script>
+<style>
+.btn.tct-go{display:block;width:100%;margin:10px 0 2px;padding:18px 14px;font-size:22px;background:#ffd35a;border:2px solid #fff0b8;color:#1a1400;box-shadow:0 0 22px rgba(255,211,90,.45)}
+.btn.tct-go:hover{background:#ffe07d;color:#1a1400}
+.step.tct-top{border:2px solid #ffd35a}
+</style>
+<script>
+/* el Todos contra todos disponible va arriba del todo en Inicio */
+{ const ri=renderInicio; renderInicio=function(){ const h=ri.apply(this,arguments);
+  try{ const t=document.createElement('template'); t.innerHTML=h; const m=t.content.querySelector('.hm-main'); const go=t.content.querySelector('.tct-go, .j-mcs [onclick^="tctPick"]');
+    const box=go && go.closest('.step'); if(!m||!box) return h; box.classList.add('tct-top'); m.prepend(box); return t.innerHTML; }catch(e){ console.error(e); return h; } };
+  if(state.company) render(); }
+</script>
+<style>
+.pv-card.pv-big{flex-wrap:wrap}
+.rds{flex:0 0 100%;grid-column:1/-1;width:100%;display:flex;flex-direction:column;gap:3px;text-align:left}
+.rds .rd{display:flex;gap:8px;align-items:baseline;font-size:12px;padding:3px 8px;border-radius:6px;background:rgba(255,211,90,.1);border-left:3px solid #ffd35a;animation:rdIn .25s ease-out}
+.rds .rd-l{background:rgba(255,255,255,.06);border-left-color:#8a8a94}
+.rds em{font-style:normal;font-weight:800}
+.pv-card.rd-wait .pv-vs,.pv-card.rd-wait .rd-tr{visibility:hidden}
+.pv-card.rd-wait .pv-fs{opacity:1!important}
+@keyframes rdIn{from{opacity:0;transform:translateY(4px)}}
+</style>
+<style>
+.btn.mm-btn.mm-extra{background:#2b2408;border:2px solid #ffd35a;color:#ffd35a;box-shadow:0 0 18px rgba(255,211,90,.45)}
+.btn.mm-btn.mm-extra:hover{background:#3a310c;color:#ffe79a}
+.btn.mm-btn.mm-extra small{color:#ffe79a;opacity:1}
+</style>
+<style>
+details.hm-fold.hm-esp{border:2px solid #ffd35a;background:#1d1908;box-shadow:0 0 14px rgba(255,211,90,.3)}
+details.hm-fold.hm-esp>summary{color:#ffd35a}
+</style>
 </body>
 </html>

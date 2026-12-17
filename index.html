@@ -10784,13 +10784,13 @@ function jMvpPop(){
 
 
 /* === rechazos: Big Soul, Kodigo y Sony tienen 50% de no querer estar; eliges quién los reemplaza === */
-var JREF={ arkano:{p:0.75, vs:'chiliparker', msg:'Se cagó y no quiere batallar'}, bigsoul:{p:0.5, host:'dtoke', msg:'Big Soul no quiere estar en el mismo lugar que Dtoke'}, kodigo:{p:0.5, gap:3, msg:'Se cagó y no quiere batallar'}, sony:{p:0.5, gap:3, msg:'Se cagó y no quiere batallar'} };
+var JREF={ arkano:{p:0.75, vs:'chiliparker', msg:'Se cagó y no quiere batallar'}, bigsoul:{p:0.5, host:'dtoke', msg:'Big Soul no quiere estar en el mismo lugar que Dtoke'}, kodigo:{p:0.5, gap:3, siempre:'papo', msg:'Se cagó y no quiere batallar'}, sony:{p:0.5, gap:3, msg:'Se cagó y no quiere batallar'} };
 /* rivales de id en el cartel (o el que se pasa a mano, para probar un reemplazo) */
 function jRivales(d,id){ const p=d.card.find(p=>p.includes(id)); if(!p) return []; const [A,B]=jSides(p); return (A.includes(id)?B:A).map(x=>fby(x)).filter(Boolean); }
 function jRefDef(id,d,rv){ const f=fby(id); if(!f) return null; const r=JREF[hostKey(f.name)]; if(!r) return null;
   if(r.host){ const H=ESC_HOSTS[d.host]||ESC_HOSTS[0]; if(hostKey(H[0])!==r.host) return null; }
   if(r.vs){ const R=rv?[rv]:jRivales(d,id); if(!R.some(x=>hostKey(x.name)===r.vs)) return null; }
-  if(r.gap){ const R=rv?[rv]:jRivales(d,id); if(!R.length) return null; const niv=R.reduce((t,x)=>t+x.nivel,0)/R.length; if(Math.round(niv)-Math.round(f.nivel)<r.gap) return null; } return r; }   // Big Soul solo se niega si el host es Dtoke
+  if(r.gap){ const R=rv?[rv]:jRivales(d,id); if(!R.length) return null; if(r.siempre && R.some(x=>hostKey(x.name)===r.siempre)) return r;   /* contra Papo, Kodigo puede cagarse sea cual sea el nivel */ const niv=R.reduce((t,x)=>t+x.nivel,0)/R.length; if(Math.round(niv)-Math.round(f.nivel)<r.gap) return null; } return r; }   // Big Soul solo se niega si el host es Dtoke
 function jRollKey(d,id){ const r=jRefDef(id,d); return id+(r&&r.host?'@'+d.host:''); }
 function jRefused(d,id,rv){ const r=jRefDef(id,d,rv); return !!(r && d.rolled && d.rolled[jRollKey(d,id)]===true); }
 function jRefusals(d){ d.rolled=d.rolled||{}; const out=[]; d.card.flat().forEach(id=>{ const r=jRefDef(id,d); if(!r) return; const k=jRollKey(d,id); if(d.rolled[k]===undefined) d.rolled[k]=Math.random()<r.p; if(d.rolled[k]) out.push(id); }); return out; }   // se tira una sola vez por evento
@@ -13725,6 +13725,71 @@ var TCT_EV_PROB=BATTLE_EVENT_PROB, TCT_EV_PEND=null;
 { const ocupado=()=>['modalRoot','celeb','rbShow','foRes','calAnim'].some(id=>{ const e=document.getElementById(id); return e && e.childElementCount && e.getClientRects().length + e.firstElementChild.getClientRects().length; }) || !!document.querySelector('.tg-card');
   const sig=achShowNext; achShowNext=function(){ setTimeout(()=>{ if(!(window._achQ||[]).length) return; if(ocupado()) achShowNext(); else sig(); },400); };
   const om=openModal; openModal=function(){ if(!document.getElementById('modalRoot').innerHTML){ const t=document.getElementById('toast'); if(t) t.style.display='none'; } return om.apply(this,arguments); }; }
+
+/* ===== Más variedad de tuits y más competidores tuiteando ===== */
+(function(){
+const mas=(o,x)=>{ for(const k in x) o[k]=(o[k]||[]).concat(x[k]); };
+mas(TWP_BASE,{
+ both:['{a} vs {b} y yo sin haber adelantado el trabajo de mañana','Quien armó {a} vs {b} merece un aumento','{a} vs {b}: aquí no hay minuto para ir al baño','Con {a} vs {b} ya se paga solo el cartel'],
+ vs:['{b} va a dar la sorpresa contra {a}, anótenlo','{a} en las temáticas, {b} en el deluxe. A ver quién aguanta','Si {b} le gana a {a}, se cae mi predicción entera'],
+ fav:['Yo solo vengo a ver a {a}. Lo de {b} es un extra','{a} lleva semanas callado. Contra {b} se desquita'],
+ gen:['{a} vs {b}: puede salir joya o puede salir rarísimo','Nadie habla de {a} vs {b} y para mí es la tapada','El que llegue más fresco gana el {a} vs {b}','{a} vs {b} me huele a réplica'],
+ rival:['Lo de {a} y {b} ya no es solo competencia','Que alguien separe las sillas de {a} y {b}'],
+ hateBoth:['{a} vs {b}: buen momento para hacerme la cena']
+});
+TW_GEN2.push('El fixture de {liga} me arruinó los planes del finde','Alerta spoiler: en {liga} alguien se va a trabar y va a ser tendencia','Mi predicción de {liga} va a envejecer fatal, pero ahí va','Solo pido que en {liga} el jurado no se duerma','Entradas, snacks y grupo de WhatsApp listos para {liga}');
+const C={
+ es:{pre:['A por @{h}. Sin excusas.','Respeto mucho a @{h}, pero los puntos me los llevo yo','He soñado con este cruce, @{h}. No te voy a decir cómo acababa','Cuaderno cerrado. @{h}, nos vemos arriba','Semana de dormir poco. Gracias, @{h}','@{h}, trae tu mejor día, que yo llevo el mío'],
+     libre:['Hoy tocó escribir hasta las tantas','La garganta bien, la cabeza mejor. Vamos','Leo todo lo que decís. Contesto en la tarima','Ensayo terminado. Los vecinos, encantados']},
+ ar:{pre:['Voy por vos, @{h}. Sin excusas.','Te re respeto, @{h}, pero los puntos me los llevo yo','Soñé con este cruce, @{h}. No te voy a contar cómo terminaba','Cuaderno cerrado. @{h}, nos vemos arriba','Semana de dormir poco. Gracias, @{h}','@{h}, traé tu mejor día, que yo llevo el mío'],
+     libre:['Hoy tocó escribir hasta cualquier hora','La garganta bien, la cabeza mejor. Vamos','Leo todo lo que ponen. Contesto en la tarima','Terminé el ensayo. Los vecinos, chochos']},
+ la:{pre:['Voy por @{h}. Sin excusas.','Mucho respeto a @{h}, pero los puntos me los llevo yo','Soñé con este cruce, @{h}. No voy a contar cómo terminaba','Cuaderno cerrado. @{h}, nos vemos arriba','Semana de dormir poco. Gracias, @{h}','@{h}, trae tu mejor día, que yo llevo el mío'],
+     libre:['Hoy tocó escribir hasta la madrugada','La garganta bien, la cabeza mejor. Vamos','Leo todo lo que ponen. Contesto en la tarima','Ensayo terminado. Los vecinos, felices']}
+};
+const UW=['Primera de muchas. Gracias, {c} 🔥','Respeto a @{h}, batallón. Hoy me tocó a mí','Del under no me saca nadie con las ganas que traigo','Gané en {c} y todavía no me lo creo'];
+const UL=['Hoy no salió. Bien jugado, @{h}','Me llevo la lección de {c}. Vuelvo más fuerte','@{h}, apunta la fecha de la revancha','Perdí, pero el segundo round no me lo quita nadie'];
+const dia=f=>{ const d=twDia(f.country); return C[d]||C.la; };
+const acc=f=>({handle:twHandle(f.name), name:f.name, country:f.country, verified:true, img:photoOf(f)});
+const tuit=(f,list,o,at)=>jTwMk(acc(f), jTwFill(twFresh(list),o||{}), 0, at);
+/* cartel: hasta n competidores que aún no hayan tuiteado, sin mala sangre (eso ya va aparte) */
+function deCompetidores(tw,items,n){
+  const ya=new Set(tw.map(t=>t.h)), out=[];
+  shuffle(items.map((it,i)=>({it,i}))).forEach(({it,i})=>{ if(out.length>=n || it.vmA || it.vmB || !it.a || !it.b || isRival(it.a,it.b)) return;
+    const s=Math.random()<0.5, f=fby(s?it.a:it.b), r=fby(s?it.b:it.a); if(!f || !r || ya.has(twHandle(f.name))) return;
+    ya.add(twHandle(f.name)); const d=dia(f);
+    out.push(Math.random()<0.75 ? tuit(f,d.pre,{h:twHandle(r.name)},i) : tuit(f,d.libre,null,i)); });
+  return out;
+}
+const orden=(a,b)=>a.at-b.at||Math.random()-0.5;
+const g0=jTweetGen; jTweetGen=function(){ const g=g0.apply(this,arguments);
+  try{ g.tw.push(...deCompetidores(g.tw,g.items,rint(2,4))); g.tw.sort(orden); }catch(e){ console.error(e); } return g; };
+const p0=pvGenerate; pvGenerate=function(s,k,j){ p0.apply(this,arguments);
+  try{ const P=s.leagues[k].pv[j]; P.tweets.push(...deCompetidores(P.tweets,P.items,rint(2,4))); P.tweets.sort(orden); }catch(e){ console.error(e); } };
+const u0=uqTweets; uqTweets=function(res){ const tw=u0.apply(this,arguments);
+  try{ res.comps.forEach((c,ci)=>{ if(!c.matches.length) return; const [w,l]=pick(c.matches);
+    [[w,l,UW],[l,w,UL]].forEach(([me,o,list])=>{ const f=state.freestylers.find(x=>x.name===me); if(f && Math.random()<0.7) tw.push(tuit(f,list,{h:twHandle(o),c:c.name},ci)); }); });
+    tw.sort((a,b)=>a.at-b.at); }catch(e){ console.error(e); } return tw; };
+})();
+
+/* ===== Dani rapea y Nico RPZ es un exigente sin filtro (solo en tuits) ===== */
+(function(){
+STYLE_PRESET['Dani']=ESTILOS_LISTA['Dani']='Rapeo';
+const so0=styleOf; styleOf=function(f){ if(f && !f.custom && f.name==='Dani') f.style='Rapeo'; return so0.apply(this,arguments); };
+const VS=['@{h}, con rimas de jardín de infantes no me ganás','Me pusieron a @{h}. Pensé que la vara estaba más alta','No cualquiera entra en mi lista de rivales dignos. @{h} está en lista de espera','@{h}, si vas a traer las barras recicladas, avisá y me quedo durmiendo','Yo no batallo con @{h}, le tomo examen. Y viene flojo','Respeto a pocos. @{h}, todavía no hiciste los méritos'];
+const SOLO=['Mitad de este cartel está de relleno. No doy nombres porque no los recuerdo','Hay gente que rima "corazón" con "canción" y cobra caché. Increíble','Yo elijo a quién aplaudo. Hoy, a nadie','Si tu mejor barra es gritar más fuerte, esto no es para vos','Bajaron mucho el filtro para entrar acá'];
+const nico=()=>state.freestylers.find(f=>f.name==='Nico RPZ');
+function habla(tw,items){ const n=nico(); if(!n) return; const h=twHandle(n.name);
+  const i=items.findIndex(x=>!x.vmA && !x.vmB && (x.a===n.id||x.b===n.id));
+  if(i<0 && !tw.some(t=>t.h===h)) return;   // solo si está en el cartel o ya iba a tuitear
+  const r=i>=0 ? fby(items[i].a===n.id?items[i].b:items[i].a) : null;
+  const texto=r ? jTwFill(twFresh(VS),{h:twHandle(r.name)}) : twFresh(SOLO);
+  for(let k=tw.length-1;k>=0;k--) if(tw[k].h===h) tw.splice(k,1);
+  tw.push(jTwMk({handle:h,name:n.name,country:n.country,verified:true,img:photoOf(n)}, texto, 0, Math.max(0,i)));
+  tw.sort((a,b)=>a.at-b.at||Math.random()-0.5);
+}
+const g0=jTweetGen; jTweetGen=function(){ const g=g0.apply(this,arguments); try{ habla(g.tw,g.items); }catch(e){ console.error(e); } return g; };
+const p0=pvGenerate; pvGenerate=function(s,k,j){ p0.apply(this,arguments); try{ const P=s.leagues[k].pv[j]; habla(P.tweets,P.items); }catch(e){ console.error(e); } };
+})();
 </script>
 </body>
 </html>

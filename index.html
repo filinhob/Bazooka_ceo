@@ -5193,7 +5193,7 @@ const SPONSOR_BRANDS = [ // nombre, sector (mismo sector = incompatibles en la m
 ];
 /* peso de cada marca en lo que paga por jornada (las grandes pagan más, las pequeñas menos; ninguna supera a Playz) */
 /* niveles según el peso real de cada marca: [estrellas para ofrecerte contrato, pago base por jornada, visitas mínimas por evento] */
-const SP_LV={S:[3,3300,900000], A:[2,2600,650000], B:[1,2000,400000], C:[0,1500,0], D:[0,1100,0]};
+const SP_LV={S:[3,3300,2300000], A:[2,2600,1200000], B:[1,2000,800000], C:[0,1500,0], D:[0,1100,0]};
 const SP_BRAND_LV={};
 [['S',['Nike','Adidas','Coca-Cola',"McDonald's"]],
  ['A',['Pepsi','Samsung','PlayStation','Xbox','Puma','Spotify','Mercado Libre','Quilmes']],
@@ -5202,6 +5202,7 @@ const SP_BRAND_LV={};
 ].forEach(([l,ns])=>ns.forEach(n=>SP_BRAND_LV[n]=l));
 const spLv=n=>SP_LV[SP_BRAND_LV[n]||'C'];
 const SPONSOR_MINSTARS={}; Object.keys(SP_BRAND_LV).forEach(n=>SPONSOR_MINSTARS[n]=spLv(n)[0]);
+const SP_MULTA=0.25;   // si no se llega al mínimo: no paga y además se descuenta esta parte del contrato
 function spMin(x){ return x && x.name!=='Playz' ? spLv(x.name)[2] : 0; }
 function spAmount(name, stars, ws){ const fx=(SPONSOR_FX[name]||{}).mult||1;   // las ventajas descuentan la mitad que antes
   return Math.round(spLv(name)[1]*(0.92+Math.random()*0.16)*(1+0.35*stars)*(1-(1-fx)/2)*(ws?2:1)*(state.company.mode==='pandemia'?PAND_SPON:1)*empK()/100)*100; }
@@ -5242,7 +5243,7 @@ function fxVal(key, fx){ const c=state.company; const sl=c && c.sponsors && c.sp
 function spkFxAdd(key, fx){ return ['stream','views','salary','exfee'].includes(fx) && typeof spkVal==='function' ? spkVal(key,fx) : 0; }
 function leagueHasFx(key, fx){ return fxVal(key,fx)>0; }
 function spPool(key){ const c=spState(); return isWS(key) ? c.wsPool : c.sponsorPool; }
-function fxTag(x){ const m=spMin(x), req=m?`<span class="sp-fx">👁️ Pide mínimo ${m.toLocaleString('es-ES')} visitas por evento (si no llegas, no paga)</span>`:''; const e=spFx(x); return req + (e ? `<span class="sp-fx">⚡ ${esc(e.txt)}${e.only&&ldef(e.only)?` <small>(solo en ${ldef(e.only).name}; en otra liga es un patrocinador normal)</small>`:''}</span>` : ''); }
+function fxTag(x){ const m=spMin(x), req=m?`<span class="sp-fx">👁️ Pide mínimo ${m.toLocaleString('es-ES')} visitas por evento (si no llegas, no paga y te descuentan ${money(Math.round((x.amount||0)*SP_MULTA))})</span>`:''; const e=spFx(x); return req + (e ? `<span class="sp-fx">⚡ ${esc(e.txt)}${e.only&&ldef(e.only)?` <small>(solo en ${ldef(e.only).name}; en otra liga es un patrocinador normal)</small>`:''}</span>` : ''); }
 function spState(){ const c=state.company; if(!c.sponsors) c.sponsors={}; if(!c.sponsorPool) c.sponsorPool=[]; if(!c.wsPool) c.wsPool=[];
   if(!c.spNoLogo){ c.spNoLogo=true; const NL=["AliExpress", "Ualá", "OCB", "RQ", "Copa Pluma", "Kosiuko", "New Era", "Dexter", "Digital Sport", "Despegar", "Flybondi"]; const bad=x=>x && NL.includes(x.name); const n=c.sponsorPool.filter(bad).length;   // marcas sin logo: fuera del juego (también de partidas guardadas)
     c.sponsorPool=c.sponsorPool.filter(x=>!bad(x)); c.wsPool=c.wsPool.filter(x=>!bad(x)); Object.keys(c.sponsors).forEach(k=>{ c.sponsors[k]=(c.sponsors[k]||[]).map(x=>bad(x)?null:x); }); if(n) sponsorOffers(c.stars||0, n, true); }
@@ -5289,7 +5290,8 @@ function renderSponsorSlots(key){
   if(isWS(key)) ensureWSOffers();
   const slots=leagueSponsors(key); const c=spState(); const total=sponsorIncome(key); const lim=sponsorSlotLimit();
   return `<div class="sp-box"><div class="sp-head"><b>Patrocinadores</b> <span class="step-note">${slots.filter((x,i)=>x&&i<lim).length}/${lim} · +${money(total)} por jornada</span>${spPool(key).length?`<span class="sp-pool">${spPool(key).length} oferta${spPool(key).length>1?'s':''} disponible${spPool(key).length>1?'s':''}</span>`:''}</div>
-    <div class="sp-slots">${slots.map((x,i)=> i>=lim ? `<div class="sp-slot locked"><span class="sp-plus">🔒</span><span><b>Bloqueado</b><small>Se abre la próxima temporada</small></span></div>` : x ? `<button class="sp-slot on" onclick="openSponsorSlot('${key}',${i})">${spBadge(x)}<span><b>${esc(x.name)}${fxOn(x,key)?' ⚡':''}</b><small>+${money(x.amount)} / jornada${spLocked(x)?' · 🔒 hasta '+(cur().year+1):''}</small></span></button>`
+    ${slots.some((x,i)=>x&&i<lim&&spMin(x))?`<div style="border:2px solid #ffd35a;border-radius:10px;background:#2b220a;color:#ffe08a;padding:8px 12px;margin:6px 0;font-size:14px">👁️ ${slots.filter((x,i)=>x&&i<lim&&spMin(x)).map(x=>`<b>${esc(x.name)}</b> pide mínimo <b>${spMin(x).toLocaleString('es-ES')}</b> visitas. Si no llegas, no paga y te descuentan ${money(Math.round(x.amount*SP_MULTA))}.`).join('<br>')}</div>`:''}
+    <div class="sp-slots">${slots.map((x,i)=> i>=lim ? `<div class="sp-slot locked"><span class="sp-plus">🔒</span><span><b>Bloqueado</b><small>Se abre la próxima temporada</small></span></div>` : x ? `<button class="sp-slot on" onclick="openSponsorSlot('${key}',${i})">${spBadge(x)}<span><b>${esc(x.name)}${fxOn(x,key)?' ⚡':''}</b><small>+${money(x.amount)} / jornada${spMin(x)?' · 👁️ mín. '+spMin(x).toLocaleString('es-ES'):''}${spLocked(x)?' · 🔒 hasta '+(cur().year+1):''}</small></span></button>`
       : `<button class="sp-slot" onclick="openSponsorSlot('${key}',${i})"><span class="sp-plus">+</span><span><b>Hueco libre</b><small>${spPool(key).length?'Elige un patrocinador':'Sin ofertas (llegan al ganar una estrella)'}</small></span></button>`).join('')}</div></div>`;
 }
 function openSponsorSlot(key, i){
@@ -10065,7 +10067,7 @@ function cargarFotos(){ const i=document.createElement('input'); i.type='file'; 
     save(); render(); toast(`${n} de ${i.files.length} fotos asignadas (escritores y hosts).`); }; i.click(); }
 
 /* === jornadas una por una (sin plantillas) === */
-function fxTag(){ return ''; }
+function fxTag(x){ const m=spMin(x); return m?`<span class="sp-fx" style="color:#ffe08a">👁️ Pide mínimo ${m.toLocaleString('es-ES')} visitas por evento. Si no llegas, no paga y te descuentan ${money(Math.round((x.amount||0)*SP_MULTA))}</span>`:''; }   // sin textos de habilidades: solo el requisito
 Object.values(STYLES).forEach(x=>x.txt='');
 const ESC_HOSTS=[
   ['Piezas',3000,'Código Bushido',0.10],
@@ -10648,7 +10650,7 @@ function dpHtml(t,d,E){
     ? `<div class="dp-avail none" role="status">⛔ <span>No queda ninguna fecha disponible en ${Y} para esta liga.</span></div>`
     : `<div class="dp-avail" role="status">📅 <span>${mn!=null?`Primer día disponible: <b>${fmt(first,{weekday:'long',day:'numeric',month:'long'})}</b>. Antes no se puede porque ${motivo(0)}.`:`Puedes elegir cualquier día hasta el <b>${fmt(maxMs,{day:'numeric',month:'long'})}</b>${t==='jd'?' (el evento dura 5 semanas y tiene que terminar este año)':''}.`}</span></div>`;
   // atajos: fecha concreta en un toque
-  let chips=''; if(first!=null){ [0,7,14,28].forEach(off=>{ const ms=first+off*864e5; if(ms>maxMs) return; const iso=new Date(ms).toISOString().slice(0,10);
+  let chips=''; if(first!=null && t!=='tct'){ [0,7,14,28].forEach(off=>{ const ms=first+off*864e5; if(ms>maxMs) return; const iso=new Date(ms).toISOString().slice(0,10);
     const nombre= off===0 ? (t==='tct'?'Día de la próxima jornada':'Primer día libre') : '+'+(off/7)+(off===7?' semana':' semanas');
     chips+=`<button type="button" class="dp-chip${d.date===iso?' on':''}" aria-pressed="${d.date===iso?'true':'false'}" onclick="dpGo('${t}','${iso}')">${nombre}<small>${fmt(ms,{weekday:'short',day:'numeric',month:'short'})}</small></button>`; }); }
   const elegido = d.date && +d.date.slice(0,4)===Y ? `✓ Fecha elegida: <b>${fmt(dpUTC(d.date),{weekday:'long',day:'numeric',month:'long'})}</b>` : 'Todavía no elegiste fecha';
@@ -11133,11 +11135,12 @@ function jBattleRun(){ const E=jData(), a=E.act; if(!a||a.w!==2) return;
   /* balance: solo el 40% de la ganancia neta del evento (lo que supera el costo) */
   const spm=spMissed(key, views); income-=spm.amount;
   if(income>cost) income=Math.round(cost+(income-cost)*EVENT_PROFIT_K);
+  const multa=Math.round(spm.amount*SP_MULTA); income-=multa;
   if(!c.infinite) c.money+=income;
   const before=c.stars||0; c.reputation+=Math.round(views/REP_DIV);
   while(c.stars<5 && c.reputation>=STAR_THRESHOLDS[c.stars+1]) c.stars++;
   if(c.stars>before) sponsorOffers(c.stars,3);
-  const dbTxt=[ev ? esc(battleEventLabel(ev)) : '', a.clashTxt ? esc(a.clashTxt) : '', a.pm>1 ? `📣 Promoción: +${Math.round((a.pm-1)*100)}% de visitas` : '', spm.names.length ? `🤝 No se llegó al mínimo de visitas de ${esc(spm.names.join(', '))}: −${money(spm.amount)}` : '', a.ans.length ? `💬 Efecto del Dbate: ×${mult.toFixed(2)} en visitas y ganancias` : '', sv ? `🎟️ ${sv.rd.n}: ${sv.sold.toLocaleString('es-ES')}/${sv.cap.toLocaleString('es-ES')} entradas a ${usd(sv.p)} · taquilla ${usd(sv.rev)}` : '', det.some(x=>x.req) ? `🔥 Batalla pedida por la gente (${jReqTxt(a.req)}): +${Math.round((REQ_MULT-1)*100)}% visitas y ganancias y más hype` : '', det.some(x=>x.est) ? `⭐ Estelar: +${Math.round((EST_MULT-1)*100)}% visitas y ganancias` : ''].filter(Boolean).join(' · ');
+  const dbTxt=[ev ? esc(battleEventLabel(ev)) : '', a.clashTxt ? esc(a.clashTxt) : '', a.pm>1 ? `📣 Promoción: +${Math.round((a.pm-1)*100)}% de visitas` : '', spm.names.length ? `<b style="color:#ff7b7b">🤝 No llegaste al mínimo de ${esc(spm.names.join(', '))}: no te pagan ${money(spm.amount)} y te descuentan ${money(multa)}</b>` : '', a.ans.length ? `💬 Efecto del Dbate: ×${mult.toFixed(2)} en visitas y ganancias` : '', sv ? `🎟️ ${sv.rd.n}: ${sv.sold.toLocaleString('es-ES')}/${sv.cap.toLocaleString('es-ES')} entradas a ${usd(sv.p)} · taquilla ${usd(sv.rev)}` : '', det.some(x=>x.req) ? `🔥 Batalla pedida por la gente (${jReqTxt(a.req)}): +${Math.round((REQ_MULT-1)*100)}% visitas y ganancias y más hype` : '', det.some(x=>x.est) ? `⭐ Estelar: +${Math.round((EST_MULT-1)*100)}% visitas y ganancias` : ''].filter(Boolean).join(' · ');
   E.list.push({key, year:E.year, date:a.battleDate, host:H[0], sede:a.sede||null, res, views, net:income-cost, inc:income, cost:cost, db:a.ans.length?+mult.toFixed(2):null, bat:a.card.map(p=>p.slice()), ev:ev?battleEventLabel(ev):null});
   a.R={res, views, net:income-cost, det, income, cost, dbTxt}; a.w=3; save(); render();
   window.__jr=jRFrom(a);
@@ -13625,6 +13628,103 @@ if(state.company) render();
     if(typeof PACK3!=='undefined' && PACK3[n]) PACK3[n][0]=nv;
     if(typeof MX4!=='undefined' && MX4[n]) MX4[n][0]=nv;
     Object.values(REAL_PRESET).forEach(l=>{ const r=l.find(x=>x[0]===n); if(r) r[1]=nv; }); }); }
+</script>
+<style>
+.tct-full{max-width:1140px;margin:0 auto}
+.tct-full h1{margin:4px 0 16px;font-size:40px;color:#ffd35a}
+.tct-full h2{font-size:22px;margin:0 0 12px}
+.tct-full .tct-cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:16px;align-items:start;margin-bottom:16px}
+.tct-full select{font-size:17px;padding:12px;width:100%}
+.tct-full .tct-cfg select.tct-s{margin-bottom:12px}
+.tct-full .dp-month,.tct-full .tct-cfg .dp select{font-size:18px}
+.tct-full .j-mcs{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))!important;gap:12px}
+.tct-full .j-mc{align-items:center!important;text-align:center!important}
+.tct-full .j-mc.sel{border-color:#ffd35a;background:rgba(255,211,90,.14)}
+.tct-full .tct-chip{font-size:14px}
+/* la barra de abajo compartía clase con las barras de puntaje y quedaba aplastada */
+.tct-full .tct-bar{flex:none;height:auto;overflow:visible;border-radius:14px;background:var(--card);flex-wrap:wrap;padding:12px 16px}
+.tct-full .tct-bar-info{font-size:17px;min-width:180px}
+.tct-full .tct-bar .btn{font-size:19px;padding:14px 22px}
+</style>
+<script>
+/* === Todos contra todos: el organizador tiene su propia pantalla grande === */
+{ const panel=tctPanel, set=tctSet, rv=renderView, play=tctPlay;
+  tctPanel=function(){ tctDraft().open=false; return panel(); };
+  tctSet=function(k,v){ if(k!=='open') return set(k,v); goto(v?'tct':'dashboard'); window.scrollTo(0,0); };
+  const pantalla=()=>{ const d=tctDraft(); d.open=true;
+    const t=document.createElement('template'); t.innerHTML=panel(); d.open=false;
+    const box=t.content.firstElementChild, lista=box.querySelector('.j-mcs');
+    const volver=`<div class="back-link" onclick="goto('dashboard')">‹ Inicio</div>`;
+    if(!lista) return `<div class="tct-full">${volver}${box.outerHTML}</div>`;
+    const liga=box.querySelector('select[onchange*="\'key\'"]').parentElement, host=box.querySelector('select[onchange*="\'host\'"]').parentElement;
+    const n=[...box.children], fecha=n.slice(n.indexOf(liga)+1, n.indexOf(host));
+    const nuevo=(cls,titulo,hijos)=>{ const e=document.createElement('div'); e.className=cls; if(titulo) e.innerHTML=`<h2>${titulo}</h2>`; e.append(...hijos.filter(Boolean)); return e; };
+    liga.querySelector('select').classList.add('tct-s'); host.querySelector('select').classList.add('tct-s');
+    const out=nuevo('tct-full','',[]);
+    out.innerHTML=volver+`<h1>⚔️ Todos contra todos ${jData().year}</h1>`;
+    out.append(
+      nuevo('tct-cfg','',[nuevo('step','1. Fecha',fecha), nuevo('step','2. Liga y host',[liga,host])]),
+      nuevo('step','3. Elige los escritores',[box.querySelector('.step-note:not(.dp *)')&&null, box.querySelector('.tct-sel'), lista]),
+      box.querySelector('.tct-bar'));
+    const palm=box.querySelector('.tct-palm'); if(palm) out.append(palm);
+    return out.outerHTML; };
+  renderView=function(){ return (state.company && state.view.name==='tct') ? pantalla() : rv.apply(this,arguments); };
+  tctPlay=function(){ const antes=(jData().tct||[]).length; play.apply(this,arguments);
+    if((jData().tct||[]).length>antes){ state.view={name:'dashboard',params:{}}; render(); } };
+  if(state.company) render(); }
+</script>
+<style>
+.tg-card{width:min(760px,calc(100vw - 20px))!important;max-width:none!important;max-height:calc(100vh - 20px);overflow-y:auto;box-sizing:border-box;padding:24px 28px!important}
+.tg-card h3{font-size:34px}
+.tg-card p{font-size:21px;line-height:1.5}
+.tg-card small{font-size:16px}
+.tg-card .btn{font-size:19px;padding:13px 26px}
+@media(max-height:500px){.tg-card{padding:14px 18px!important}.tg-card h3{font-size:24px}.tg-card p{font-size:17px;margin:8px 0}.tg-card .btn{font-size:16px;padding:9px 18px}}
+</style>
+<script>
+/* === Todos contra todos: eventos aleatorios de batalla (sin bajas antes del evento) === */
+var TCT_EV_PROB=BATTLE_EVENT_PROB, TCT_EV_PEND=null;
+{ const play=tctPlay, show=tctShow, res=tctResultado;
+  const tirar=ids=>{ const hits=[];
+    ids.forEach(id=>{ const f=fby(id); if(!f || f.custom) return; const b=BATTLE_EVENTS.find(x=>x.f===f.name); if(!b || Math.random()>=TCT_EV_PROB) return;
+      const otros=ids.filter(x=>x!==id), riv=b.t.includes('{r}')?otros[Math.floor(Math.random()*otros.length)]:null;
+      const t=f.name==='Laucha'?'{f} se olvidó su round':b.t;
+      hits.push({...b, id, riv, txt:t.replace('{f}',f.name).replace('{r}',riv?fname(riv):'')}); });
+    return hits.length?hits[Math.floor(Math.random()*hits.length)]:null; };
+  const efectos=ev=>{ const pc=x=>(x>1?'+':'')+Math.round((x-1)*100)+'%';
+    return [ev.v!==1?pc(ev.v)+' visitas':'', ev.g!==1?pc(ev.g)+' ganancias':'', ev.h?(ev.h>0?'+':'')+ev.h+' de hype':''].filter(Boolean).join(', '); };
+  const aplicar=(e,ev)=>{ const c=state.company, views=Math.round(e.views*ev.v), income=Math.round(e.income*ev.g);
+    if(!c.infinite) c.money+=income-e.income;
+    c.reputation+=Math.round(views/REP_DIV)-Math.round(e.views/REP_DIV);
+    Object.keys(e.vw).forEach(k=>e.vw[k]=Math.round(e.vw[k]*ev.v));
+    if(ev.h) addHype(ev.id,ev.h);
+    Object.assign(e,{views, income, net:income-e.cost, ev:`⚡ ${ev.txt} (${efectos(ev)})`}); };
+  tctPlay=function(){ const antes=(jData().tct||[]).length; play.apply(this,arguments);
+    const L=jData().tct||[]; if(L.length<=antes) return;
+    const idx=L.length-1, ev=tirar(L[idx].ord.map(x=>x[0])); if(!ev) return;
+    aplicar(L[idx],ev); TCT_EV_PEND={idx,ev}; save(); render(); };
+  /* el aviso sale antes de la simulación */
+  tctShow=function(idx,ph){ const p=TCT_EV_PEND; if(!p || p.idx!==idx) return show.apply(this,arguments);
+    if(document.getElementById('tctEvPop')) return;
+    const ev=p.ev, cara=(id,w)=>`<div class="ev-face">${jAv(fby(id),w)}<b>${esc(fname(id))}</b></div>`;
+    openModal(`<div class="ev-pop ev-news" id="tctEvPop"><div class="evn-top"><span>⚡ Último momento</span><span>Todos contra todos</span></div>
+      <div class="evn-body"><div class="ev-faces">${cara(ev.id,112)}${ev.riv?'<span class="ev-vs">VS</span>'+cara(ev.riv,80):''}</div>
+      <h3 style="text-align:center;margin:12px 0 6px">${esc(ev.txt)}</h3><p style="text-align:center">${efectos(ev)}</p></div></div>
+      <div class="modal-actions"><button class="btn primary" onclick="tctEvSeguir()">Ver la batalla</button></div>`,'lineup'); };
+  window.tctEvSeguir=()=>{ const p=TCT_EV_PEND; TCT_EV_PEND=null; closeModal(); if(p) tctShow(p.idx,0); };
+  tctResultado=function(t){ const h=res.apply(this,arguments); return t.ev?h.replace('</h3>',()=>`</h3><p class="step-note">${esc(t.ev)}</p>`):h; };
+}
+</script>
+<style>
+/* con una ventana abierta, lo de atrás no se lee */
+.modal-bg{background:rgba(0,0,0,.94)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tg-shade ~ .tg-card{z-index:99991}
+</style>
+<script>
+/* === avisos de a uno: los logros esperan a que se cierren las ventanas y los mensajes viejos se ocultan === */
+{ const ocupado=()=>['modalRoot','celeb','rbShow','foRes','calAnim'].some(id=>{ const e=document.getElementById(id); return e && e.childElementCount && e.getClientRects().length + e.firstElementChild.getClientRects().length; }) || !!document.querySelector('.tg-card');
+  const sig=achShowNext; achShowNext=function(){ setTimeout(()=>{ if(!(window._achQ||[]).length) return; if(ocupado()) achShowNext(); else sig(); },400); };
+  const om=openModal; openModal=function(){ if(!document.getElementById('modalRoot').innerHTML){ const t=document.getElementById('toast'); if(t) t.style.display='none'; } return om.apply(this,arguments); }; }
 </script>
 </body>
 </html>

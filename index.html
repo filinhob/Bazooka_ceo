@@ -10324,7 +10324,7 @@ function renderInicio(){ const E=jData(), c=state.company, last=E.list.slice(-3)
   <h3 style="margin:16px 0 8px">¿Dónde es el próximo evento?</h3>
   <div class="j-grid" style="display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${LEAGUES.map(l=>{ const n=E.list.filter(j=>j.key===l.key&&j.year===E.year).length;
     if(l.mx && !mxOpen()) return `<div class="step" style="text-align:center">${leagueHeadLogo(l.key).replace('class="logo-slot"','class="logo-slot" style="opacity:.55;filter:grayscale(.5)"')}<h3>${l.name}</h3><p class="step-note">🔒 Bloqueada</p><button class="btn primary" onclick="mxBuy()">Desbloquear · 100K</button></div>`;
-    return `<div class="step" style="cursor:pointer;text-align:center" onclick="goto('league',{key:'${l.key}'})">${leagueHeadLogo(l.key)}<h3>${l.name}</h3><p class="step-note">Quedan ${Math.max(0,Math.min(6-n,PL_YEAR-plUsedAll()))} fechas este año</p>${jEspera(l.key)}<span class="btn primary">Armar cartel</span></div>`; }).join('')}</div>
+    return `<div class="step" style="cursor:pointer;text-align:center" onclick="goto('league',{key:'${l.key}'})">${leagueHeadLogo(l.key)}<h3>${l.name}</h3><p class="step-note">${jQuedan(l.key,n)}</p>${jEspera(l.key)}<span class="btn primary">Armar cartel</span></div>`; }).join('')}</div>
   <h3 style="margin:18px 0 8px">Últimos eventos</h3>${last.length?last.map(jEvento).join(''):'<p class="step-note">Todavía no organizaste ninguno.</p>'}`; }
 function renderEventos(){ const E=jData(); return `<div class="detail-head"><h1>Eventos</h1></div>${E.list.length?E.list.slice().reverse().map(jEvento).join(''):'<div class="empty-state"><span class="big">Sin eventos</span>Arma tu primer cartel desde Inicio.</div>'}`; }
 function renderJornadas(){ const d=jDraft(), key=(state.view.params&&state.view.params.key)||d.key; if(key!==d.key){ d.key=key; d.card=[]; d.date=''; }
@@ -12145,12 +12145,12 @@ function tmpSinFechas(key){ const E=jData(), prev=E.list.filter(j=>j.key===key &
   return prev.length>=6 || E.list.filter(j=>j.year===E.year).length>=8 || (!!last && dpUTC(last.date)+60*864e5 > wkMaxStartMs(E.year)); }
 function tmpLibres(){ return LEAGUES.filter(l=>(!l.mx||mxOpen()) && !tmpSinFechas(l.key)); }
 function tmpPasar(forzar){ const E=jData(), libres=tmpLibres();
-  if(!forzar && !E.act && libres.length){ appConfirm('Pasar de temporada', `Todavía quedan fechas en: ${libres.map(l=>l.name).join(', ')}. ¿Pasar igual a ${E.year+1}?`, 'Pasar igual', ()=>tmpPasar(true)); return; }
+  if(!E.act && libres.length){ toast(`⛔ Todavía quedan fechas en: ${libres.map(l=>l.name).join(', ')}. No puedes pasar de temporada hasta jugarlas.`); return; }
   const y=E.year; jNewYear(); if(jData().year===y) return;   // hay un evento en curso
   const d=jDraft(); d.date=''; state.ui.dp={}; save(); render(); window.scrollTo(0,0); toast(`📅 Arranca la temporada ${y+1}.`); }
 function tmpCaja(txt){ const Y=jData().year; return `<div class="step" style="margin:10px 0;border:2px solid var(--gold);text-align:center"><h3>🏁 ${txt}</h3><button class="btn primary" onclick="tmpPasar()">Pasar a la temporada ${Y+1} ➡️</button></div>`; }
 { const rj=renderJornadas; renderJornadas=function(){ const h=rj.apply(this,arguments), E=jData(), key=jDraft().key;
-    if(E.act || !tmpSinFechas(key)) return h;
+    if(E.act || !tmpSinFechas(key) || tmpLibres().length) return h;
     return h.replace('<div class="detail-head">', m=>tmpCaja(`No quedan fechas en ${E.year} para ${esc(ldef(key).name)}`)+m); }; }
 { const ri=renderInicio; renderInicio=function(){ const h=ri.apply(this,arguments), E=jData();
     if(E.act || tmpLibres().length) return h;
@@ -12198,7 +12198,7 @@ renderMVPs=function(){
 /* === botón flotante de nueva temporada, bien visible === */
 function tmpFlota(){ let el=document.getElementById('tmpFlota'); let ver=false;
   if(state.company && cur()){ const E=jData(), v=state.view.name, libres=tmpLibres().length, total=LEAGUES.filter(l=>!l.mx||mxOpen()).length;
-    ver=!E.act && (!libres || (v==='dashboard' && libres<total) || (v==='league' && tmpSinFechas((state.view.params||{}).key))); }
+    ver=!E.act && !libres; }   // solo aparece cuando NINGUNA liga tiene fechas pendientes
   if(!ver){ if(el) el.remove(); return; }
   if(!el){ el=document.createElement('div'); el.id='tmpFlota'; el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;width:min(92vw,460px)'; document.body.appendChild(el); }
   el.innerHTML=`<button class="btn primary" onclick="tmpPasar()" style="width:100%;font-size:20px;padding:16px;border:3px solid #ffe08a;box-shadow:0 8px 30px #000c">📅 NUEVA TEMPORADA ${jData().year+1} ➡️</button>`; }
@@ -12209,6 +12209,7 @@ if(state.company) render();
 /* === botón de nueva temporada dentro del aviso amarillo === */
 { const je=jEspera; jEspera=function(key){ const h=je.apply(this,arguments), E=jData();
     if(E.act || !tmpSinFechas(key)) return h;
+    if(tmpLibres().length) return `<div class="pl-amber">✅ <b>Esta liga ya no tiene más fechas este año.</b><br>Para pasar de temporada primero tienen que jugarse las fechas de las otras ligas.</div>`;
     const btn=`<button type="button" class="btn primary" onclick="event.stopPropagation(); tmpPasar()" style="display:block;width:100%;margin-top:10px;font-size:18px;padding:14px;white-space:normal">📅 PASAR A LA TEMPORADA ${E.year+1} ➡️</button>`;
     return h.replace('Hay que esperar 2 meses entre jornadas.','Se terminaron las fechas de esta temporada.').replace(/<\/div>$/, ()=>btn+'</div>'); }; }
 if(state.company) render();
@@ -13588,39 +13589,42 @@ details.hm-fold.hm-esp>summary{color:#ffd35a}
 <script>
 /* === Tops: 10 mejores de cada liga según la calidad de rivales, victorias y derrotas === */
 function topFila(w,l,v,score){ const nv=t=>Math.round(t.m.reduce((a,f)=>a+f.nivel,0)/t.m.length); return [w.name,l.name,v,nv(w),nv(l),score]; }
-var TOP_INI=1000, TOP_MAX=3000;   // todos arrancan con 1000 puntos; mínimo 0, máximo 3000
+var TOP_INI=1000, TOP_MAX=3000, TOP_SOFT=2800;   // todos arrancan con 1000 puntos; mínimo 0, máximo 3000
 function topCalc(key,year){
-  const E=jData(), P={}, ok=j=>j.key===key && (!year || j.year===year);
+  const E=jData(), P={}, ok=j=>(key==='all'||j.key===key) && (!year || j.year===year);
   const get=n=>P[n]||(P[n]={n, pts:TOP_INI, bat:0, w:0, l:0, mvp:0, tct:0, mejor:null});
   const nivel=n=>{ const f=state.freestylers.find(x=>x.name===n); return f?f.nivel:70; };
   const peso=r=>280*Math.pow(2,(r-74)/16);   // calibrado para llegar a 3000 con 6 o 7 victorias: rival de 60 = 153, de 74 = 280, de 90 = 560
-  const suma=(p,x)=>{ p.pts=Math.max(0,Math.min(TOP_MAX,p.pts+x)); };
+  const suma=(p,x)=>{ let v=p.pts+x; if(v>TOP_SOFT) v=TOP_SOFT+(TOP_MAX-TOP_SOFT)*(1-Math.exp(-(v-TOP_SOFT)/(TOP_MAX-TOP_SOFT))); p.pts=Math.max(0,Math.min(TOP_MAX-0.01,v)); };
+  const jit=s=>{ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return ((h>>>0)%1000)/1000; };   // ruido fijo por escritor y batalla: mismas entradas = mismos puntos, pero casi nunca dos iguales
   let turno=0; const orden=(x,y)=>y.pts-x.pts || (y.ult||0)-(x.ult||0) || x.l-y.l || x.n.localeCompare(y.n,'es');
   const puesto=()=>{ const r={}; Object.values(P).filter(p=>p.pts>TOP_INI).sort(orden).slice(0,10).forEach((p,i)=>r[p.n]=i+1); return r; };
   const extraGana=i=>!i?0:i===1?200:i<=3?130:70, extraPierde=i=>!i?0:i===1?200:i<=3?130:70;
   [...E.list.filter(ok).map(j=>({j})), ...(E.tct||[]).filter(ok).map(t=>({t,j:t}))]
     .sort((x,y)=>String(x.j.date).localeCompare(String(y.j.date))).forEach(({j,t})=>{
-    if(t){ if(t.tabla&&t.tabla[0]){ const p=get(t.tabla[0][0]); p.tct++; suma(p,250); } return; }
-    (j.res||[]).forEach(([w,l,v,nw,nl,score])=>{
+    if(t){ if(t.tabla&&t.tabla[0]){ const p=get(t.tabla[0][0]); p.tct++; suma(p,250+jit(t.tabla[0][0]+'|tct|'+t.date)*10); } return; }
+    (j.res||[]).forEach(([w,l,v,nw,nl,score],ri)=>{
       const W=String(w).split(' & '), L=String(l).split(' & '), media=T=>T.reduce((a,n)=>a+nivel(n),0)/T.length;
       const a=nw!=null?nw:media(W), b=nl!=null?nl:media(L);   // batallas antiguas: se usa el nivel actual
       const top=puesto(), mejorPuesto=T=>Math.min(...T.map(n=>top[n]||99))%99;   // 0 = no está en el top
       const pos=mejorPuesto(L), dif=Math.max(0,b-a);
       const gana=peso(b)*(score==='3-0 Body'?1.3:score==='3-0'?1.15:1) + dif*8 + extraGana(pos);
       const pierde=140*Math.pow(2,(74-a)/16)*(score==='3-0 Body'?1.3:score==='2-1'?.85:1) + dif*5 + extraPierde(pos);
-      W.forEach(n=>{ const p=get(n); p.bat++; p.w++; p.ult=++turno; suma(p,gana); if(!p.mejor||b>p.mejor.nv) p.mejor={n:l, nv:Math.round(b)}; });
-      L.forEach(n=>{ const p=get(n); p.bat++; p.l++; suma(p,-pierde); }); });
-    if(j.mvp) String(j.mvp).split(' & ').forEach(n=>{ const p=get(n); p.mvp++; suma(p,50); }); });
-  return Object.values(P).sort(orden).slice(0,10);
+      W.forEach(n=>{ const p=get(n); p.bat++; p.w++; p.ult=++turno; suma(p,gana+jit(n+'|'+l+'|'+j.date+'|'+ri)*13-3); if(!p.mejor||b>p.mejor.nv) p.mejor={n:l, nv:Math.round(b)}; });
+      L.forEach(n=>{ const p=get(n); p.bat++; p.l++; suma(p,-(pierde+jit(n+'|'+w+'|'+j.date+'|'+ri)*9-2)); }); });
+    if(j.mvp) String(j.mvp).split(' & ').forEach(n=>{ const p=get(n); p.mvp++; suma(p,50+jit(n+'|mvp|'+j.date)*6); }); });
+  const R=Object.values(P).sort(orden).slice(0,10); let prev=Infinity;
+  R.forEach(p=>{ p.show=Math.min(Math.round(p.pts),prev-1); prev=p.show; });   // garantía final: en pantalla nunca hay dos puntuaciones iguales
+  return R;
 }
 function topPantalla(){
   const E=jData(), ligas=LEAGUES.filter(l=>!l.mx||mxOpen()), solo=!!state.ui.topAnio;
   const fila=(p,i)=>{ const f=state.freestylers.find(x=>x.name===p.n);
-    return `<tr class="${i?'':'q'}"><td class="pos">${['🥇','🥈','🥉'][i]||i+1}</td><td><span style="display:inline-flex;align-items:center;gap:8px;cursor:pointer" ${f?`onclick="showFreestyler('${f.id}')"`:''}>${f?miniAvatar(f.id,30):''}<span><b>${esc(p.n)}</b><br><span class="tp-n">${p.w}V · ${p.l}D${p.mejor?` · mejor victoria: ${esc(p.mejor.n)} (${p.mejor.nv})`:''}${p.mvp?` · 👑${p.mvp}`:''}${p.tct?` · ⚔️${p.tct}`:''}</span></span></span></td><td class="num pts">${Math.round(p.pts)}</td></tr>`; };
+    return `<tr class="${i?'':'q'}"><td class="pos">${['🥇','🥈','🥉'][i]||i+1}</td><td><span style="display:inline-flex;align-items:center;gap:8px;cursor:pointer" ${f?`onclick="showFreestyler('${f.id}')"`:''}>${f?miniAvatar(f.id,30):''}<span><b>${esc(p.n)}</b><br><span class="tp-n">${p.w}V · ${p.l}D${p.mejor?` · mejor victoria: ${esc(p.mejor.n)} (${p.mejor.nv})`:''}${p.mvp?` · 👑${p.mvp}`:''}${p.tct?` · ⚔️${p.tct}`:''}</span></span></span></td><td class="num pts">${p.show!=null?p.show:Math.round(p.pts)}</td></tr>`; };
   return `<div class="detail-head"><h1>🏆 Tops</h1></div>
     <div class="hs-tabs"><button class="hs-tab ${solo?'':'on'}" onclick="state.ui.topAnio=false; render()"><span>Histórico</span></button><button class="hs-tab ${solo?'on':''}" onclick="state.ui.topAnio=true; render()"><span>Temporada ${E.year}</span></button></div>
-    <div class="rec-grid">${ligas.map(l=>{ const T=topCalc(l.key, solo?E.year:null);
-      return `<div class="rec-card"><h3>${leagueDot(l.key,22)} ${esc(l.name)}</h3>${T.length?`<table class="standings rec-tab"><tbody>${T.map(fila).join('')}</tbody></table>`:'<p class="step-note">Todavía no hay batallas.</p>'}</div>`; }).join('')}</div>`;
+    <div class="rec-grid">${[{key:'all',name:'Todas las ligas juntas'},...ligas].map(l=>{ const T=topCalc(l.key, solo?E.year:null);
+      return `<div class="rec-card"${l.key==='all'?' style="grid-column:1/-1;border:2px solid #ffd35a"':''}><h3>${l.key==='all'?'🌐':leagueDot(l.key,22)} ${esc(l.name)}</h3>${T.length?`<table class="standings rec-tab"><tbody>${T.map(fila).join('')}</tbody></table>`:'<p class="step-note">Todavía no hay batallas.</p>'}</div>`; }).join('')}</div>`;
 }
 { const rv=renderView; renderView=function(){ if(state.company){ if(state.view.name==='tops') return topPantalla(); if(state.view.name==='promo') return promoPantalla(); } return rv.apply(this,arguments); }; }
 if(state.company) render();
@@ -13833,11 +13837,11 @@ const p0=pvGenerate; pvGenerate=function(s,k,j){ p0.apply(this,arguments); try{ 
 .j-bt:has(.j-bn.sel)::after{content:"Toca otra para intercambiar";font-size:13px;color:var(--gold)}
 .j-old,.expl{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:0 14px}
 .j-old summary{cursor:pointer;padding:12px 0;font-weight:700}
-.expl{display:table;padding:0 9px;margin:6px 0;border-radius:8px}
-.expl summary{cursor:pointer;padding:4px 0;font-size:11px;font-weight:700}
+.expl{display:table;padding:0 12px;margin:8px 0;border-radius:8px}
+.expl summary{cursor:pointer;padding:6px 0;font-size:15px;font-weight:700}
 .j-old-row{padding:8px 0;border-top:1px solid var(--line)}
 .j-old-row span{color:var(--gray)}
-.expl>.step-note{margin:0 0 8px!important;font-size:12px!important}
+.expl>.step-note{margin:0 0 10px!important;font-size:15px!important;line-height:1.5}
 </style>
 <script>
 /* las explicaciones largas quedan detrás de un botón; los avisos con ⚠️ siguen a la vista */
@@ -13854,5 +13858,12 @@ const p0=pvGenerate; pvGenerate=function(s,k,j){ p0.apply(this,arguments); try{ 
 </script>
 <style>.modal-actions:has(#mvSkip) .btn{font-size:14px;padding:9px 16px}
 @media (max-width:600px){.modal-actions:has(#mvSkip) .btn{font-size:12.5px;padding:8px 12px}}</style>
+<script>
+/* texto "Quedan N fechas" coherente con el calendario de la temporada */
+function jQuedan(key,n){ let q=Math.max(0,Math.min(6-n,PL_YEAR-plUsedAll()));
+  try{ if(typeof plComplete==='function' && plKeys().includes(key) && plComplete()) q=plPend(key).length; }catch(e){}
+  return q===1 ? 'Queda 1 fecha este año' : `Quedan ${q} fechas este año`; }
+if(state.company) render();
+</script>
 </body>
 </html>

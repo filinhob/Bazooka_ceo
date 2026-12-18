@@ -8804,9 +8804,18 @@ function histMatch(m){ const r=m.result; const wa=r&&r.winner===m.a, wb=r&&r.win
 function palmaresComps(){
   const L=LEAGUES.filter(d=>!d.sbx || isSandbox() || state.seasons.some(o=>(o.activeKeys||[]).includes(d.key))).map(d=>({key:d.key, name:d.name, kind:'fms'}));
   return [...L, {key:WS.key, name:WS.name, kind:'fms'},
-    ...UNDER_DEFS.map(d=>({key:d.key, name:d.name, kind:'under'})), ...UNDER2_DEFS.map(d=>({key:d.key, name:d.name, kind:'under'}))];
+    ...UNDER_DEFS.map(d=>({key:d.key, name:d.name, kind:'under'})), ...UNDER2_DEFS.map(d=>({key:d.key, name:d.name, kind:'under'})),
+    ...(state.company?[{key:'copa_bars', name:'Copa Bars', kind:'copa'},{key:'todos_contra_todos', name:'Todos contra todos', kind:'tct'}]:[])];
 }
+/* campeones de la Copa Bars (se guardan al cerrar cada año, porque escU se reinicia) y del Todos contra todos (campeón y MVP) */
+function copaChamps(){ if(!state.company) return []; const E=jData(), out=(E.copaCh||[]).filter(x=>fby(x.id)).map(x=>({id:x.id,year:x.year}));
+  try{ const C=escData().copa||[], tot=copaNames(C).length; if(C.length===tot+1 && !out.some(x=>x.year===E.year)){ const id=C[tot][0]; if(fby(id)) out.push({id,year:E.year}); } }catch(e){}
+  return out.sort((a,b)=>a.year-b.year); }
+function copaRegistrar(){ if(!state.company) return; const E=jData(), C=escData().copa||[], tot=copaNames(C).length; if(C.length!==tot+1) return;
+  E.copaCh=E.copaCh||[]; if(!E.copaCh.some(x=>x.year===E.year)){ E.copaCh.push({id:C[tot][0],year:E.year}); save(); } }
+function tctChamps(){ if(!state.company) return []; return (jData().tct||[]).map(t=>{ const nm=t.mvp||(t.tabla&&t.tabla[0]&&t.tabla[0][0]); const f=(t.mvpId&&fby(t.mvpId))||state.freestylers.find(x=>x.name===nm); return f?{id:f.id,year:t.year}:null; }).filter(Boolean).sort((a,b)=>a.year-b.year); }
 function compChampions(c){
+  if(c.kind==='copa') return copaChamps(); if(c.kind==='tct') return tctChamps();
   const out=[];
   state.seasons.forEach(s=>{ if(s.phase==='pre') return; let id=null;
     if(c.kind==='fms'){ const L=s.leagues&&s.leagues[c.key]; if(L && (s.activeKeys||[]).includes(c.key) && L.finished) id=(L.finalStandings||[])[0]; }
@@ -8817,15 +8826,17 @@ function compChampions(c){
     else if(c.kind==='fu'){ Object.keys(s.leagues||{}).forEach(k=>{ const fu=s.leagues[k].fu; if(fu && fu.played && fu.champion && fby(fu.champion)) out.push({id:fu.champion, year:s.year, lk:k}); }); return; }
     if(id && fby(id)) out.push({id, year:s.year}); });
   return out; }
-function compLogo(c, size){ const im = c.kind==='fu' ? (EXTRA_IMG.fms_under||null) : c.kind==='rb'||c.kind==='rbi' ? RB_LOGO : (c.kind==='under' ? ulogo(c.key) : LOGOS[c.key]);
+function compLogo(c, size){ if(c.kind==='copa'){ const l=uqLogo(c.name,size,true); if(l) return l; }
+  if(c.kind==='copa'||c.kind==='tct') return `<span class="pal-badge" style="width:${size}px;height:${size}px;background:#2a220a;color:#ffd35a;font-size:${Math.round(size*.5)}px">${c.kind==='copa'?'🏆':'⚔️'}</span>`;
+  const im = c.kind==='fu' ? (EXTRA_IMG.fms_under||null) : c.kind==='rb'||c.kind==='rbi' ? RB_LOGO : (c.kind==='under' ? ulogo(c.key) : LOGOS[c.key]);
   if(im) return `<img src="${im}" alt="" style="width:${size}px;height:${size}px">`;
   const d=c.kind==='under'?udef(c.key):ldef(c.key); return `<span class="pal-badge" style="width:${size}px;height:${size}px;background:${(d&&(d.badge||d.color))||'#333'};color:${(d&&d.fg)||'#fff'}">${esc((d&&d.short)||'')}</span>`; }
 function renderPalmares(){
-  const groups=[['LBE',['fms','intl']],['Competiciones under',['under']]];
+  const groups=[['LBE',['fms','intl']],['Competiciones under',['under','copa']],['Eventos propios',['tct']]];
   const comps=palmaresComps();
   return `<div class="detail-head"><h1>Palmarés</h1></div>
   <p class="step-note">Los campeones de cada competición en tu partida. Toca una para ver el ranking de títulos.</p>
-  ${groups.map(([t,kinds])=>`<div class="section-title"><h2>${t}</h2></div><div class="pal-grid">${comps.filter(c=>kinds.includes(c.kind)).map(c=>{ const ch=compChampions(c); const last=ch[ch.length-1];
+  ${groups.filter(([t,kinds])=>comps.some(c=>kinds.includes(c.kind))).map(([t,kinds])=>`<div class="section-title"><h2>${t}</h2></div><div class="pal-grid">${comps.filter(c=>kinds.includes(c.kind)).map(c=>{ const ch=compChampions(c); const last=ch[ch.length-1];
     return `<div class="pal-card ${c.kind==='rb'||c.kind==='rbi'?'rb':''} ${c.kind==='intl'||c.kind==='rbi'?'big':''}" onclick="showPalmares('${c.key}')">
       <div class="pal-logo">${compLogo(c,72)}</div><div class="pal-name">${esc(c.name)}</div>
       <div class="pal-last">${last?`🏆 ${fnameH(last.id)} <small>${last.year}</small>`:'<small>Aún sin campeón</small>'}</div>
@@ -9626,6 +9637,7 @@ function seasonChampList(s){ const out=[];
     else if(c.kind==='rb'){ if(rbOn(s)){ const e=s.rb.events.find(x=>x.key===c.key); if(e && e.played) id=e.champion; } }
     else if(c.kind==='rbi'){ if(rbOn(s)) id=s.rb.inter.champion; }
     else if(c.kind==='under'){ const e=(s.under||[]).find(x=>x.key===c.key && x.champion); if(e) id=e.champion; }
+    else if(c.kind==='copa'||c.kind==='tct'){ const x=compChampions(c).find(z=>z.year===s.year); if(x) id=x.id; }
     else if(c.kind==='fu'){ Object.keys(s.leagues||{}).forEach(k=>{ const fu=s.leagues[k].fu; if(fu && fu.played && fu.champion && fby(fu.champion)) out.push({c, id:fu.champion, name:fuDef(k).name}); }); return; }
     if(id && fby(id)) out.push({c, id, name:c.name}); });
   return out; }
@@ -10020,9 +10032,36 @@ function renderRedBull(){ const D=escData();
 .un-h{display:flex;gap:12px;align-items:center;margin-bottom:10px}.un-h h3{margin:0}.un-h small{opacity:.6}.un-badge{width:48px;height:48px;border-radius:12px;background:#3f8f26;color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;transform:rotate(-5deg)}
 .un-grid{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0 16px}.un-m{display:flex;align-items:center;gap:8px;background:#0e0e10;border-radius:10px;padding:8px;font-size:13px}.un-m b{flex:1;min-width:0}.un-m span{flex:1;min-width:0;text-align:right;opacity:.5}.un-m em{font-style:normal;font-weight:800;color:#ffd35a;background:#2a220a;border-radius:8px;padding:3px 9px;white-space:nowrap}.un-sim{border:1px solid #2c2c31;border-radius:14px;padding:14px;margin-bottom:14px;background:#161619}.un-sim p{margin:4px 0 10px;opacity:.7;font-size:13px}.br-s{margin-left:auto;font-weight:800;font-size:12px;color:#ffd35a}
 .br{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;align-items:stretch}.br-side{display:flex;flex-direction:column;flex:3;gap:6px}.br-side>.br-sl{text-align:center;font-weight:800;font-size:12px;color:#ffd35a;opacity:.9;text-transform:uppercase;letter-spacing:.04em}.br-cols{display:flex;gap:10px;flex:1}.br-col{min-width:150px;flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:10px}.br-mid{min-width:180px;flex:1;justify-content:center}.br-col>small{text-align:center;opacity:.6}
-.br-m{border:1px solid #3a3a40;border-radius:10px;overflow:hidden;background:#0e0e10}.br-p{display:flex;align-items:center;gap:6px;padding:5px 8px;min-height:38px;font-size:13px}.br-p.win{background:#3a2d0a;color:#ffd35a;font-weight:700}.br-p.out{opacity:.4}</style>
-<h2>Jornadas Under</h2>`+uqSimBox()+ESC_UNDER.map(([k,n])=>{ if(k==='bars') return copaHtml(n); const J=D[k]||[];
-    return `<div class="un-card">${unHead(n,`Jornada ${J.length} de 6`)}${J.map((j,i)=>`<b>Jornada ${i+1}</b><div class="un-grid">${j.map(([w,l,sc])=>`<div class="un-m">${unAv(w,32)}<b>${esc(w)}</b><em>${esc(sc||'vs')}</em><span>${esc(l)}</span>${unAv(l,32)}</div>`).join('')}</div>`).reverse().join('')}</div>`; }).join(''); }
+.br-m{border:1px solid #3a3a40;border-radius:10px;overflow:hidden;background:#0e0e10}.br-p{display:flex;align-items:center;gap:6px;padding:5px 8px;min-height:38px;font-size:13px}.br-p.win{background:#3a2d0a;color:#ffd35a;font-weight:700}.br-p.out{opacity:.4}
+.un-bar{display:flex;justify-content:flex-end;margin:-6px 0 10px}
+.un-fold{position:relative}.un-fold .un-card{margin-bottom:12px}.un-fold .un-h{padding-right:96px}
+.un-tg{position:absolute;top:12px;right:12px;z-index:2;background:#1f1f26;border:1px solid #3a3a42;color:#f2f2f0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;letter-spacing:.04em;cursor:pointer}.un-tg:hover{border-color:#ffd35a;color:#ffd35a}
+.un-fold.folded .un-card>:not(.un-h){display:none}.un-fold.folded .un-h{margin-bottom:0}
+.un-card .un-grid{grid-template-columns:repeat(auto-fit,minmax(270px,1fr));margin:6px 0 12px}
+.un-jh{display:flex;align-items:center;gap:8px;margin:10px 0 2px;font-size:13px;color:#ffd35a;text-transform:uppercase;letter-spacing:.06em}.un-jh small{opacity:.6;color:#f2f2f0;text-transform:none;letter-spacing:0}
+.un-m{border-left:3px solid #ffd35a}.un-m .un-lav{display:inline-flex;filter:grayscale(1);opacity:.55}.un-m span{opacity:.6}
+.un-pips{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}.un-pips i{width:8px;height:8px;border-radius:50%;background:#33333c}.un-pips i.on{background:#ffd35a}
+.un-old{margin-top:4px;border-top:1px dashed #33333c;padding-top:8px}.un-old>summary{cursor:pointer;font-size:13px;color:#ffd35a;list-style:none;padding:4px 0}.un-old>summary::-webkit-details-marker{display:none}.un-old>summary::before{content:'▸ '}.un-old[open]>summary::before{content:'▾ '}
+.un-none{margin:4px 0 0;opacity:.65;font-size:13px}
+.un-cal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.un-c{text-align:center;border:1px solid #2c2c31;border-radius:10px;padding:6px 2px;background:#0e0e10}.un-c b{display:block;font-size:16px}.un-c small{font-size:10px;opacity:.6;text-transform:uppercase;letter-spacing:.06em}
+.un-c.done{border-color:#3f8f26;background:#12200d}.un-c.done b{color:#78c93c}.un-c.next{border-color:#ffd35a;background:#2a220a}.un-c.next b{color:#ffd35a}
+.un-sim.folded p{display:none}
+@media(max-width:640px){.un-cal{gap:4px}.un-fold .un-h{padding-right:0;padding-top:34px}}
+</style>
+<h2>Jornadas Under</h2>`+unBar()+uqSimBox()+ESC_UNDER.map(([k,n])=>k==='bars' ? unFold('bars',copaHtml(n)) : unFold(k,unLiga(k,n))).join(''); }
+function unFolds(){ const u=state.ui||(state.ui={}); return u.unF||(u.unF={}); }
+function unKeys(){ return ESC_UNDER.map(x=>x[0]); }
+function unFold(k,inner){ const f=!!unFolds()[k]; return `<div class="un-fold ${f?'folded':''}"><button type="button" class="un-tg" onclick="unToggle('${k}')">${f?'▸ Ver':'▾ Plegar'}</button>${inner}</div>`; }
+function unToggle(k){ const F=unFolds(); F[k]=!F[k]; render(); }
+function unTodo(){ const F=unFolds(), all=unKeys().every(k=>F[k]); unKeys().forEach(k=>F[k]=!all); F.cal=!all; render(); }
+function unBar(){ const F=unFolds(), all=unKeys().every(k=>F[k]); return `<div class="un-bar"><button type="button" class="btn small" onclick="unTodo()">${all?'▸ Desplegar todo':'▾ Plegar todo'}</button></div>`; }
+function unJornada(j,i){ return `<div class="un-jh"><b>Jornada ${i+1}</b><small>1 de ${UQ_MESES[i]||''}</small></div><div class="un-grid">${j.map(([w,l,sc])=>`<div class="un-m">${unAv(w,32)}<b>${esc(w)}</b><em>${esc(sc||'vs')}</em><span>${esc(l)}</span><i class="un-lav">${unAv(l,32)}</i></div>`).join('')}</div>`; }
+function unLiga(k,n){ const J=(escData()[k]||[]), pips=`<span class="un-pips">${[0,1,2,3,4,5].map(i=>`<i class="${i<J.length?'on':''}"></i>`).join('')}</span>`;
+  const sub=`Jornada ${J.length} de 6${pips}`;
+  if(!J.length) return `<div class="un-card">${unHead(n,sub)}<p class="un-none">Todavía no se jugó ninguna jornada. La primera será el 1 de ${UQ_MESES[0]}.</p></div>`;
+  const ult=J.length-1, ant=J.slice(0,ult).map((j,i)=>unJornada(j,i)).reverse().join('');
+  return `<div class="un-card">${unHead(n,sub)}${unJornada(J[ult],ult)}${ant?`<details class="un-old"><summary>Jornadas anteriores (${ult})</summary>${ant}</details>`:''}</div>`; }
 const COPA_RN={16:['Octavos','Cuartos','Semifinales','Final'],8:['Cuartos','Semifinales','Final']};
 function copaSize(C){ return (C&&C[0]&&C[0].length)||16; }
 function copaNames(C){ return COPA_RN[copaSize(C)]||COPA_RN[16]; }
@@ -10046,10 +10085,10 @@ function copaHtml(n){ const C=escData().copa||[], size=copaSize(C), names=copaNa
   return `<div class="un-card">${unHead(n,`Torneo de eliminación directa · ${size} escritores (${half} por lado)`)}<div class="br"><div class="br-side"><div class="br-sl">Lado A · ${half} escritores</div><div class="br-cols">${izq}</div></div>${mid}<div class="br-side"><div class="br-sl">Lado B · ${half} escritores</div><div class="br-cols">${der}</div></div></div>${ch?'':`<small class="step-note">⏱️ Se juega sola con tus jornadas de Liga Bazooka y Bazooka MX: ${copaCalTxt(C)}. Si al terminar la temporada faltan rondas, se simulan todas de una.</small>`}</div>`; }
 
 /* === simular a mano la jornada under de cada periodo de 2 meses (también se sigue simulando sola al acabar tus eventos) === */
-function uqSimBox(){ try{ const E=uqState(), q=E.uq[E.year]||0, baz=uqBaz(E);
-  if(q>=6) return `<div class="un-sim"><b>✅ Temporada ${E.year}: las 6 jornadas under ya se han simulado.</b><p>La siguiente jornada será al empezar la próxima temporada.</p></div>`;
-  const copa=((q+1)%2===0), ok=baz>q;
-  return `<div class="un-sim"><b>🎤 Jornada under ${q+1} de 6 · ${esc(UQ_MESES[q])} ${E.year}</b><p>Se desbloquea una jornada under por cada jornada de Liga Bazooka que juegues (esta temporada: ${baz}). Simula una jornada de Pluma en Punga y de Barras del West${'. La Copa Bars (16 escritores) se juega sola con tus jornadas de Liga Bazooka y Bazooka MX: '+copaCalTxt(escData().copa||[])}.</p>${ok?`<button class="btn primary" onclick="uqManual()">▶ Simular jornada under</button>`:`<button class="btn" disabled>🔒 Juega la jornada ${q+1} de Liga Bazooka para desbloquearla</button>`}</div>`; }catch(e){ console.error(e); return ''; } }
+function uqSimBox(){ try{ const E=uqState(), q=E.uq[E.year]||0, F=(state.ui&&state.ui.unF)||{};
+  const chips=UQ_MESES.map((m,i)=>`<div class="un-c ${i<q?'done':(i===q?'next':'')}"><b>${i<q?'✓':i+1}</b><small>1 ${m.slice(0,3)}</small></div>`).join('');
+  const txt=q>=6?`✅ Temporada ${E.year}: las 6 jornadas under ya se jugaron`:`Próxima: jornada ${q+1} · 1 de ${UQ_MESES[q]} ${E.year}`;
+  return `<div class="un-sim ${F.cal?'folded':''}"><div class="un-cal">${chips}</div><b>${txt}</b><p>Se juegan solas: al terminar la batalla de uno de tus eventos, si ya pasó la fecha de una jornada, se simula en Pluma en Punga y Barras del West. Si te faltan al acabar el año, se completan al cerrar la temporada.${' La Copa Bars (16 escritores) se juega sola con tus jornadas de Liga Bazooka y Bazooka MX: '+copaCalTxt(escData().copa||[])+'.'}</p></div>`; }catch(e){ console.error(e); return ''; } }
 function uqManual(){ const E=uqState(), q=E.uq[E.year]||0; if(q>=6){ toast('Ya se simularon las 6 jornadas under de esta temporada.'); return; }
   if(uqBaz(E)<=q){ toast(`Antes tienes que jugar la jornada ${q+1} de Liga Bazooka.`); return; }
   uqRun(E,q+1); const list=E.uPop||[]; E.uPop=[]; E.uNew=false; save(); render(); if(list.length) uqPop(list); }
@@ -11223,6 +11262,8 @@ function renderAct(){ const E=jData(), a=E.act, def=ldef(a.key), H=ESC_HOSTS[a.h
    solo cambian nivel/fama de los escritores y sale un popup con resultados y pocos tuits.
 ====================================================================== */
 const UQ_MESES=['febrero','abril','junio','agosto','octubre','diciembre'];
+const UQ_FECHAS=['02-01','04-01','06-01','08-01','10-01','12-01'];   // fecha fija de cada jornada under (una cada 2 meses)
+function uqDue(iso){ const md=String(iso||'').slice(5,10); return UQ_FECHAS.filter(f=>md>=f).length; }   // jornadas under que ya tocan según esa fecha
 function uqState(){ const E=jData(); if(!E.uq) E.uq={}; if(E.uq[E.year]==null) E.uq[E.year]=0; return E; }
 function uqFreePool(k){ const s=cur(), R=UNDER_ROSTER[k]||[]; return shuffle(state.freestylers.filter(f=>R.includes(f.name) && !signedLeagueOf(s,f.id))); }
 function uqPairBattle(a,b){ if(Math.random()>1/(1+Math.pow(10,(b.nivel-a.nivel)/18))) [a,b]=[b,a]; const body=jEsBody(a,b), g=a.nivel-b.nivel, r=Math.random(); const sc= body ? '3-0 Body' : (g<0 ? (r<0.75?'2-1':'3-0') : (r<0.55?'3-0':'2-1')); jBaja(b,body); jSube(a,1); a.fama=Math.min(99,a.fama+1); return [a,b,sc]; }
@@ -11259,21 +11300,22 @@ function uqCopaAuto(E){ let did=false;
     try{ if(r.champ){ const f=state.freestylers.find(x=>x.name===r.champ); if(f){ uqHot(f); uqHot(f); uqHot(f); } } }catch(e){ console.error(e); }
     (E.uPop=E.uPop||[]).push(res); did=true; }
   if(did){ E.uNew=true; save(); } }
-function uqCheck(dateIso){ const E=uqState(); try{ uqCopaAuto(E); }catch(e){ console.error(e); } if(uqBaz(E)>(E.uq[E.year]||0)){ E.uNew=true; save(); } }
+function uqCheck(dateIso){ const E=uqState(); try{ uqCopaAuto(E); }catch(e){ console.error(e); } try{ const due=uqDue(dateIso); if(due>(E.uq[E.year]||0)) uqRun(E,due); }catch(e){ console.error(e); } save(); }
 function uqRun(E,due){ let did=0; while(E.uq[E.year]<due && E.uq[E.year]<6){ const q=E.uq[E.year]+1; const r=uqSimQuarter(E,q); r.year=E.year; (E.uPop=E.uPop||[]).push(r); E.uq[E.year]=q; did++; } if(did) save(); }
 var UQ_ANIM=null;
 function uqMaybePop(){ if(!state.company) return; const E=jData(); if(!E || !E.uPop || !E.uPop.length || E.act) return; const mr=document.getElementById('modalRoot'); if(!mr || mr.innerHTML) return;
   const list=E.uPop; E.uPop=[]; save(); uqPop(list); }
+function uqFold(){ const l=document.getElementById('uqList'), b=document.getElementById('uqFoldBtn'); if(!l) return; l.classList.toggle('uq-fold'); if(b) b.textContent=l.classList.contains('uq-fold')?'▸ Ver resultados':'▾ Plegar resultados'; }
 function uqPop(list){
-  const css='<style>.uq-g{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0 4px}.uq-m{display:flex;align-items:center;gap:8px;background:#0e0e10;border-radius:10px;padding:8px;font-size:13px}.uq-m b{flex:1;min-width:0}.uq-m span{flex:1;min-width:0;text-align:right;opacity:.55}.uq-m em{font-style:normal;font-weight:800;font-size:13px;color:#ffd35a;background:#2a220a;border-radius:8px;padding:3px 9px;white-space:nowrap}.uq-q{margin:0 0 8px}.uq-c{margin:0 0 18px;padding:12px;border:1px solid #2c2c31;border-radius:12px;background:#141417}.uq-c:last-child{margin-bottom:0}</style>';
+  const css='<style>.uq-g{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0 4px}.uq-m{display:flex;align-items:center;gap:8px;background:#0e0e10;border-radius:10px;padding:8px;font-size:13px}.uq-m b{flex:1;min-width:0}.uq-m span{flex:1;min-width:0;text-align:right;opacity:.55}.uq-m em{font-style:normal;font-weight:800;font-size:13px;color:#ffd35a;background:#2a220a;border-radius:8px;padding:3px 9px;white-space:nowrap}.uq-q{margin:0 0 8px}.uq-c{margin:0 0 18px;padding:12px;border:1px solid #2c2c31;border-radius:12px;background:#141417}.uq-c:last-child{margin-bottom:0}.uq-fold .uq-g,.uq-fold .uq-c>p{display:none}.uq-fold .uq-c{margin-bottom:8px;padding:8px 12px}</style>';
   const av=n=>{ const f=state.freestylers.find(x=>x.name===n); return f?jAv(f,28):''; };
   const body=list.map(r=>`<div class="step uq-sec"><h3 class="uq-q">${r.copaOnly?`🏆 Under · Copa Bars ${r.year}`:`🎤 Under · Jornada ${r.q} (${esc(UQ_MESES[r.q-1])} ${r.year})`}</h3>${r.comps.map(c=>`<div class="uq-c"><b>${uqLogo(c.name,26)}${esc(c.name)} · ${esc(c.title)}</b>${c.matches.length?`<div class="uq-g">${c.matches.map(([w,l,sc])=>`<div class="uq-m">${av(w)}<b>${esc(w)}</b><em>${esc(sc||'vs')}</em><span>${esc(l)}</span>${av(l)}</div>`).join('')}</div>`:`<p class="step-note">${esc(c.note||'Sin batallas')}</p>`}${c.champ?`<p>🏆 <b>${esc(c.champ)}</b> campeón de la ${esc(c.name)}</p>`:''}</div>`).join('')}</div>`).join('');
   const tw=list.flatMap(r=>r.tw||[]); document.body.classList.add('noscroll'); const tok={}; UQ_ANIM=tok;
   openModal(`${css}<h3 class="lu-title">🎤 Jornadas Under · resultados</h3>
     <div class="lu-wrap"><div class="pv-list" id="uqList">${body}</div>
       <div class="lu-x"><div class="lu-xhead"><span class="lu-xlogo">𝕏</span> Tendencias · <b>#LBEUnder</b><span class="lu-live" id="luLive"><i></i>EN DIRECTO</span></div><div class="lu-feed" id="luFeed"></div></div></div>
-    <div class="lu-res" id="luRes"><small>Una jornada under por cada jornada de Liga Bazooka. Sin ingresos ni gastos: solo suben o bajan nivel y fama de los escritores.</small></div>
-    <div class="modal-actions"><button class="btn" id="uqSkip" onclick="uqSkip()">Mostrar todo</button><button class="btn primary" onclick="UQ_ANIM=null; closeModal(); render()">Cerrar</button></div>`, 'lineup');
+    <div class="lu-res" id="luRes"><small>Las jornadas under se juegan solas según el calendario (una cada 2 meses). Sin ingresos ni gastos: solo suben o bajan nivel y fama de los escritores.</small></div>
+    <div class="modal-actions"><button class="btn" id="uqFoldBtn" onclick="uqFold()">▾ Plegar resultados</button><button class="btn" id="uqSkip" onclick="uqSkip()">Mostrar todo</button><button class="btn primary" onclick="UQ_ANIM=null; closeModal(); render()">Cerrar</button></div>`, 'lineup');
   const feed=document.getElementById('luFeed'); const show=i=>{ const t=tw[i]; if(t&&feed) feed.insertAdjacentHTML('afterbegin',luTweetHtml(t)); };
   const fin=()=>{ const lv=document.getElementById('luLive'); if(lv) lv.classList.add('off'); const b=document.getElementById('uqSkip'); if(b) b.disabled=true; };
   window.uqSkip=()=>{ UQ_ANIM=null; if(feed){ feed.innerHTML=''; tw.forEach((t,i)=>show(i)); } fin(); };
@@ -11288,6 +11330,7 @@ function uqCierre(){ const E=uqState(); const b=(E.uPop||[]).length;
     try{ if(r.champ){ const f=state.freestylers.find(x=>x.name===r.champ); if(f){ uqHot(f); uqHot(f); uqHot(f); } } }catch(e){ console.error(e); }
     (E.uPop=E.uPop||[]).push(res); }
   if((E.uPop||[]).length>b){ E.uNew=false; save(); } }
+{ const nR=jNewYear; jNewYear=function(){ try{ copaRegistrar(); }catch(e){ console.error(e); } return nR.apply(this,arguments); }; }   // guarda al campeón de la Copa Bars antes de reiniciar escU
 { const nY=jNewYear; jNewYear=function(){ try{ const E=jData(); if(E && !E.act) uqCierre(); }catch(e){ console.error(e); } return nY.apply(this,arguments); }; }
 { const r0=render; render=function(){ const o=r0.apply(this,arguments); try{ uqMaybePop(); }catch(e){ console.error(e); } return o; }; }
 

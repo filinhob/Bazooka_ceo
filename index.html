@@ -10832,7 +10832,7 @@ function hostAv(n,w){ return jAv({name:n.replace(/\s*\(.*\)\s*$/,''), photo:host
 
 /* ---------- sede de la jornada (Niceto, Groove, Gran Rex…): alquiler al anunciar, taquilla al jugar la batalla ---------- */
 const SEDE_PRECIO={niceto:10, groove:15, opera:20, granrex:25, luna:35, movistar:45, mx_indie:10, mx_circo:15, mx_metro:20, mx_pepsi:25, mx_audnac:30, mx_palacio:40, mx_arena:45};
-function escSede(d){ const l=recList(d.key); return l.some(x=>x.k===d.sede) ? d.sede : l[0].k; }   // si cambias de liga, la sede elegida se ajusta a los recintos de esa liga
+function escSede(d){ const l=recList(d.key); if(l.some(x=>x.k===d.sede)) return d.sede; const u=((state.company&&state.company.lastSede)||{})[d.key]; const x=l.find(y=>y.k===u); return (x&&sedeOk(x)) ? x.k : l[0].k; }   // si cambias de liga, la sede elegida se ajusta a los recintos de esa liga
 function sedeOk(x){ const c=state.company||{}; return !!(isSandbox() || c.infinite || (c.stars||0)>=x.st); }
 function sedeCalc(k, ids, noise){ const rd=recDef(k), st=(state.company&&state.company.stars)||0, p=SEDE_PRECIO[rd.k]||10;
   const fs=(ids||[]).map(id=>fby(id)).filter(Boolean), n=fs.length;
@@ -10929,6 +10929,7 @@ jPlay=function(){ const d=jDraft(), E=jData(), c=state.company, H=ESC_HOSTS[d.ho
   if(d.card.length>1 && d.ordOk!==JSON.stringify(jOrdFinal(d))){ jOrdModal(); return; }
   if(!c.infinite) c.money-=cost;
   E.act={key:d.key, host:d.host, sede:escSede(d), date:d.date, battleDate:wkAdd(d.date,21), card:jOrdFinal(d).map(x=>x.slice()), cost, w:1, q:null, ans:[], dbMult:1, req:(jReqIn(d)?d.req.slice():null)};
+  if(!c.lastSede) c.lastSede={}; c.lastSede[d.key]=E.act.sede; d.sede=E.act.sede;   // la sede usada queda como predeterminada para la siguiente
   const card0=jOrdFinal(d).map(x=>x.slice()), key0=d.key; d.card=[]; d.date=''; d.sel=null; d.rolled={}; d.req=undefined; d.ord=[]; d.ordOk=null; save(); render();
   try{ jTweetPop(key0, card0, H, [], 0, 0, [], 0, cost); }catch(e){ console.error(e); toast('Cartel anunciado. Pasa a la semana 2: el Dbate.'); } };
 
@@ -13466,6 +13467,9 @@ select[aria-label="País"]{font-size:16px;font-weight:700;padding:11px 14px;min-
     const g={liso:`linear-gradient(${c},${c})`, abajo:`linear-gradient(180deg,${c},${base})`, diagonal:`linear-gradient(135deg,${c},${base} 70%)`, arriba:`radial-gradient(ellipse at 50% 0%,${c},${base} 70%)`, centro:`radial-gradient(circle at 50% 50%,${c},${base} 75%)`}[fondo.modo];
     estilo.textContent=g?`html,body{background:${g} fixed ${base} !important;}`:''; };
   pintaFondo();
+  const K8='lbe_ceo_extra_8bit'; let b8=leer(K8,false)===true;
+  const pone8=()=>document.documentElement.classList.toggle('modo8bit',b8); pone8();
+  window.ex8bit=()=>{ b8=!b8; pone8(); guardar(K8,b8); render(); };
   window.exFondo=(k,v)=>{ fondo[k]=v; if(k!=='modo' && fondo.modo==='original') fondo.modo='abajo'; pintaFondo(); guardar(KF,fondo); render(); };
 
   /* pantalla Extra */
@@ -13490,6 +13494,9 @@ select[aria-label="País"]{font-size:16px;font-weight:700;padding:11px 14px;min-
     <div style="display:flex;gap:8px;flex-wrap:wrap">${MODOS.map(([k,l])=>`<button class="btn small ${fondo.modo===k?'primary':''}" onclick="exFondo('modo','${k}')">${l}</button>`).join('')}</div>
     <label>Intensidad<input type="range" min="15" max="70" value="${fondo.fuerza}" onchange="exFondo('fuerza',+this.value)" style="width:100%"></label>
     </section>
+    <section ${bloque}>${titulo('🕹️ Modo 8 bit','Letra de píxeles, bordes cuadrados, imágenes pixeladas y efecto pantalla retro.')}
+    <button class="btn ${b8?'primary':''}" onclick="ex8bit()">${b8?'✅ Activado: pulsa para desactivar':'Activar modo 8 bit'}</button>
+    </section>
     <section ${bloque}>${titulo('🐦 Añadir twittero','Crea una cuenta que opine sobre tus jornadas.')}
     ${paso('1. Nombre')}
     <input ${inp} id="ex_name" placeholder="Nombre de usuario" maxlength="24" value="${esc(borr.name||'')}" oninput="exNombre(this.value)">
@@ -13509,7 +13516,7 @@ select[aria-label="País"]{font-size:16px;font-weight:700;padding:11px 14px;min-
   </div>`;
   const rm0=renderMenu;
   renderMenu=function(){ if(state.ui.menuMode==='extra') return pantalla(); const h=rm0.apply(this,arguments);
-    return state.ui.menuMode ? h : h.replace(/<\/div>(\s*<div class="mm-credit">)/,(m,c)=>'<button class="btn mm-btn mm-extra" style="margin-top:14px" onclick="state.ui.menuMode=\'extra\'; render()">✨ Extra<small>Twitteros, divisa, fondo y descarga</small></button></div>'+c); };
+    return state.ui.menuMode ? h : h.replace(/<\/div>(\s*<div class="mm-credit">)/,(m,c)=>'<button class="btn mm-btn mm-extra" style="margin-top:14px" onclick="state.ui.menuMode=\'extra\'; render()">✨ Extra<small>Twitteros, divisa, fondo, modo 8 bit y descarga</small></button></div>'+c); };
 
   /* descarga del propio HTML: se vuelve a leer el archivo original, no la pantalla ya pintada */
   window.exDescargar=()=>{
@@ -13549,6 +13556,19 @@ select[aria-label="País"]{font-size:16px;font-weight:700;padding:11px 14px;min-
   render();
 }
 </script>
+<style>
+/* tuerca de ajustes más grande */
+.gear-btn{width:46px !important; height:42px !important;} .gear-btn svg{width:28px !important; height:28px !important;}
+@media (max-height:600px){ .gear-btn{width:40px !important; height:36px !important;} .gear-btn svg{width:24px !important; height:24px !important;} }
+/* modo 8 bit */
+html.modo8bit, html.modo8bit *{font-family:'Courier New',ui-monospace,monospace !important; letter-spacing:0; -webkit-font-smoothing:none; font-smooth:never;}
+html.modo8bit *{border-radius:0 !important; text-shadow:none !important;}
+html.modo8bit img, html.modo8bit canvas, html.modo8bit svg image{image-rendering:pixelated;}
+html.modo8bit .btn, html.modo8bit .seg, html.modo8bit .set-item, html.modo8bit .sede-card, html.modo8bit .navtab, html.modo8bit .pick-item, html.modo8bit section, html.modo8bit .modal, html.modo8bit .spk-box{border:3px solid #f2f2f2 !important; box-shadow:4px 4px 0 #000 !important;}
+html.modo8bit .btn:active, html.modo8bit .seg:active{transform:translate(3px,3px); box-shadow:1px 1px 0 #000 !important;}
+html.modo8bit b, html.modo8bit h1, html.modo8bit h2, html.modo8bit h3{font-weight:900;}
+html.modo8bit body::after{content:""; position:fixed; inset:0; pointer-events:none; z-index:2147483000; background:repeating-linear-gradient(0deg,rgba(0,0,0,.20) 0 1px,transparent 1px 3px);}
+</style>
 <style>
 .btn.tct-go{display:block;width:100%;margin:10px 0 2px;padding:18px 14px;font-size:22px;background:#ffd35a;border:2px solid #fff0b8;color:#1a1400;box-shadow:0 0 22px rgba(255,211,90,.45)}
 .btn.tct-go:hover{background:#ffe07d;color:#1a1400}

@@ -13485,6 +13485,22 @@ if(state.company) render();
       if(jData().act) return; const c2=C0(), S2=c2.promoPre; if(!S2) return; const r2=calc(S2).inv;
       if(!c2.infinite) c2.money+=r2; delete c2.promoPre; save(); render(); toast(`Campaña cancelada: +${money(r2)}.`); }); };
 
+  /* === Repetir promoción: guarda los canales/niveles de esta jornada y los activa solos en la siguiente === */
+  const plantillaDe=S=>{ const ch={}; CANALES.forEach(C=>{ const lv=nivelDe(S,C.k); if(lv) ch[C.k]=lv; }); return ch; };
+  const costePlantilla=R=>CANALES.reduce((s,C)=>s+((R&&R.ch&&R.ch[C.k])?C.T[R.ch[C.k]-1][0]:0),0);
+  const resumenPlantilla=R=>CANALES.filter(C=>R&&R.ch&&R.ch[C.k]).map(C=>`${C.ic} ${NIV[R.ch[C.k]-1]}`).join(' · ');
+  window.promoGuardar=()=>{ migrar(); const c=C0(), ch=plantillaDe(peek()); if(!Object.keys(ch).length){ toast('Primero contrata algún canal de promoción.'); return; }
+    c.promoRepeat={ch}; save(); render();
+    toast(`🔁 Guardado: se activará solo en la próxima jornada (${money(costePlantilla(c.promoRepeat))}).`); };
+  window.promoQuitarRepeat=()=>{ const c=C0(); if(!c.promoRepeat) return; delete c.promoRepeat; save(); render(); toast('Ya no se repetirá la promoción automáticamente.'); };
+  const aplicarRepeticion=a=>{ const c=C0(), R=c&&c.promoRepeat; if(!R||!a||!a.camp) return null;
+    if(Object.keys(a.camp.ch||{}).length) return null;            // si ya reservaste una campaña a mano, se respeta
+    const hechos=[], faltan=[]; let gasto=0;
+    CANALES.forEach(C=>{ const lv=R.ch[C.k]; if(!lv) return; const cost=C.T[lv-1][0];
+      if((c.reputation||0)<C.req || (!c.infinite && c.money<cost)){ faltan.push(C.ic+' '+C.t); return; }
+      if(!c.infinite) c.money-=cost; gasto+=cost; (a.camp.ch[C.k]=a.camp.ch[C.k]||[]).push([lv,fase(a)]); hechos.push(C.ic+' '+NIV[lv-1]); });
+    return {hechos,faltan,gasto}; };
+
   const panel=()=>{ migrar(); const c=C0(), a=jData().act, abre=abierta(a), f=fase(a), rep=c.reputation||0, S=peek(), r=calc(S), v=vals();
     const ctx=a?`${leagueHeadLogo(a.key)}<div><b>${esc(ldef(a.key).name)}</b><small>${abre?`Batalla el ${wkFmt(a.battleDate)}`:'La batalla ya se jugó: la campaña quedó cerrada.'}</small></div>`
       :`<span class="pm2-sic">🗓️</span><div><b>Sin evento en curso</b><small>Lo que contrates ahora se guarda y se aplica a tu próximo evento.</small></div>`;
@@ -13498,6 +13514,9 @@ if(state.company) render();
       return `<div class="pm2-ch ${cur?'on':''} ${lock?'lock':''}"><div class="pm2-chh"><span class="pm2-ic">${C.ic}</span><div><b>${C.t}</b><small>${C.d}</small></div><em class="pm2-eff">${e>0?'+'+fmtp(e)+'%':'—'}<small>visitas</small></em></div>${lock?`<small class="pm2-lk">🔒 Se desbloquea con ${C.req} de prestigio (tienes ${Math.round(rep)})</small>`:`<div class="pm2-tiers">${tiers}</div>`}</div>`; }).join('');
     const extra=r.syn?`+${fmtp(r.raw*r.syn)}% de visitas extra`:'sin bonus todavía';
     const sy=`<div class="pm2-syn"><div class="pm2-pips">${CANALES.map((C,i)=>`<i class="${i<r.act?'on':''}"></i>`).join('')}</div><div><b>Bonus por combinar canales: ${extra}</b><small>Con 2 canales +6% · 3 canales +14% · 4 canales +24% sobre el total.</small></div></div>`;
+    const RP=c.promoRepeat, hayCamp=r.inv>0, igual=RP&&JSON.stringify(RP.ch)===JSON.stringify(plantillaDe(S));
+    const rep2=`<div class="pm2-syn pm2-rep"><span class="pm2-sic">🔁</span><div><b>${RP?'Promoción guardada para la próxima jornada':'¿Se te olvida poner promoción?'}</b><small>${RP?`${resumenPlantilla(RP)} · se pagan ${money(costePlantilla(RP))} al organizar la siguiente jornada (a rendimiento máximo ×${EXPO[0]}). Si no te alcanza el dinero, se activan solo los canales que puedas pagar.`:'Guarda la promoción de esta jornada y se activará sola cuando organices la siguiente (se paga en ese momento).'}</small></div>
+      <div class="pm2-repb">${(!RP||!igual)?`<button type="button" class="btn small primary" ${hayCamp?'':'disabled'} onclick="promoGuardar()">${RP?'Actualizar con la actual':'🔁 Guardar promociones para la próxima jornada'}</button>`:''}${RP?`<button type="button" class="btn small" onclick="promoQuitarRepeat()">Quitar</button>`:''}</div></div>`;
     const cancel=(!a&&r.inv>0)?`<button type="button" class="btn" onclick="promoCancelar()">↩️ Cancelar campaña reservada (te devuelven ${money(r.inv)})</button>`:'';
     return `<section class="pm2">
       <div class="pm2-hero"><div class="pm2-ring" style="--p:${Math.min(100,Math.round(v.vis/MAXV*100))}"><div><b>+${fmtp(v.vis)}%</b><small>visitas</small></div></div>
@@ -13506,7 +13525,7 @@ if(state.company) render();
       <ol class="pm2-how"><li><b>Elige un canal y un nivel.</b> Pagas al momento.</li><li><b>Cuanto antes, mejor:</b> cada euro rinde más si contratas pronto.</li><li><b>Se aplica a la batalla</b> de este evento (no pasa al siguiente).</li></ol>
       <div><h4 class="pm2-h">⏱️ Cuánto rinde contratar en cada momento</h4><div class="pm2-ph">${fases}</div></div>
       <div><h4 class="pm2-h">📡 Canales · los % son visitas extra</h4><div class="pm2-chs">${canales}</div></div>
-      ${sy}${cancel}
+      ${sy}${rep2}${cancel}
     </section>`; };
   window.promoPantalla=()=>`<div class="detail-head"><h1>📣 Promoción</h1></div>${panel()}`;
 
@@ -13518,13 +13537,17 @@ if(state.company) render();
 
   /* al organizar un evento, la campaña reservada se pasa a ese evento */
   const jp=jPlay; jPlay=function(){ const habia=!!jData().act; const r=jp.apply(this,arguments); const a=jData().act;
-    if(!habia && a){ const c=C0(); a.camp=c.promoPre||vacia(); delete c.promoPre; delete a.pm; delete a.pmg; sync(); save(); render(); } return r; };
+    if(!habia && a){ const c=C0(); a.camp=c.promoPre||vacia(); delete c.promoPre; delete a.pm; delete a.pmg;
+      let rp=null; try{ rp=aplicarRepeticion(a); }catch(e){ console.error(e); }
+      sync(); save(); render();
+      if(rp && (rp.hechos.length||rp.faltan.length)) setTimeout(()=>toast(`🔁 Promoción repetida: ${rp.hechos.join(' · ')||'ninguna'}${rp.gasto?` (−${money(rp.gasto)})`:''}${rp.faltan.length?` · No alcanzó para: ${rp.faltan.join(', ')}`:''}`),400); } return r; };
   const br=jBattleRun; jBattleRun=function(){ try{ sync(); }catch(e){ console.error(e); } return br.apply(this,arguments); };
 }
 if(state.company) render();
 </script>
 <style>
 .pm2{display:flex;flex-direction:column;gap:16px}
+.pm2-rep{border:1px dashed #ffd35a}.pm2-repb{display:flex;gap:8px;flex-wrap:wrap;flex-basis:100%}.pm2-rep{flex-wrap:wrap}
 .pm2-h{margin:0 0 8px;font-family:var(--font-cond);font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--gray)}
 .pm2-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;padding:18px;border-radius:18px;border:2px solid #ffd35a;background:linear-gradient(150deg,rgba(255,211,90,.14),transparent 60%),var(--bg-alt)}
 .pm2-ring{--p:0;position:relative;width:140px;height:140px;border-radius:50%;background:conic-gradient(#ffd35a calc(var(--p)*1%),#2a2a30 0);display:grid;place-items:center;flex:none}

@@ -8687,6 +8687,9 @@ ACHIEVEMENTS.push({id:'el_uno', name:'EL UNO', desc:'Haz que Chili Parker haga u
   add('cinco_tct','HABITUAL DEL ROUND','Organiza 5 Todos contra todos',50,'🔥');
   add('pedido_batalla','A PEDIDO DEL PÚBLICO','Juega una batalla que te pedía la gente',30,'🙌');
   add('pedido_competidor','LO PEDÍAN A GRITOS','Pon en el cartel a un competidor que te pedía la gente',30,'📣');
+  add('todas_sedes','DUEÑO DE CASA','Compra todas las sedes de Argentina y México',80,'🏟️');
+  add('todas_promos','EN TODOS LADOS','Compra las 4 promociones (Clips, Afiches, Streamers y TV)',30,'📣');
+  add('promo_max','MÁQUINA DE MARKETING','Compra todas las mejoras de promoción',60,'📺');
   add('platino','PLATINO','Consigue todos los logros',200,'🏆');
   ACHIEVEMENTS[ACHIEVEMENTS.length-1].plat=true;
 })();
@@ -8705,6 +8708,9 @@ function checkExtraAchievements(){ const c=state.company; if(!c) return; const s
   u('primera_temporada', st.done>=1); u('tres_temporadas', st.done>=3);
   u('estrella_1', (c.stars||0)>=1); u('estrella_3', (c.stars||0)>=3); u('estrella_5', (c.stars||0)>=5);
   u('caja_100k', !c.infinite && (c.money||0)>=1000000);
+  if(!c.infinite && !isSandbox()){ const own=venOwn(), up=c.promoUp||{}, ch=['clips','afiches','streamers','tv'];
+    u('todas_sedes', RECINTOS_ALL.every(x=>own[x.k]));
+    u('todas_promos', ch.every(k=>up[k]>=1)); u('promo_max', ch.every(k=>up[k]>=3)); }
   u('platino', ACHIEVEMENTS.filter(a=>a.id!=='platino').every(a=>achHas(a.id))); }
 function achChiliBody(score, winners){ try{ if(score==='3-0 Body' && (winners||[]).some(f=>f && f.name==='Chili Parker')) unlockAch('el_uno'); }catch(e){} }
 function gazirAllFms(){ const g=state.freestylers.find(f=>!f.custom && f.name==='Gazir'); if(!g) return false;
@@ -9581,14 +9587,16 @@ const RECINTOS_ALL=RECINTOS.concat(RECINTOS_MX);
    Precio ≈ alquiler × jornadas de una temporada × años de amortización (más años cuanto más grande es la sede).
    La primera sede de cada liga (Niceto Club / Foro Indie Rocks!) viene incluida. */
 const REC_PRICE={niceto:0, groove:35000, opera:70000, granrex:130000, luna:380000, movistar:950000,
-  mx_indie:0, mx_circo:45000, mx_metro:95000, mx_pepsi:270000, mx_audnac:400000, mx_palacio:1100000, mx_arena:1400000};
+  mx_indie:0, mx_circo:42000, mx_metro:84000, mx_pepsi:156000, mx_audnac:400000, mx_palacio:1050000, mx_arena:1140000};
 function recPrice(x){ return REC_PRICE[x.k]||0; }
 function venOwn(){ const c=state.company; if(!c.venOwn){ c.venOwn={};   // partidas antiguas: se regalan las sedes que ya podías usar por estrellas
     const old=!!(state.seasons && (state.seasons.length>1 || (cur() && cur().phase!=='pre')));
     RECINTOS_ALL.forEach(x=>{ if(!recPrice(x) || (old && x.st<=(c.stars||0))) c.venOwn[x.k]=true; }); } return c.venOwn; }
 function recOwned(x){ const c=state.company||{}; if(isSandbox() || c.infinite) return true; return !!venOwn()[x.k]; }
+function recPrev(x){ const l=RECINTOS_MX.some(y=>y.k===x.k)?RECINTOS_MX:RECINTOS; return l.slice(0,l.findIndex(y=>y.k===x.k)).find(y=>!recOwned(y))||null; }   // primera sede anterior sin comprar
 function recRentOf(x){ return recOwned(x) ? 0 : x.rent; }
 function recBuy(v, after){ const x=recDef(v), c=state.company; if(recOwned(x)){ if(after) after(); return; }
+  const prev=recPrev(x); if(prev){ toast(`Primero tienes que comprar ${prev.n}.`); return; }
   const p=recPrice(x);
   if(c.money<p){ toast(`Necesitas ${usd(p)} para comprar ${x.n}.`); return; }
   appConfirm('🏟️ '+x.n, `¿Comprar <b>${x.n}</b> (${x.cap.toLocaleString('es-ES')} personas) por <b>${usd(p)}</b>? Es un pago único: después ya no pagas alquiler en esa sede (solo 1 $ de seguridad por espectador). Caja actual: ${usd(c.money)}.`, 'Comprar', ()=>{
@@ -10911,7 +10919,7 @@ function sedeEst(d){ const g=sedeCalc(escSede(d), d.card.flat(), false), pct=Mat
   return `En <b>${esc(g.rd.n)}</b>: unas <b>${g.sold.toLocaleString('es-ES')}</b> de ${g.cap.toLocaleString('es-ES')} entradas (${pct}%) a ${usd(g.p)} · taquilla ${usd(g.rev)} · ${g.rent?'alquiler '+usd(g.rent):'sede propia, sin alquiler'} · <b class="${g.net<0?'neg':'pos'}">${g.net<0?'−':'+'}${usd(Math.abs(g.net))}</b>. Se llena según la fama y el hype del cartel.`; }
 function sedeBox(d){ const cur0=escSede(d);
   const cards=recList(d.key).map(x=>{ const ok=sedeOk(x), on=x.k===cur0;
-    return `<button type="button" class="sede-card${on?' on':''}${ok?'':' locked'}" onclick="jSede('${x.k}')" aria-pressed="${on}" title="${ok?'':'Exige '+x.st+'★ de empresa'}"><b>${ok?(recOwned(x)?'':'🛒 '):'🔒 '}${esc(x.n)}</b><span>${x.cap.toLocaleString('es-ES')} personas</span><small>${recOwned(x)?'Sede propia · sin alquiler':(ok?'Compra única '+usd(recPrice(x)):'Compra única '+usd(recPrice(x)))} · entrada ${usd(SEDE_PRECIO[x.k])}</small><small>${x.st?x.st+'★ de empresa':'Sin requisitos'}</small></button>`; }).join('');
+    return `<button type="button" class="sede-card${on?' on':''}${ok?'':' locked'}" onclick="jSede('${x.k}')" aria-pressed="${on}" title="${ok?'':'Exige '+x.st+'★ de empresa'}"><b>${ok?(recOwned(x)?'':'🛒 '):'🔒 '}${esc(x.n)}</b><span>${x.cap.toLocaleString('es-ES')} personas</span><small>${recOwned(x)?'Sede propia · sin alquiler':recPrev(x)?'Antes compra '+esc(recPrev(x).n)+' · '+usd(recPrice(x)):(ok?'Compra única '+usd(recPrice(x)):'Compra única '+usd(recPrice(x)))} · entrada ${usd(SEDE_PRECIO[x.k])}</small><small>${x.st?x.st+'★ de empresa':'Sin requisitos'}</small></button>`; }).join('');
   return `<div class="dp-hostlbl" style="margin-top:6px">Elegir sede</div><div class="sede-grid">${cards}</div><p class="step-note" id="sedeEst" style="margin:0 0 6px">${sedeEst(d)}</p>`; }
 function jSede(k){ const x=recDef(k); if(!sedeOk(x)){ toast(`${x.n} exige ${x.st}★ de empresa.`); return; } if(!recOwned(x)){ recBuy(k, ()=>{ jDraft().sede=k; jRender(); }); return; } jDraft().sede=k; jRender(); }
 
